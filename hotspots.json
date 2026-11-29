@@ -1,14 +1,20 @@
 [
   {
-    "name": "미국",
-    "lat": 39.7837304,
-    "lng": -100.445882,
-    "title": "MEDIA ADVISORY – Secretary of State McLean and Secretary of State Sahota announcing funding to help protect Ontario seniors from elder abuse"
-  },
-  {
     "name": "인도",
     "lat": 22.3511148,
     "lng": 78.6677428,
-    "title": "'Arokara': Karthigai Deepam lit at Thiruparankundram Deepathoon amid tight security"
+    "title": "Magnitude 5.0 earthquake strikes off Los Angeles coast, triggers 40 aftershocks"
+  },
+  {
+    "name": "영국",
+    "lat": 54.7023545,
+    "lng": -3.2765753,
+    "title": "'Brilliant' £30 Ninja travel mug is £8 this weekend and 'best gift' for tea and coffee drinkers"
+  },
+  {
+    "name": "대한민국",
+    "lat": 36.638392,
+    "lng": 127.6961188,
+    "title": "US shoppers spent billions on Black Friday"
   }
 ]
