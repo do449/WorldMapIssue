@@ -10,6 +10,7 @@
     <script src="scripts.js?v=20261212"></script>
     
     <style>
+        :root { color-scheme: light dark; }
         body, html { margin: 0; padding: 0; height: 100%; font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #000; overflow: hidden; font-size: 16px; }
         #map { width: 100%; height: 100vh; z-index: 1; }
 
@@ -726,6 +727,46 @@
             return { code: '', name: feature.text || '' };
         }
 
+        function findCountryMatchesByQuery(rawQuery) {
+            if (!rawQuery || typeof localNewsData === 'undefined') return [];
+            const q = String(rawQuery).trim().toLowerCase();
+            if (!q) return [];
+            const koAliases = {
+                '한국': 'KR', '남한': 'KR', '북한': 'KP', '조선': 'KP', '중국': 'CN', '중공': 'CN',
+                '미국': 'US', '영국': 'GB', '일본': 'JP', '대만': 'TW', '타이완': 'TW', '호주': 'AU',
+                '오스트레일리아': 'AU', '터키': 'TR', '튀르키예': 'TR', '남아공': 'ZA', '러시아': 'RU',
+                '베트남': 'VN', '프랑스': 'FR', '독일': 'DE', '이탈리아': 'IT', '스페인': 'ES',
+                '스위스': 'CH', '스웨덴': 'SE', '노르웨이': 'NO', '네덜란드': 'NL', '캐나다': 'CA',
+                '브라질': 'BR', '멕시코': 'MX', '아르헨티나': 'AR', '인도': 'IN', '인도네시아': 'ID',
+                '태국': 'TH', '필리핀': 'PH', '싱가포르': 'SG', '말레이시아': 'MY', '뉴질랜드': 'NZ',
+                '사우디': 'SA', '아랍에미리트': 'AE', '두바이': 'AE', '이스라엘': 'IL', '팔레스타인': 'PS',
+                '이란': 'IR', '이라크': 'IQ', '이집트': 'EG', '우크라이나': 'UA', '폴란드': 'PL',
+                '체코': 'CZ', '헝가리': 'HU', '그리스': 'GR', '포르투갈': 'PT', '아일랜드': 'IE',
+                '남극': 'AQ', '서사하라': 'EH', '그린란드': 'GL', '홍콩': 'HK', '마카오': 'MO',
+                '바티칸': 'VA', '코소보': 'XK', '쿠바': 'CU', '몽골': 'MN', '카자흐스탄': 'KZ'
+            };
+            const matchedCodes = [];
+            const seen = new Set();
+            const addCode = (c) => { if (c && localNewsData[c] && !seen.has(c)) { seen.add(c); matchedCodes.push(c); } };
+
+            if (koAliases[q]) addCode(koAliases[q]);
+            const exactCode = findCountryCodeByName(q);
+            if (exactCode) addCode(exactCode);
+
+            if (q.length >= 2) {
+                for (const [code, entry] of Object.entries(localNewsData)) {
+                    if (code === 'DEFAULT') continue;
+                    const enL = (entry.enName || '').toLowerCase();
+                    const koL = (entry.countryName || '').toLowerCase();
+                    if (koL.includes(q) || enL.includes(q)) {
+                        addCode(code);
+                    }
+                    if (matchedCodes.length >= 3) break;
+                }
+            }
+            return matchedCodes.slice(0, 3);
+        }
+
         async function performUnifiedSearch() {
             const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const query = unifiedSearchInput.value.trim();
@@ -739,7 +780,27 @@
             unifiedSearchItems = [];
 
             try {
-                // 1. Mapbox Geocoding (지역/나라 검색)
+                // 0. 로컬 210개국 DB 우선 매칭 ("북한", "중국", "남아공", "터키" 등 약칭/한글명 완벽 지원)
+                const localCodes = findCountryMatchesByQuery(query);
+                const localGeoPromises = localCodes.map(code => {
+                    const entry = localNewsData[code];
+                    const u = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(entry.enName)}.json?types=country&access_token=${MAPBOX_ACCESS_TOKEN}&language=${currentTargetLang}`;
+                    return fetch(u).then(r => r.json()).then(d => {
+                        if (d.features && d.features.length > 0) {
+                            const f = d.features[0];
+                            return {
+                                code,
+                                lng: f.center[0],
+                                lat: f.center[1],
+                                title: (currentTargetLang === 'ko') ? entry.countryName : (f.text || entry.enName),
+                                placeName: `${entry.enName}${entry.capital && entry.capital !== '-' ? ' · ' + entry.capital : ''}`
+                            };
+                        }
+                        return null;
+                    }).catch(() => null);
+                });
+
+                // 1. Mapbox Geocoding (일반 지역/도시/나라 검색)
                 const geoUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?types=country,region,place&access_token=${MAPBOX_ACCESS_TOKEN}&language=${currentTargetLang}`;
                 const geoPromise = fetch(geoUrl).then(res => res.json()).catch(() => ({ features: [] }));
                 
@@ -747,26 +808,52 @@
                 const newsUrl = `https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(query)}`;
                 const newsPromise = fetch(newsUrl).then(res => res.json()).catch(() => ({ results: [] }));
                 
-                const [geoData, newsData] = await Promise.all([geoPromise, newsPromise]);
+                const [localGeoResults, geoData, newsData] = await Promise.all([
+                    Promise.all(localGeoPromises),
+                    geoPromise,
+                    newsPromise
+                ]);
+
+                const combinedGeo = [];
+                const seenGeoCodes = new Set();
+                localGeoResults.filter(Boolean).forEach(item => {
+                    seenGeoCodes.add(item.code);
+                    combinedGeo.push(item);
+                });
+                if (geoData.features && geoData.features.length > 0) {
+                    geoData.features.forEach(f => {
+                        if (combinedGeo.length >= 3) return;
+                        const extracted = extractCountryFromMapboxFeature(f);
+                        if (extracted.code && seenGeoCodes.has(extracted.code)) return;
+                        if (extracted.code) seenGeoCodes.add(extracted.code);
+                        combinedGeo.push({
+                            code: extracted.code,
+                            lng: f.center[0],
+                            lat: f.center[1],
+                            title: f.text || extracted.name,
+                            placeName: f.place_name || extracted.name
+                        });
+                    });
+                }
 
                 let html = '';
                 
-                if (geoData.features && geoData.features.length > 0) {
+                if (combinedGeo.length > 0) {
                     html += `<div class="unified-result-group">${escapeHtml(ui.searchGeoGroup)}</div>`;
-                    geoData.features.slice(0, 3).forEach(f => {
-                        const extracted = extractCountryFromMapboxFeature(f);
+                    combinedGeo.slice(0, 3).forEach(g => {
                         const idx = unifiedSearchItems.length;
                         unifiedSearchItems.push({
                             type: 'geo',
-                            lng: f.center[0],
-                            lat: f.center[1],
-                            name: f.text || extracted.name,
-                            countryCode: extracted.code,
-                            countryName: extracted.name || f.text
+                            lng: g.lng,
+                            lat: g.lat,
+                            name: g.title,
+                            countryCode: g.code,
+                            countryName: g.title
                         });
+                        const flag = g.code ? (countryCodeToFlag(g.code) + ' ') : '';
                         html += `<div class="unified-result-item" data-idx="${idx}">
-                            <div class="ur-title">${escapeHtml(f.text)}</div>
-                            <div class="ur-desc">${escapeHtml(f.place_name)}</div>
+                            <div class="ur-title">${flag}${escapeHtml(g.title)}</div>
+                            <div class="ur-desc">${escapeHtml(g.placeName)}</div>
                         </div>`;
                     });
                 }
@@ -1561,7 +1648,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity } from './community.js?v=20261212';
+        import { initCommunity, openCountryCommunity } from './community.js?v=20261212b';
         
         document.addEventListener('DOMContentLoaded', () => {
             initCommunity();
