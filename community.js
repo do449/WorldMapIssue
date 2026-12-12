@@ -97,7 +97,7 @@ export function openCountryCommunity(countryCode, countryName) {
 // Country Reactions and Comments
 // -----------------------------------------------------
 function setupCountryCommunityUI() {
-    const modalContent = document.getElementById('modal-content-area');
+    const modalContent = document.getElementById('modal-community-slot') || document.getElementById('modal-content-area');
     
     const commSection = document.createElement('div');
     commSection.className = 'community-section';
@@ -105,18 +105,18 @@ function setupCountryCommunityUI() {
         <div class="comm-header">
             <h4 class="comm-title">지금 이 나라의 분위기는?</h4>
             <div class="comm-reactions">
-                <button class="react-btn" data-type="hot">🔥 <span id="react-hot-count">0</span></button>
-                <button class="react-btn" data-type="sad">😢 <span id="react-sad-count">0</span></button>
-                <button class="react-btn" data-type="hmm">🤔 <span id="react-hmm-count">0</span></button>
+                <button class="react-btn" data-type="hot" type="button">🔥 <span id="react-hot-count">0</span></button>
+                <button class="react-btn" data-type="sad" type="button">😢 <span id="react-sad-count">0</span></button>
+                <button class="react-btn" data-type="hmm" type="button">🤔 <span id="react-hmm-count">0</span></button>
             </div>
         </div>
         <div class="comm-chat-area">
-            <h4 class="comm-title" style="margin-top: 15px;">실시간 한줄톡</h4>
+            <h4 class="comm-title comm-chat-heading">실시간 한줄톡</h4>
             <div id="country-comment-list" class="comm-list"></div>
             <div class="comm-input-group">
                 <input type="text" id="country-nick" class="comm-input-nick" placeholder="닉네임" maxlength="10">
                 <input type="text" id="country-text" class="comm-input-text" placeholder="이 나라에 대한 생각을 남겨주세요!" maxlength="60">
-                <button id="country-submit" class="comm-submit-btn">전송</button>
+                <button id="country-submit" class="comm-submit-btn" type="button">전송</button>
             </div>
         </div>
     `;
@@ -170,7 +170,8 @@ function setupCountryCommunityUI() {
             localStorage.setItem('wmi_nick', nick);
         } catch (e) {
             console.error("Comment error", e);
-            alert(ui.postError);
+            if (window.showAppToast) window.showAppToast(ui.postError, 'error');
+            else alert(ui.postError);
         } finally {
             isSubmittingComment = false;
         }
@@ -262,10 +263,12 @@ function setupGlobalLounge() {
         }
     });
 
-    document.getElementById('gl-close-btn').addEventListener('click', () => {
+    const closeLounge = () => {
         panel.classList.remove('show');
-        floatBtn.style.display = 'block';
-    });
+        floatBtn.style.display = 'flex';
+    };
+    document.getElementById('gl-close-btn').addEventListener('click', closeLounge);
+    window.closeGlobalLounge = closeLounge;
 
     // 4. Submit logic
     const submitBtn = document.getElementById('gl-submit');
