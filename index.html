@@ -2406,9 +2406,11 @@
             };
 
             try {
+                const exactQuery = enName.includes(' ') ? `"${enName}"` : enName;
                 if (ISOLATED_COUNTRIES.includes(countryCode)) {
-                    let art = await queryNewsData(`&q=${encodeURIComponent(enName)}${categoryParam}`);
-                    if (!art && categoryParam) art = await queryNewsData(`&q=${encodeURIComponent(enName)}`);
+                    let art = await queryNewsData(`&q=${encodeURIComponent(exactQuery)}${categoryParam}`);
+                    if (!art && categoryParam) art = await queryNewsData(`&q=${encodeURIComponent(exactQuery)}`);
+                    if (!art && exactQuery !== enName) art = await queryNewsData(`&q=${encodeURIComponent(enName)}`);
                     return art ? { data: art, isFallback: true } : null;
                 }
 
@@ -2421,8 +2423,9 @@
                     if (art) return { data: art, isFallback: false };
                 }
 
-                art = await queryNewsData(`&q=${encodeURIComponent(enName)}${categoryParam}`);
-                if (!art && categoryParam) art = await queryNewsData(`&q=${encodeURIComponent(enName)}`);
+                art = await queryNewsData(`&q=${encodeURIComponent(exactQuery)}${categoryParam}`);
+                if (!art && categoryParam) art = await queryNewsData(`&q=${encodeURIComponent(exactQuery)}`);
+                if (!art && exactQuery !== enName) art = await queryNewsData(`&q=${encodeURIComponent(enName)}`);
                 if (art) return { data: art, isFallback: true };
 
                 return null;
