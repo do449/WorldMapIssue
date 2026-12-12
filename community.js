@@ -29,16 +29,21 @@ function sanitize(text) {
 export function initCommunity() {
     setupGlobalLounge();
     setupCountryCommunityUI();
+    if (window.currentTargetLang) {
+        updateCommunityLanguage(window.currentTargetLang);
+    }
 }
 
 export function openCountryCommunity(countryCode, countryName) {
+    if (!countryCode || countryCode === 'N/A') return;
     currentCountryCode = countryCode;
+    const ui = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
     
     // 1. Reset UI
     document.getElementById('react-hot-count').innerText = "0";
     document.getElementById('react-sad-count').innerText = "0";
     document.getElementById('react-hmm-count').innerText = "0";
-    document.getElementById('country-comment-list').innerHTML = `<div class="comm-loading">데이터를 불러오는 중...</div>`;
+    document.getElementById('country-comment-list').innerHTML = `<div class="comm-loading">${ui.loading}</div>`;
     
     if (unsubscribeCountryComments) {
         unsubscribeCountryComments();
@@ -47,6 +52,7 @@ export function openCountryCommunity(countryCode, countryName) {
     // 2. Fetch Reactions
     const reactionsRef = doc(db, 'country_reactions', countryCode);
     getDoc(reactionsRef).then((docSnap) => {
+        if (currentCountryCode !== countryCode) return;
         if (docSnap.exists()) {
             const data = docSnap.data();
             document.getElementById('react-hot-count').innerText = data.hot || 0;
@@ -61,26 +67,29 @@ export function openCountryCommunity(countryCode, countryName) {
     
     unsubscribeCountryComments = onSnapshot(q, (snapshot) => {
         const listEl = document.getElementById('country-comment-list');
-        listEl.innerHTML = '';
+        const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
         if (snapshot.empty) {
-            listEl.innerHTML = `<div class="comm-empty">첫 번째 한줄톡을 남겨보세요!</div>`;
+            listEl.innerHTML = `<div class="comm-empty">${activeUi.emptyCountry}</div>`;
             return;
         }
         
-        snapshot.forEach((doc) => {
-            const data = doc.data();
-            const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleString() : '방금 전';
-            listEl.innerHTML += `
+        const itemsHtml = [];
+        snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleString() : activeUi.justNow;
+            itemsHtml.push(`
                 <div class="comm-item">
-                    <span class="comm-nick">${sanitize(data.nick)}</span>
-                    <span class="comm-text">${sanitize(data.text)}</span>
+                    <span class="comm-nick">${sanitize(data.nick || activeUi.anon)}</span>
+                    <span class="comm-text">${sanitize(data.text || '')}</span>
                     <span class="comm-time">${dateStr}</span>
                 </div>
-            `;
+            `);
         });
+        listEl.innerHTML = itemsHtml.join('');
     }, (error) => {
         console.error("Error fetching comments", error);
-        document.getElementById('country-comment-list').innerHTML = `<div class="comm-error">데이터를 불러올 수 없습니다.</div>`;
+        const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
+        document.getElementById('country-comment-list').innerHTML = `<div class="comm-error">${activeUi.loadError}</div>`;
     });
 }
 
@@ -141,7 +150,7 @@ function setupCountryCommunityUI() {
 
     let isSubmittingComment = false;
     const submitComment = async () => {
-        if (isSubmittingComment) return;
+        if (isSubmittingComment || !currentCountryCode) return;
         
         // Get text immediately, but delay clearing to avoid IME leftover bug
         const text = textInput.value.trim();
@@ -150,7 +159,8 @@ function setupCountryCommunityUI() {
         isSubmittingComment = true;
         setTimeout(() => { textInput.value = ''; }, 10);
         
-        const nick = nickInput.value.trim() || (COMM_UI_DICT[window.currentCommunityLang]?.anon || '익명');
+        const ui = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
+        const nick = nickInput.value.trim() || ui.anon;
         try {
             await addDoc(collection(db, `countries/${currentCountryCode}/comments`), {
                 nick: nick,
@@ -160,7 +170,7 @@ function setupCountryCommunityUI() {
             localStorage.setItem('wmi_nick', nick);
         } catch (e) {
             console.error("Comment error", e);
-            alert("댓글 등록에 실패했습니다.");
+            alert(ui.postError);
         } finally {
             isSubmittingComment = false;
         }
@@ -221,27 +231,33 @@ function setupGlobalLounge() {
         // Subscribe if not already
         if (!unsubscribeGlobalComments) {
             const commentsRef = collection(db, `global_lounge`);
-            // limit to 50 latest
+            // limit to 100 latest
             const q = query(commentsRef, orderBy("createdAt", "desc"), limit(100));
             unsubscribeGlobalComments = onSnapshot(q, (snapshot) => {
                 const listEl = document.getElementById('global-chat-list');
-                listEl.innerHTML = '';
+                const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
                 if (snapshot.empty) {
-                    listEl.innerHTML = `<div class="comm-empty" id="gl-empty">첫 번째 메시지를 남겨보세요!</div>`;
+                    listEl.innerHTML = `<div class="comm-empty" id="gl-empty">${activeUi.emptyLounge}</div>`;
                     return;
                 }
                 
-                snapshot.forEach((doc) => {
-                    const data = doc.data();
+                const itemsHtml = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
                     const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
-                    listEl.innerHTML += `
+                    itemsHtml.push(`
                         <div class="gl-msg">
-                            <span class="gl-msg-nick">${sanitize(data.nick)}</span>
-                            <span class="gl-msg-text">${sanitize(data.text)}</span>
+                            <span class="gl-msg-nick">${sanitize(data.nick || activeUi.anon)}</span>
+                            <span class="gl-msg-text">${sanitize(data.text || '')}</span>
                             <span class="gl-msg-time">${dateStr}</span>
                         </div>
-                    `;
+                    `);
                 });
+                listEl.innerHTML = itemsHtml.join('');
+            }, (error) => {
+                console.error("Global lounge error", error);
+                const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
+                document.getElementById('global-chat-list').innerHTML = `<div class="comm-error">${activeUi.loadError}</div>`;
             });
         }
     });
@@ -305,7 +321,13 @@ const COMM_UI_DICT = {
         loungeBtn: '🌐 라운지',
         loungeTitle: '🌐 글로벌 라운지',
         loungeTextPlaceholder: '채팅을 입력하세요...',
-        anon: '익명'
+        anon: '익명',
+        loading: '데이터를 불러오는 중...',
+        emptyCountry: '첫 번째 한줄톡을 남겨보세요!',
+        emptyLounge: '첫 번째 메시지를 남겨보세요!',
+        justNow: '방금 전',
+        loadError: '데이터를 불러올 수 없습니다.',
+        postError: '댓글 등록에 실패했습니다.'
     },
     'en': {
         countryTitle: 'What is the mood here?',
@@ -316,7 +338,13 @@ const COMM_UI_DICT = {
         loungeBtn: '🌐 Lounge',
         loungeTitle: '🌐 Global Lounge',
         loungeTextPlaceholder: 'Type a message...',
-        anon: 'Anon'
+        anon: 'Anon',
+        loading: 'Loading...',
+        emptyCountry: 'Be the first to leave a comment!',
+        emptyLounge: 'Be the first to send a message!',
+        justNow: 'Just now',
+        loadError: 'Could not load data.',
+        postError: 'Failed to post comment.'
     },
     'ja': {
         countryTitle: 'この国の今の雰囲気は？',
@@ -327,7 +355,13 @@ const COMM_UI_DICT = {
         loungeBtn: '🌐 ラウンジ',
         loungeTitle: '🌐 グローバルラウンジ',
         loungeTextPlaceholder: 'チャットを入力...',
-        anon: '匿名'
+        anon: '匿名',
+        loading: 'データを読み込み中...',
+        emptyCountry: '最初の一言を残してみましょう！',
+        emptyLounge: '最初のメッセージを残してみましょう！',
+        justNow: 'たった今',
+        loadError: 'データを読み込めませんでした。',
+        postError: 'コメントの投稿に失敗しました。'
     },
     'zh-CN': {
         countryTitle: '这个国家现在的气氛如何？',
@@ -338,7 +372,13 @@ const COMM_UI_DICT = {
         loungeBtn: '🌐 休息室',
         loungeTitle: '🌐 全球休息室',
         loungeTextPlaceholder: '输入聊天内容...',
-        anon: '匿名'
+        anon: '匿名',
+        loading: '正在加载数据...',
+        emptyCountry: '快来发表第一条简评吧！',
+        emptyLounge: '快来发送第一条消息吧！',
+        justNow: '刚刚',
+        loadError: '无法加载数据。',
+        postError: '发表评论失败。'
     },
     'es': {
         countryTitle: '¿Cuál es el ambiente aquí?',
@@ -349,7 +389,13 @@ const COMM_UI_DICT = {
         loungeBtn: '🌐 Sala',
         loungeTitle: '🌐 Sala Global',
         loungeTextPlaceholder: 'Escribe un mensaje...',
-        anon: 'Anónimo'
+        anon: 'Anónimo',
+        loading: 'Cargando datos...',
+        emptyCountry: '¡Sé el primero en dejar un comentario!',
+        emptyLounge: '¡Sé el primero en enviar un mensaje!',
+        justNow: 'Justo ahora',
+        loadError: 'No se pudieron cargar los datos.',
+        postError: 'Error al publicar el comentario.'
     }
 };
 
@@ -380,6 +426,10 @@ export function updateCommunityLanguage(lang) {
     if (glText) glText.placeholder = ui.loungeTextPlaceholder;
     const glSubmit = document.getElementById('gl-submit');
     if (glSubmit) glSubmit.innerText = ui.sendBtn;
+    const glLoading = document.getElementById('gl-loading');
+    if (glLoading) glLoading.innerText = ui.loading;
+    const glEmpty = document.getElementById('gl-empty');
+    if (glEmpty) glEmpty.innerText = ui.emptyLounge;
 }
 
 window.updateCommunityLanguage = updateCommunityLanguage;

@@ -3,13 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WorldMapIssue - 글로벌 공식 뉴스 맵 (V9.3 줌 애니메이션 & 글로벌 미디어 확장)</title>
+    <title>WorldMapIssue - 글로벌 공식 뉴스 맵</title>
     
     <link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet">
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.min.js"></script>
-    <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v5.0.0/mapbox-gl-geocoder.css" type="text/css">
-    <script src="scripts.js"></script>
+    <script src="scripts.js?v=20261212"></script>
     
     <style>
         body, html { margin: 0; padding: 0; height: 100%; font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #000; overflow: hidden; font-size: 16px; }
@@ -22,16 +20,33 @@
             border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); color: #444; font-weight: 700; font-size: 15px; width: 280px; max-width: calc(100vw - 40px);
         }
 
+        #ui-controls select {
+            flex: 1; padding: 7px 10px; border-radius: 12px; font-weight: 700; font-size: 13px;
+            border: 2px solid #e8eaed; background: #f8f9fa; color: #3c4043; cursor: pointer; outline: none; transition: all 0.2s;
+        }
         #ui-controls select:focus { border-color: #4285f4; box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.2); }
+
+        /* 💡 통합 검색창 (라이트 모드 기본 스타일) */
+        #unified-search-container { display: flex; align-items: center; background: #f8f9fa; border: 2px solid #e8eaed; border-radius: 16px; padding: 4px 8px; position: relative; }
+        #unified-search-container:focus-within { border-color: #4285f4; box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.15); }
+        #unified-search-input { flex: 1; min-width: 0; border: none; background: transparent; padding: 8px; font-size: 14px; font-weight: 700; color: #3c4043; outline: none; }
+        #unified-search-btn { background: none; border: none; font-size: 16px; cursor: pointer; color: #5f6368; padding: 4px 6px; border-radius: 10px; transition: background 0.2s; }
+        #unified-search-btn:hover { background: #e8eaed; }
+        #unified-search-dropdown { position: absolute; top: calc(100% + 8px); left: 0; width: 100%; background: #ffffff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.18); z-index: 100; max-height: 360px; overflow-y: auto; border: 1px solid #e8eaed; }
+        .unified-result-group { padding: 10px 15px; font-size: 12px; font-weight: 800; color: #5f6368; border-bottom: 1px solid #f1f3f4; background: #f8f9fa; }
+        .unified-result-item { padding: 12px 15px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #f1f3f4; transition: background 0.2s; }
+        .unified-result-item:last-child { border-bottom: none; }
+        .unified-result-item:hover { background: #f1f3f4; }
+        .ur-title { font-size: 13.5px; font-weight: 800; color: #202124; line-height: 1.35; }
+        .ur-desc { font-size: 12px; color: #5f6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         #hover-tooltip {
             position: absolute; display: none; background-color: #ffffff; 
             color: #202124; padding: 10px 20px; border-radius: 24px; font-size: 16px; font-weight: 800; pointer-events: none; z-index: 10; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: 2px solid #f1f3f4;
         }
 
-        /* 💡 모달 애니메이션 추가 (Fade-in / Scale-up) */
+        /* 💡 모달 애니메이션 (Fade-in / Scale-up) */
         #news-modal {
-
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); width: 92%; max-width: 640px; 
             background: #ffffff; padding: 35px; border-radius: 28px; box-shadow: 0 24px 50px rgba(0,0,0,0.25); z-index: 1000; max-height: 85vh; overflow-y: auto; 
             opacity: 0; transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -40,29 +55,18 @@
 
         .close-btn { float: right; cursor: pointer; font-size: 28px; color: #bdc1c6; font-weight: bold; transition: all 0.2s; margin-top: -15px; margin-right: -15px; width: 44px; height: 44px; text-align: center; line-height: 44px; border-radius: 50%; background: #f8f9fa; }
         .close-btn:hover { color: #5f6368; background: #e8eaed; transform: scale(1.05); }
-            #global-lounge-panel { background: #202124; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-            .gl-body { background: #202124; }
-            .gl-footer { background: #202124; border-top-color: #3c4043; }
-            .gl-msg { background: #303134; box-shadow: none; }
-            .gl-msg-nick { color: #8ab4f8; }
-            .gl-msg-text { color: #e8eaed; }
-            .community-section { border-top-color: #3c4043; }
-            .comm-title { color: #e8eaed; }
-            .react-btn { background: #303134; color: #e8eaed; }
-            .react-btn:hover { background: #3c4043; }
-            .comm-list { background: #202124; border-color: #3c4043; }
-            .comm-item { border-bottom-color: #3c4043; }
-            .comm-text { color: #e8eaed; }
-            .comm-input-nick, .comm-input-text { background: #202124; border-color: #5f6368; color: #e8eaed; }
-            .comm-submit-btn { background: #8ab4f8; color: #202124; }
-            .comm-submit-btn:hover { background: #aecbfa; }
-
-
         
         #news-title { margin: 0 0 18px 0; color: #202124; font-size: 1.8em; font-weight: 900; letter-spacing: -0.5px; }
+
+        /* 붉은색 안내/경고창 */
+        .red-notice-box {
+            background: #d93025; color: #ffffff; padding: 12px 16px; border-radius: 12px;
+            font-weight: 700; font-size: 13.5px; line-height: 1.5; box-shadow: 0 4px 12px rgba(217, 48, 37, 0.2);
+        }
+        #news-fallback-notice { display: none; margin-bottom: 15px; }
         
         .source-indicator { font-size: 14px; font-weight: 800; color: #1a73e8; margin-bottom: 12px; display: inline-block; background: #e8f0fe; padding: 6px 14px; border-radius: 16px; }
-        .translation-badge { font-size: 0.85em; background-color: #f1f3f4; color: #5f6368; padding: 6px 12px; border-radius: 16px; margin-left: 10px; font-weight: 700; vertical-align: middle; border: 1px solid #e8eaed; }
+        .translation-badge { font-size: 0.55em; background-color: #f1f3f4; color: #5f6368; padding: 5px 12px; border-radius: 16px; margin-left: 10px; font-weight: 700; vertical-align: middle; border: 1px solid #e8eaed; }
 
         .video-container { position: relative; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 16px rgba(0,0,0,0.1); margin-bottom: 15px; border: 2px solid #f1f3f4; }
         .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
@@ -79,40 +83,38 @@
         .article-link { display: inline-flex; align-items: center; color: #fff; background-color: #4285f4; padding: 12px 20px; text-decoration: none; font-size: 1em; font-weight: 800; border-radius: 24px; transition: all 0.3s; box-shadow: 0 4px 10px rgba(66,133,244,0.3); }
         .article-link:hover { background-color: #2b6de3; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(66,133,244,0.4); }
 
-        #loading-msg { display: none; color: #4285f4; font-weight: 800; margin-bottom: 10px; text-align: center; padding: 50px 0; font-size: 1.3em;}
+        #loading-msg { display: none; color: #4285f4; font-weight: 800; margin-bottom: 10px; text-align: center; padding: 50px 0; font-size: 1.2em; }
         #error-msg { display: none; color: #ea4335; font-weight: 800; margin-bottom: 10px; text-align: center; background: #fce8e6; padding: 18px; border-radius: 16px; border: 2px solid #fad2cf; }
-        
-        /* 💡 검색창 스타일 둥글고 넓게 수정 */
-        .mapboxgl-ctrl-geocoder { min-width: 100% !important; max-width: 100% !important; width: 100% !important; box-sizing: border-box !important; border-radius: 16px !important; box-shadow: none !important; border: 2px solid #e8eaed !important; font-family: 'Nunito', sans-serif !important; background-color: #f8f9fa !important; }
-        .mapboxgl-ctrl-geocoder--input { font-weight: 700 !important; color: #444 !important; }
 
-        /* 4. 카테고리 칩 버튼 */
-        #category-filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 300px; pointer-events: auto; }
+        /* 카테고리 칩 버튼 */
+        #category-filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 320px; pointer-events: auto; }
         .cat-chip { background: #fff; border: 2px solid #e8eaed; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: #5f6368; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
         .cat-chip:hover { border-color: #4285f4; color: #4285f4; }
         .cat-chip.active { background: #4285f4; color: #fff; border-color: #4285f4; }
 
-        /* 3. 핫이슈 마커 펄스 애니메이션 */
-        .hotspot-marker { width: 24px; height: 24px; background: rgba(234, 67, 53, 0.8); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 rgba(234, 67, 53, 0.4); animation: pulse 2s infinite; cursor: pointer; }
+        /* 핫이슈 마커 펄스 애니메이션 */
+        .hotspot-marker { width: 24px; height: 24px; background: rgba(234, 67, 53, 0.85); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 rgba(234, 67, 53, 0.4); animation: pulse 2s infinite; cursor: pointer; }
         @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(234, 67, 53, 0); } 100% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0); } }
-        .hotspot-label { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: #fff; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #ea4335; white-space: nowrap; box-shadow: 0 4px 8px rgba(0,0,0,0.1); pointer-events: none; }
+        .hotspot-label { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: #fff; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #ea4335; white-space: nowrap; box-shadow: 0 4px 8px rgba(0,0,0,0.15); pointer-events: none; }
 
-        /* 2. 깨알 상식 (Trivia Bar) */
-        #trivia-bar { display: flex; gap: 12px; align-items: center; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 20px; background: #f8f9fa; padding: 12px 18px; border-radius: 16px; border: 1px solid #e8eaed; font-size: 14px; font-weight: 700; color: #3c4043; }
+        /* 깨알 상식 (Trivia Bar) */
+        #trivia-bar { display: flex; gap: 14px; align-items: center; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 20px; background: #f8f9fa; padding: 12px 18px; border-radius: 16px; border: 1px solid #e8eaed; font-size: 14px; font-weight: 700; color: #3c4043; }
         .trivia-item { display: flex; align-items: center; gap: 6px; }
 
-        /* 5. 원문 나란히 보기 Flexbox */
+        /* 원문 나란히 보기 Flexbox */
         .article-split-view { display: flex; gap: 20px; flex-direction: column; }
         .article-column { flex: 1; }
         .article-original { display: none; background: #f1f3f4; padding: 15px; border-radius: 12px; border-left: 4px solid #bdc1c6; }
         .article-original.show { display: block; }
+        .article-original .article-title { color: #5f6368; font-size: 1.1em; }
+        .article-original .article-desc { color: #80868b; }
         @media (min-width: 600px) { .article-split-view.show-split { flex-direction: row; } }
         
         .toggle-btn { background: #e8eaed; color: #3c4043; border: none; padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; float: right; margin-top: -5px; transition: background 0.2s; }
         .toggle-btn:hover { background: #dadce0; }
         .toggle-btn.active { background: #34a853; color: white; }
 
-        /* 모달 배경 오버레이 추가 */
+        /* 모달 배경 오버레이 */
         #modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; opacity: 0; transition: opacity 0.3s ease; }
         #modal-overlay.show { display: block; opacity: 1; }
 
@@ -131,19 +133,12 @@
         .toast-btn.no { background: #f1f3f4; color: #5f6368; }
         .toast-btn.no:active { background: #e8eaed; }
 
-        @media (max-width: 768px) {
-            #news-modal { width: 90%; padding: 20px; border-radius: 20px; }
-
-            #top-right-container { top: 10px; left: 10px; right: 10px; gap: 8px; align-items: stretch; }
-            #ui-controls { font-size: 13px; padding: 12px; width: auto; max-width: none; }
-            #category-filters { justify-content: flex-start; max-width: none; }
-        }
-        /* 💡 커뮤니티 UI 스타일 */
+        /* 커뮤니티 UI 스타일 */
         .community-section { margin-top: 30px; border-top: 2px solid #e8eaed; padding-top: 20px; }
-        .comm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .comm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
         .comm-title { font-size: 16px; font-weight: 800; color: #202124; margin: 0; }
         .comm-reactions { display: flex; gap: 10px; }
-        .react-btn { background: #f1f3f4; border: none; padding: 8px 12px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 5px; }
+        .react-btn { background: #f1f3f4; color: #202124; border: none; padding: 8px 12px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 5px; }
         .react-btn:hover { background: #e8eaed; transform: scale(1.05); }
         .comm-list { background: #f8f9fa; border-radius: 12px; padding: 10px; height: 160px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #e8eaed; }
         .comm-item { margin-bottom: 8px; font-size: 14px; line-height: 1.4; border-bottom: 1px dashed #e8eaed; padding-bottom: 8px; }
@@ -152,10 +147,10 @@
         .comm-text { color: #3c4043; }
         .comm-time { font-size: 11px; color: #80868b; margin-left: 6px; float: right; }
         .comm-input-group { display: flex; gap: 8px; }
-        .comm-input-nick { width: 80px; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; font-weight: 700; font-size: 14px; outline: none; }
-        .comm-input-text { flex: 1; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; font-size: 14px; outline: none; }
+        .comm-input-nick { width: 80px; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; font-weight: 700; font-size: 14px; outline: none; background: #ffffff; color: #202124; }
+        .comm-input-text { flex: 1; min-width: 0; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; font-size: 14px; outline: none; background: #ffffff; color: #202124; }
         .comm-input-text:focus, .comm-input-nick:focus { border-color: #4285f4; }
-        .comm-submit-btn { background: #1a73e8; color: white; border: none; border-radius: 8px; padding: 0 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .comm-submit-btn { background: #1a73e8; color: white; border: none; border-radius: 8px; padding: 0 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
         .comm-submit-btn:hover { background: #1557b0; }
         .comm-empty, .comm-loading, .comm-error { text-align: center; color: #80868b; font-size: 13px; margin-top: 60px; }
 
@@ -164,7 +159,7 @@
         }
         #global-lounge-btn:hover { transform: scale(1.05); }
         #global-lounge-panel {
-            position: fixed; bottom: -500px; right: 30px; width: 350px; height: 450px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; display: flex; flex-direction: column; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: fixed; bottom: -520px; right: 30px; width: 350px; height: 450px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; display: flex; flex-direction: column; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         #global-lounge-panel.show { bottom: 30px; }
         .gl-header { background: #3c4043; color: white; padding: 15px 20px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
@@ -178,18 +173,48 @@
         .gl-msg-time { font-size: 11px; color: #bdc1c6; float: right; margin-top: 2px; }
         
         @media (max-width: 768px) {
+            #news-modal { width: 90%; padding: 20px; border-radius: 20px; }
+            #top-right-container { top: 10px; left: 10px; right: 10px; gap: 8px; align-items: stretch; }
+            #ui-controls { font-size: 13px; padding: 12px; width: auto; max-width: none; }
+            #category-filters { justify-content: flex-start; max-width: none; }
             #global-lounge-btn { bottom: 20px; right: 20px; padding: 12px 20px; font-size: 14px; }
             #global-lounge-panel { width: 90%; right: 5%; height: 60vh; }
         }
-        /* 💡 Dark Mode Support */
+
+        /* 💡 Dark Mode Support (OS 설정 자동 연동) */
         @media (prefers-color-scheme: dark) {
             #news-modal { background: #202124; color: #e8eaed; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-            #ui-controls { background: #202124; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+            #ui-controls { background: rgba(32, 33, 36, 0.95); color: #e8eaed; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+            #ui-controls select { background-color: #303134; color: #e8eaed; border-color: #5f6368; }
+            #ui-controls span { color: #e8eaed; }
 
-            #news-title { color: #e8eaed; border-bottom: 2px solid #3c4043; }
+            #unified-search-container { background: #303134; border-color: #5f6368; }
+            #unified-search-input { color: #e8eaed; }
+            #unified-search-input::placeholder { color: #9aa0a6; }
+            #unified-search-btn { color: #9aa0a6; }
+            #unified-search-btn:hover { background: #3c4043; }
+            #unified-search-dropdown { background: #2b2d31; border-color: #3c4043; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+            .unified-result-group { background: #202124; border-bottom-color: #3c4043; color: #9aa0a6; }
+            .unified-result-item { border-bottom-color: #3c4043; }
+            .unified-result-item:hover { background: #3c4043; }
+            .ur-title { color: #e8eaed; }
+            .ur-desc { color: #9aa0a6; }
+
+            #hover-tooltip { background-color: #202124; color: #e8eaed; border-color: #3c4043; }
+            #touch-confirm-toast { background: #202124; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+            #touch-confirm-msg { color: #e8eaed; }
+            .toast-btn.no { background: #303134; color: #e8eaed; }
+
+            #news-title { color: #e8eaed; }
             .article-box { background: #2b2d31; border-color: #3c4043; }
             .article-title { color: #e8eaed; }
             .article-desc { color: #9aa0a6; }
+            .article-original { background: #202124; border-left-color: #5f6368; }
+            .article-original .article-title { color: #bdc1c6; }
+            .article-original .article-desc { color: #9aa0a6; }
+            .toggle-btn { background: #3c4043; color: #e8eaed; }
+            .toggle-btn:hover { background: #5f6368; }
+            .video-container { border-color: #3c4043; }
             .resource-btn { background: #303134; color: #e8eaed; border-color: #5f6368; }
             .resource-btn:hover { background: #3c4043; border-color: #8ab4f8; color: #8ab4f8; }
             .resource-section { border-bottom-color: #3c4043; }
@@ -198,33 +223,11 @@
             .cat-chip { background: #303134; border-color: #5f6368; color: #9aa0a6; }
             .cat-chip:hover { border-color: #8ab4f8; color: #8ab4f8; }
             .cat-chip.active { background: #8ab4f8; color: #202124; border-color: #8ab4f8; }
-            #ui-controls .mapboxgl-ctrl-geocoder { background-color: #303134 !important; border-color: #5f6368 !important; }
-            #ui-controls .mapboxgl-ctrl-geocoder--input { color: #e8eaed !important; }
-        #unified-search-container { display: flex; align-items: center; background: #f8f9fa; border: 2px solid #e8eaed; border-radius: 16px; padding: 4px 8px; }
-        #unified-search-input { flex: 1; border: none; background: transparent; padding: 8px; font-size: 14px; font-weight: 700; color: #444; outline: none; }
-        #unified-search-btn { background: none; border: none; font-size: 16px; cursor: pointer; color: #5f6368; }
-        #unified-search-dropdown { position: absolute; top: 110%; left: 0; width: 100%; background: #ffffff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 100; max-height: 350px; overflow-y: auto; border: 1px solid #e8eaed; }
-        .unified-result-group { padding: 10px 15px; font-size: 12px; font-weight: 800; color: #80868b; border-bottom: 1px solid #f1f3f4; background: #f8f9fa; }
-        .unified-result-item { padding: 12px 15px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #f1f3f4; transition: background 0.2s; }
-        .unified-result-item:hover { background: #f8f9fa; }
-        .unified-result-item.dark:hover { background: #3c4043; }
-        .ur-title { font-size: 14px; font-weight: 800; color: #202124; }
-        .ur-desc { font-size: 12px; color: #5f6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-            #unified-search-container { background: #303134; border-color: #5f6368; }
-            #unified-search-input { color: #e8eaed; }
-            #unified-search-dropdown { background: #2b2d31; border-color: #3c4043; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-            .unified-result-group { background: #202124; border-bottom-color: #3c4043; color: #9aa0a6; }
-            .unified-result-item { border-bottom-color: #3c4043; }
-            .unified-result-item:hover { background: #3c4043; }
-            .ur-title { color: #e8eaed; }
-            .ur-desc { color: #9aa0a6; }
-
-            #ui-controls select { background-color: #303134; color: #e8eaed; border-color: #5f6368; }
-            #ui-controls span { color: #e8eaed; }
             .translation-badge { background: #3c4043; color: #9aa0a6; border-color: #5f6368; }
             .close-btn { background: #303134; color: #9aa0a6; }
             .close-btn:hover { background: #3c4043; color: #e8eaed; }
+            #error-msg { background: #3c1e1e; border-color: #7c2d2d; color: #f28b82; }
+
             #global-lounge-panel { background: #202124; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
             .gl-body { background: #202124; }
             .gl-footer { background: #202124; border-top-color: #3c4043; }
@@ -238,13 +241,11 @@
             .comm-list { background: #202124; border-color: #3c4043; }
             .comm-item { border-bottom-color: #3c4043; }
             .comm-text { color: #e8eaed; }
-            .comm-input-nick, .comm-input-text { background: #202124; border-color: #5f6368; color: #e8eaed; }
+            .comm-nick { color: #8ab4f8; }
+            .comm-input-nick, .comm-input-text { background: #303134; border-color: #5f6368; color: #e8eaed; }
             .comm-submit-btn { background: #8ab4f8; color: #202124; }
             .comm-submit-btn:hover { background: #aecbfa; }
-
-
         }
-
     </style>
 </head>
 <body>
@@ -252,9 +253,9 @@
     <div id="top-right-container">
         <div id="ui-controls">
             <!-- 💡 통합 검색창 (나라, 뉴스, 사건) -->
-            <div id="unified-search-container" style="position: relative;">
+            <div id="unified-search-container">
                 <input type="text" id="unified-search-input" placeholder="나라, 뉴스, 사건 검색..." autocomplete="off" />
-                <button id="unified-search-btn">🔍</button>
+                <button id="unified-search-btn" aria-label="Search">🔍</button>
                 <div id="unified-search-dropdown" style="display: none;">
                     <div id="unified-search-results"></div>
                 </div>
@@ -270,10 +271,9 @@
                     <option value="es">스페인어 (Spanish)</option>
                 </select>
             </div>
-            <!-- Geocoder will be appended here as a new block due to flex-direction: column in CSS -->
         </div>
 
-        <!-- 4. 카테고리 필터링 칩 -->
+        <!-- 카테고리 필터링 칩 -->
         <div id="category-filters">
             <div class="cat-chip active" id="chip-general" onclick="setCategory('general')">🌐 종합</div>
             <div class="cat-chip" id="chip-sports" onclick="setCategory('sports')">⚽ 스포츠</div>
@@ -289,8 +289,8 @@
     <div id="touch-confirm-toast">
         <div id="touch-confirm-msg">여기가 맞나요?</div>
         <div class="toast-btns">
-            <button class="toast-btn yes" onclick="confirmCountry()">네, 맞아요</button>
-            <button class="toast-btn no" onclick="cancelCountry()">아니오</button>
+            <button class="toast-btn yes" id="touch-btn-yes" onclick="confirmCountry()">네, 맞아요</button>
+            <button class="toast-btn no" id="touch-btn-no" onclick="cancelCountry()">아니오</button>
         </div>
     </div>
 
@@ -298,13 +298,13 @@
     <div id="news-modal">
         <span class="close-btn" onclick="closeModal()">✖</span>
         <h3 id="news-title">지역 뉴스</h3>
-        <div id="news-fallback-notice" style="display: none; background: #ea4335; color: #ffffff; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; font-size: 13px;"></div>
+        <div id="news-fallback-notice" class="red-notice-box"></div>
         
         <p id="loading-msg">🌍 현지 방송국 및 언론사의 최신 뉴스를 분석하고 번역 중입니다. 잠시만 기다려주세요...</p>
         <p id="error-msg"></p>
         
         <div id="modal-content-area" style="display: none;">
-            <!-- 2. 깨알 상식 (Trivia Bar) -->
+            <!-- 깨알 상식 (Trivia Bar) -->
             <div id="trivia-bar" style="display: none;">
                 <div class="trivia-item" id="trivia-flag">🏳️</div>
                 <div class="trivia-item" id="trivia-capital">수도: -</div>
@@ -327,7 +327,6 @@
                 <div class="resource-title" id="text-resource-title">📰 해당 국가 주요 공영/공식 언론사 홈페이지</div>
                 <div class="resource-list" id="text-resource-btns"></div>
             </div>
-
         </div>
     </div>
 
@@ -336,79 +335,322 @@
         const MAPBOX_ACCESS_TOKEN = 'pk.eyJ1IjoiZG80NDkiLCJhIjoiY21zY2sycmU0MWszbDJ4b2RiZGU4cjBmciJ9.Er4jq7iEltaGLG8_JmVgIw';
         const NEWS_API_KEY = 'pub_6dd0bb1958db4e63b77c0ae403f94194'; 
 
+        // YouTube Data API v3 i18nRegions 공식 지원 국가 코드 (111개국 - 미지원 코드 전송 시 HTTP 400 방지)
+        const YOUTUBE_SUPPORTED_REGIONS = new Set([
+            'AE','AM','AR','AT','AU','AZ','BA','BD','BE','BG','BH','BO','BR','BY','CA','CH','CL','CO','CR','CY','CZ',
+            'DE','DK','DO','DZ','EC','EE','EG','ES','FI','FR','GB','GE','GH','GR','GT','HK','HN','HR','HU','ID','IE',
+            'IL','IN','IQ','IS','IT','JM','JO','JP','KE','KH','KR','KW','KZ','LA','LB','LI','LK','LT','LU','LV','LY',
+            'MA','MD','ME','MK','MT','MX','MY','NG','NI','NL','NO','NP','NZ','OM','PA','PE','PG','PH','PK','PL','PR',
+            'PT','PY','QA','RO','RS','RU','SA','SE','SG','SI','SK','SN','SV','TH','TN','TR','TW','TZ','UA','UG','US',
+            'UY','VE','VN','YE','ZA','ZW'
+        ]);
+
+        // 자국 내 독립 언론·외부 인터넷 접근이 극히 제한되거나 무인 지역인 특수 지역 목록
+        const ISOLATED_COUNTRIES = ['KP', 'ER', 'TM', 'EH', 'AQ', 'TF'];
+
         const UI_DICT = {
             'ko': {
-                langLabel: '🌐 언어:', loading: '🌍 현지 방송국 및 언론사의 최신 뉴스를 분석하고 번역 중입니다. 잠시만 기다려주세요...', error: '데이터를 불러오는 중 오류가 발생했습니다. 다시 시도해 주세요.',
-                videoTitle: '📺 해당 국가 주요 공영/공식 방송국 유튜브 채널', textTitle: '📰 해당 국가 주요 공영/공식 언론사 홈페이지', fallbackVideoTitle: '📺 글로벌 대체 언론사 유튜브 채널', fallbackTextTitle: '📰 글로벌 대체 매체 홈페이지',
-                currentVideo: '📺 지금 보고 있는 뉴스: ', blockedVideo: '⚠️ 차단된 영상 대신 가져왔어요! ➔ 현재 시청 중: ', noVideo: '⚠️ 지금은 이 나라의 영상 뉴스를 찾지 못했어요.',
-                currentText: '📰 지금 읽고 있는 기사: ', noText: '지금은 이 나라의 글 뉴스를 찾지 못했어요.',
-                readMore: '기사 원문 읽기 ➔', defaultDesc: '기사 원문 링크를 눌러서 자세한 내용을 확인해 보세요!', translated: '자동 번역됨',
-                searchPlaceholder: '어느 나라의 뉴스가 궁금한가요? (예: 프랑스, 영국)',
-                catGeneral: '🌐 종합', catSports: '⚽ 스포츠', catEntertainment: '🍿 문화', catTechnology: '🚀 과학/IT', hotspotLabel: '🔥 오늘의 핫이슈', fallbackNotice: '💡 현지 언론 데이터를 찾을 수 없어, 전 세계 주요 언론이 보도한 관련 뉴스로 대체합니다.'
+                langLabel: '🌐 언어:',
+                loading: '🌍 현지 방송국 및 언론사의 최신 뉴스를 분석하고 번역 중입니다. 잠시만 기다려주세요...',
+                error: '데이터를 불러오는 중 오류가 발생했습니다. 다시 시도해 주세요.',
+                videoTitle: '📺 해당 국가 주요 공영/공식 방송국 유튜브 채널',
+                textTitle: '📰 해당 국가 주요 공영/공식 언론사 홈페이지',
+                fallbackVideoTitle: '📺 현지 공식 방송국 유튜브 채널 안내',
+                fallbackTextTitle: '📰 현지 공식 언론사 홈페이지 안내',
+                isolatedVideoNotice: '⚠️ 해당 국가/지역은 외부에서 접근 가능한 공식 공영 방송국 유튜브 채널이 없어, 위 영상은 해외 주요 언론의 관련 보도로 대체 제공됩니다.',
+                isolatedTextNotice: '⚠️ 해당 국가/지역은 외부에서 접근 가능한 공식 언론사 웹사이트가 없어, 위 기사는 해외 주요 언론의 관련 보도로 대체 제공됩니다.',
+                currentVideo: '📺 지금 보고 있는 뉴스: ',
+                blockedVideo: '⚠️ 일부 영상 임베드 제한으로 대체 제공 ➔ 현재 시청 중: ',
+                noVideo: '⚠️ 지금은 이 나라의 영상 뉴스를 찾지 못했어요.',
+                currentText: '📰 지금 읽고 있는 기사: ',
+                noText: '지금은 이 나라의 글 뉴스를 찾지 못했어요.',
+                readMore: '기사 원문 읽기 ➔',
+                defaultDesc: '기사 원문 링크를 눌러서 자세한 내용을 확인해 보세요!',
+                translated: '자동 번역됨',
+                searchPlaceholder: '나라, 뉴스, 사건 검색... (예: 프랑스, 지진)',
+                searching: '🔍 검색 중...',
+                searchGeoGroup: '🌍 지역/나라',
+                searchNewsGroup: '📰 관련 뉴스',
+                noSearchResults: '검색 결과가 없습니다.',
+                searchError: '검색 중 오류가 발생했습니다.',
+                moving: '이동 중...',
+                confirmMoveGeo: '[{name}] 지역의 뉴스로 이동하시겠습니까?',
+                confirmMoveNews: '해당 뉴스의 발생 국가([{name}])로 이동하시겠습니까?\n\n뉴스: {title}',
+                noCountryForNews: '국가 정보가 없어 지도로 이동할 수 없습니다.',
+                countryNotFoundOnMap: '해당 뉴스의 국가를 지도에서 찾을 수 없습니다.',
+                capitalLabel: '수도:',
+                toggleOriginal: '원문 보기 🔄',
+                touchConfirmQuestion: '{name} 지역이 맞나요?',
+                touchYes: '네, 맞아요',
+                touchNo: '아니오',
+                catGeneral: '🌐 종합',
+                catSports: '⚽ 스포츠',
+                catEntertainment: '🍿 문화',
+                catTechnology: '🚀 과학/IT',
+                hotspotLabel: '🔥 오늘의 핫이슈',
+                fallbackNotice: '⚠️ 현지 언론 데이터 접근이 제한되어, 전 세계 주요 언론이 보도한 관련 뉴스로 대체합니다.'
             },
             'en': {
-                langLabel: '🌐 Language:', loading: '🌍 Analyzing and translating local channels...', error: 'An error occurred while fetching data.',
-                videoTitle: '📺 Major Public/Official Broadcasting YouTube Channels', textTitle: '📰 Major Public/Official Media Homepages', fallbackVideoTitle: '📺 Global Alternative Media YouTube Channels', fallbackTextTitle: '📰 Global Alternative Media Homepages',
-                currentVideo: '📺 Currently watching: ', blockedVideo: '⚠️ Alternative provided due to policy block ➔ Watching: ', noVideo: '⚠️ Cannot load video for this region currently.',
-                currentText: '📰 Current article source: ', noText: 'Cannot load main text articles for this region currently.',
-                readMore: 'Read original article ➔', defaultDesc: 'Please check the original link for detailed news content.', translated: 'Auto-translated',
-                searchPlaceholder: 'Search for a country...',
-                catGeneral: '🌐 General', catSports: '⚽ Sports', catEntertainment: '🍿 Culture', catTechnology: '🚀 Science/IT', hotspotLabel: '🔥 Hot Issue', fallbackNotice: '💡 Local media data not found. Showing relevant news from global media instead.'
+                langLabel: '🌐 Language:',
+                loading: '🌍 Analyzing and translating local news channels...',
+                error: 'An error occurred while fetching data. Please try again.',
+                videoTitle: '📺 Major Public/Official Broadcasting YouTube Channels',
+                textTitle: '📰 Major Public/Official Media Homepages',
+                fallbackVideoTitle: '📺 Local Official YouTube Channels Notice',
+                fallbackTextTitle: '📰 Local Official Media Websites Notice',
+                isolatedVideoNotice: '⚠️ This country/region has no publicly accessible domestic broadcast YouTube channels. The video above is sourced from international media coverage.',
+                isolatedTextNotice: '⚠️ This country/region has no publicly accessible domestic news websites. The article above is sourced from international media coverage.',
+                currentVideo: '📺 Currently watching: ',
+                blockedVideo: '⚠️ Alternative provided due to embed restriction ➔ Watching: ',
+                noVideo: '⚠️ Cannot load video for this region currently.',
+                currentText: '📰 Current article source: ',
+                noText: 'Cannot load text articles for this region currently.',
+                readMore: 'Read original article ➔',
+                defaultDesc: 'Click the original link below for detailed news content.',
+                translated: 'Auto-translated',
+                searchPlaceholder: 'Search country, news, or topic...',
+                searching: '🔍 Searching...',
+                searchGeoGroup: '🌍 Countries / Regions',
+                searchNewsGroup: '📰 Related News',
+                noSearchResults: 'No results found.',
+                searchError: 'An error occurred while searching.',
+                moving: 'Moving...',
+                confirmMoveGeo: 'Move to news for [{name}]?',
+                confirmMoveNews: 'Move to the country of this news ([{name}])?\n\nNews: {title}',
+                noCountryForNews: 'Country information is unavailable for this article.',
+                countryNotFoundOnMap: 'Could not locate this country on the map.',
+                capitalLabel: 'Capital:',
+                toggleOriginal: 'Original 🔄',
+                touchConfirmQuestion: 'Open news for {name}?',
+                touchYes: 'Yes, open',
+                touchNo: 'Cancel',
+                catGeneral: '🌐 General',
+                catSports: '⚽ Sports',
+                catEntertainment: '🍿 Culture',
+                catTechnology: '🚀 Science/IT',
+                hotspotLabel: '🔥 Hot Issue',
+                fallbackNotice: '⚠️ Direct local media access is restricted or unavailable. Showing international coverage instead.'
             },
             'ja': {
-                langLabel: '🌐 言語:', loading: '🌍 現地のチャンネルを分析・翻訳しています...', error: 'データの取得中にエラーが発生しました。',
-                videoTitle: '📺 該当国の主要な公共/公式放送局のYouTubeチャンネル', textTitle: '📰 該当国の主要な公共/公式メディアのホームページ', fallbackVideoTitle: '📺 グローバル代替メディアのYouTubeチャンネル', fallbackTextTitle: '📰 グローバル代替メディアのホームページ',
-                currentVideo: '📺 現在視聴中: ', blockedVideo: '⚠️ ポリシー制限による代替提供 ➔ 視聴中: ', noVideo: '⚠️ 現在、この地域の動画を読み込めません。',
-                currentText: '📰 現在の記事のソース: ', noText: '現在、この地域の主要なテキスト記事を読み込めません。',
-                readMore: '記事の原文を読む ➔', defaultDesc: '詳細なニュース内容は原文リンクからご確認ください。', translated: '自動翻訳済み',
-                searchPlaceholder: '国を検索してください...',
-                catGeneral: '🌐 総合', catSports: '⚽ スポーツ', catEntertainment: '🍿 文化', catTechnology: '🚀 科学/IT', hotspotLabel: '🔥 今日のホットイシュー', fallbackNotice: '💡 現地のメディアデータが見つからないため、世界の主要メディアが報じた関連ニュースを表示します。'
+                langLabel: '🌐 言語:',
+                loading: '🌍 現地の放送局・メディアの最新ニュースを分析・翻訳しています...',
+                error: 'データの取得中にエラーが発生しました。もう一度お試しください。',
+                videoTitle: '📺 該当国の主要な公共/公式放送局YouTubeチャンネル',
+                textTitle: '📰 該当国の主要な公共/公式メディアのホームページ',
+                fallbackVideoTitle: '📺 現地公式放送局YouTubeチャンネルのご案内',
+                fallbackTextTitle: '📰 現地公式メディアホームページのご案内',
+                isolatedVideoNotice: '⚠️ この国・地域には外部からアクセス可能な公式放送局のYouTubeチャンネルがないため、海外主要メディアの関連報道を表示しています。',
+                isolatedTextNotice: '⚠️ この国・地域には外部からアクセス可能な公式メディアのウェブサイトがないため、海外主要メディアの関連記事を表示しています。',
+                currentVideo: '📺 現在視聴中: ',
+                blockedVideo: '⚠️ 埋め込み制限による代替提供 ➔ 視聴中: ',
+                noVideo: '⚠️ 現在、この地域の動画ニュースを読み込めません。',
+                currentText: '📰 現在の記事ソース: ',
+                noText: '現在、この地域のテキスト記事を読み込めません。',
+                readMore: '記事の原文を読む ➔',
+                defaultDesc: '詳細なニュース内容は原文リンクからご確認ください。',
+                translated: '自動翻訳済み',
+                searchPlaceholder: '国・ニュース・出来事を検索...',
+                searching: '🔍 検索中...',
+                searchGeoGroup: '🌍 国・地域',
+                searchNewsGroup: '📰 関連ニュース',
+                noSearchResults: '検索結果がありません。',
+                searchError: '検索中にエラーが発生しました。',
+                moving: '移動中...',
+                confirmMoveGeo: '[{name}]のニュースに移動しますか？',
+                confirmMoveNews: 'この記事の発生国（[{name}]）へ移動しますか？\n\nニュース: {title}',
+                noCountryForNews: '国情報がないため地図へ移動できません。',
+                countryNotFoundOnMap: '地図上で該当の国を見つけられませんでした。',
+                capitalLabel: '首都:',
+                toggleOriginal: '原文を見る 🔄',
+                touchConfirmQuestion: '{name}のニュースを開きますか？',
+                touchYes: 'はい',
+                touchNo: 'いいえ',
+                catGeneral: '🌐 総合',
+                catSports: '⚽ スポーツ',
+                catEntertainment: '🍿 文化',
+                catTechnology: '🚀 科学/IT',
+                hotspotLabel: '🔥 今日のホットイシュー',
+                fallbackNotice: '⚠️ 現地のメディアデータへのアクセスが制限されているため、世界の主要メディアが報じた関連ニュースを表示します。'
             },
             'zh-CN': {
-                langLabel: '🌐 语言:', loading: '🌍 正在分析和翻译本地频道...', error: '获取数据时发生错误。',
-                videoTitle: '📺 该国主要公共/官方广播YouTube频道', textTitle: '📰 该国主要公共/官方媒体主页', fallbackVideoTitle: '📺 全球替代媒体YouTube频道', fallbackTextTitle: '📰 全球替代媒体主页',
-                currentVideo: '📺 当前观看：', blockedVideo: '⚠️ 因政策屏蔽提供替代 ➔ 当前观看：', noVideo: '⚠️ 目前无法加载该地区的视频。',
-                currentText: '📰 当前文章来源：', noText: '目前无法加载该地区的主要文本新闻。',
-                readMore: '阅读原文 ➔', defaultDesc: '请通过原文链接查看详细新闻内容。', translated: '自动翻译',
-                searchPlaceholder: '搜索国家...',
-                catGeneral: '🌐 综合', catSports: '⚽ 体育', catEntertainment: '🍿 文化', catTechnology: '🚀 科技/IT', hotspotLabel: '🔥 今日热点', fallbackNotice: '💡 未找到本地媒体数据，因此显示全球主要媒体报道的相关新闻。'
+                langLabel: '🌐 语言:',
+                loading: '🌍 正在分析和翻译当地媒体最新新闻，请稍候...',
+                error: '获取数据时发生错误，请重试。',
+                videoTitle: '📺 该国主要公共/官方广播YouTube频道',
+                textTitle: '📰 该国主要公共/官方媒体主页',
+                fallbackVideoTitle: '📺 当地官方广播YouTube频道说明',
+                fallbackTextTitle: '📰 当地官方媒体网站说明',
+                isolatedVideoNotice: '⚠️ 该国家/地区没有可供外部访问的官方公共广播YouTube频道，上方视频由国际主流媒体相关报道替代提供。',
+                isolatedTextNotice: '⚠️ 该国家/地区没有可供外部访问的官方新闻网站，上方文章由国际主流媒体相关报道替代提供。',
+                currentVideo: '📺 当前观看：',
+                blockedVideo: '⚠️ 因嵌入限制提供替代 ➔ 当前观看：',
+                noVideo: '⚠️ 目前无法加载该地区的视频新闻。',
+                currentText: '📰 当前文章来源：',
+                noText: '目前无法加载该地区的文字新闻。',
+                readMore: '阅读原文 ➔',
+                defaultDesc: '请点击原文链接查看详细新闻内容。',
+                translated: '自动翻译',
+                searchPlaceholder: '搜索国家、新闻或事件...',
+                searching: '🔍 正在搜索...',
+                searchGeoGroup: '🌍 国家/地区',
+                searchNewsGroup: '📰 相关新闻',
+                noSearchResults: '未找到相关结果。',
+                searchError: '搜索时发生错误。',
+                moving: '正在跳转...',
+                confirmMoveGeo: '是否前往查看 [{name}] 的新闻？',
+                confirmMoveNews: '是否前往该新闻所属国家（[{name}]）？\n\n新闻：{title}',
+                noCountryForNews: '该新闻缺少国家信息，无法定位到地图。',
+                countryNotFoundOnMap: '无法在地图上找到该国家。',
+                capitalLabel: '首都:',
+                toggleOriginal: '查看原文 🔄',
+                touchConfirmQuestion: '确认查看 {name} 的新闻吗？',
+                touchYes: '确认',
+                touchNo: '取消',
+                catGeneral: '🌐 综合',
+                catSports: '⚽ 体育',
+                catEntertainment: '🍿 文化',
+                catTechnology: '🚀 科技/IT',
+                hotspotLabel: '🔥 今日热点',
+                fallbackNotice: '⚠️ 无法直接获取当地媒体数据，已自动切换为全球主要媒体的相关报道。'
             },
             'es': {
-                langLabel: '🌐 Idioma:', loading: '🌍 Analizando y traduciendo canales locales...', error: 'Ocurrió un error al obtener los datos.',
-                videoTitle: '📺 Canales de YouTube de radiodifusión pública/oficial principal', textTitle: '📰 Páginas web de los principales medios públicos/oficiales', fallbackVideoTitle: '📺 Canales de YouTube de Medios Alternativos Globales', fallbackTextTitle: '📰 Páginas Web de Medios Alternativos Globales',
-                currentVideo: '📺 Viendo actualmente: ', blockedVideo: '⚠️ Alternativa por bloqueo de política ➔ Viendo: ', noVideo: '⚠️ No se puede cargar el video de esta región.',
-                currentText: '📰 Fuente del artículo actual: ', noText: 'No se pueden cargar los artículos de texto para esta región.',
-                readMore: 'Leer artículo original ➔', defaultDesc: 'Consulte el enlace original para obtener noticias detalladas.', translated: 'Traducido automáticamente',
-                searchPlaceholder: 'Buscar un país...',
-                catGeneral: '🌐 General', catSports: '⚽ Deportes', catEntertainment: '🍿 Cultura', catTechnology: '🚀 Ciencia/TI', hotspotLabel: '🔥 Temas de actualidad'
+                langLabel: '🌐 Idioma:',
+                loading: '🌍 Analizando y traduciendo canales de noticias locales...',
+                error: 'Ocurrió un error al obtener los datos. Inténtalo de nuevo.',
+                videoTitle: '📺 Canales de YouTube de radiodifusión pública/oficial',
+                textTitle: '📰 Páginas web de los principales medios públicos/oficiales',
+                fallbackVideoTitle: '📺 Aviso sobre canales oficiales locales de YouTube',
+                fallbackTextTitle: '📰 Aviso sobre sitios web oficiales locales',
+                isolatedVideoNotice: '⚠️ Este país o región no cuenta con canales públicos locales accesibles en YouTube. El video superior proviene de medios internacionales.',
+                isolatedTextNotice: '⚠️ Este país o región no cuenta con portales de noticias locales accesibles. El artículo superior proviene de medios internacionales.',
+                currentVideo: '📺 Viendo actualmente: ',
+                blockedVideo: '⚠️ Alternativa por restricción de inserción ➔ Viendo: ',
+                noVideo: '⚠️ No se puede cargar el video de esta región actualmente.',
+                currentText: '📰 Fuente del artículo actual: ',
+                noText: 'No se pueden cargar artículos de texto para esta región actualmente.',
+                readMore: 'Leer artículo original ➔',
+                defaultDesc: 'Consulte el enlace original para obtener la noticia completa.',
+                translated: 'Traducido automáticamente',
+                searchPlaceholder: 'Buscar país, noticias o temas...',
+                searching: '🔍 Buscando...',
+                searchGeoGroup: '🌍 Países / Regiones',
+                searchNewsGroup: '📰 Noticias relacionadas',
+                noSearchResults: 'No se encontraron resultados.',
+                searchError: 'Ocurrió un error durante la búsqueda.',
+                moving: 'Moviendo...',
+                confirmMoveGeo: '¿Ir a las noticias de [{name}]?',
+                confirmMoveNews: '¿Ir al país de esta noticia ([{name}])?\n\nNoticia: {title}',
+                noCountryForNews: 'No hay información de país para esta noticia.',
+                countryNotFoundOnMap: 'No se pudo encontrar este país en el mapa.',
+                capitalLabel: 'Capital:',
+                toggleOriginal: 'Ver original 🔄',
+                touchConfirmQuestion: '¿Abrir noticias de {name}?',
+                touchYes: 'Sí, abrir',
+                touchNo: 'Cancelar',
+                catGeneral: '🌐 General',
+                catSports: '⚽ Deportes',
+                catEntertainment: '🍿 Cultura',
+                catTechnology: '🚀 Ciencia/TI',
+                hotspotLabel: '🔥 Temas de actualidad',
+                fallbackNotice: '⚠️ El acceso directo a medios locales es limitado o no está disponible. Mostrando cobertura de medios internacionales.'
             }
         };
 
         mapboxgl.accessToken = MAPBOX_ACCESS_TOKEN;
         
         let currentTargetLang = 'ko'; 
+        window.currentTargetLang = currentTargetLang;
         let currentCategory = 'general';
         let newsCache = {};
-        
+        let currentRequestId = 0;
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeUrl(url) {
+            if (!url) return '#';
+            const trimmed = String(url).trim();
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return '#';
+        }
+
+        function countryCodeToFlag(code) {
+            if (!code || code.length !== 2) return '🏳️';
+            return code.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+        }
+
+        function getCountryEntry(countryCode) {
+            if (typeof localNewsData !== 'undefined' && countryCode && localNewsData[countryCode]) {
+                return localNewsData[countryCode];
+            }
+            return null;
+        }
+
+        function getCountryLangCode(countryCode) {
+            const entry = getCountryEntry(countryCode);
+            return (entry && entry.lang) ? entry.lang : 'en';
+        }
+
+        function getCountryEnName(countryCode, fallbackName) {
+            const entry = getCountryEntry(countryCode);
+            return (entry && entry.enName) ? entry.enName : (fallbackName || countryCode || 'World');
+        }
+
+        function findCountryCodeByName(rawName) {
+            if (!rawName || typeof localNewsData === 'undefined') return '';
+            const norm = String(rawName).trim().toLowerCase();
+            const aliases = {
+                'united states of america': 'US', 'usa': 'US', 'u.s.': 'US', 'u.s.a.': 'US',
+                'uk': 'GB', 'britain': 'GB', 'great britain': 'GB',
+                'korea': 'KR', 'republic of korea': 'KR',
+                'dprk': 'KP', "democratic people's republic of korea": 'KP',
+                'russian federation': 'RU', 'czechia': 'CZ', 'türkiye': 'TR', 'turkiye': 'TR',
+                'uae': 'AE', 'cote d\'ivoire': 'CI', "côte d'ivoire": 'CI',
+                'democratic republic of the congo': 'CD', 'congo': 'CG', 'east timor': 'TL',
+                'swaziland': 'SZ', 'macedonia': 'MK', 'burma': 'MM', 'cape verde': 'CV',
+                'the bahamas': 'BS', 'the gambia': 'GM', 'palestinian territory': 'PS'
+            };
+            if (aliases[norm]) return aliases[norm];
+            for (const [code, entry] of Object.entries(localNewsData)) {
+                if (code === 'DEFAULT') continue;
+                if (entry.enName && entry.enName.toLowerCase() === norm) return code;
+                if (entry.countryName && entry.countryName.toLowerCase() === norm) return code;
+                if (code.toLowerCase() === norm) return code;
+            }
+            return '';
+        }
+
         function setCategory(cat) {
             currentCategory = cat;
             document.querySelectorAll('.cat-chip').forEach(el => el.classList.remove('active'));
-            event.target.classList.add('active');
+            const chip = document.getElementById('chip-' + cat);
+            if (chip) chip.classList.add('active');
             newsCache = {};
         }
 
         async function updateLanguageUI() {
-            const ui = UI_DICT[currentTargetLang];
+            window.currentTargetLang = currentTargetLang;
+            const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             document.getElementById('ui-lang-label').innerText = ui.langLabel;
             document.getElementById('chip-general').innerText = ui.catGeneral;
             document.getElementById('chip-sports').innerText = ui.catSports;
             document.getElementById('chip-entertainment').innerText = ui.catEntertainment;
             document.getElementById('chip-technology').innerText = ui.catTechnology;
-            
-            const searchInput = document.querySelector('.mapboxgl-ctrl-geocoder--input');
-            if (searchInput) {
-                searchInput.placeholder = ui.searchPlaceholder;
-            }
+
+            const searchInput = document.getElementById('unified-search-input');
+            if (searchInput) searchInput.placeholder = ui.searchPlaceholder;
+
+            const yesBtn = document.getElementById('touch-btn-yes');
+            const noBtn = document.getElementById('touch-btn-no');
+            if (yesBtn) yesBtn.innerText = ui.touchYes;
+            if (noBtn) noBtn.innerText = ui.touchNo;
             
             if (window.hotspotElements) {
                 for (const hs of window.hotspotElements) {
@@ -421,11 +663,11 @@
                         }
                     }
                     let displayTitle = translatedTitle.length > 25 ? translatedTitle.substring(0, 25) + "..." : translatedTitle;
-                    hs.label.innerText = `🔥 ${ui.hotspotLabel}: ${displayTitle}`;
+                    hs.label.innerText = `${ui.hotspotLabel}: ${displayTitle}`;
                 }
             } else {
                 document.querySelectorAll('.hotspot-label').forEach(label => {
-                    label.innerText = `🔥 ${ui.hotspotLabel}`;
+                    label.innerText = ui.hotspotLabel;
                 });
             }
             if (window.updateCommunityLanguage) {
@@ -434,7 +676,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const userLang = navigator.language || navigator.userLanguage; 
+            const userLang = navigator.language || navigator.userLanguage || 'ko'; 
             const shortLang = userLang.split('-')[0]; 
             const supportedLangs = ['ko', 'en', 'ja', 'zh', 'es'];
 
@@ -461,15 +703,31 @@
             center: [126.9780, 37.5665], zoom: 1.5, projection: 'globe' 
         });
 
-        let seenCountries = new Set();
-
         // 💡 통합 검색 로직 (나라 + 뉴스/사건)
         const unifiedSearchInput = document.getElementById('unified-search-input');
         const unifiedSearchBtn = document.getElementById('unified-search-btn');
         const unifiedSearchDropdown = document.getElementById('unified-search-dropdown');
         const unifiedSearchResults = document.getElementById('unified-search-results');
+        let unifiedSearchItems = [];
+
+        function extractCountryFromMapboxFeature(feature) {
+            if (!feature) return { code: '', name: '' };
+            if (feature.place_type && feature.place_type.includes('country')) {
+                const code = (feature.properties && feature.properties.short_code) ? feature.properties.short_code.toUpperCase() : '';
+                return { code, name: feature.text || '' };
+            }
+            if (Array.isArray(feature.context)) {
+                const countryCtx = feature.context.find(c => c.id && c.id.startsWith('country'));
+                if (countryCtx) {
+                    const code = countryCtx.short_code ? countryCtx.short_code.toUpperCase() : '';
+                    return { code, name: countryCtx.text || feature.text || '' };
+                }
+            }
+            return { code: '', name: feature.text || '' };
+        }
 
         async function performUnifiedSearch() {
+            const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const query = unifiedSearchInput.value.trim();
             if (!query) {
                 unifiedSearchDropdown.style.display = 'none';
@@ -477,93 +735,137 @@
             }
 
             unifiedSearchDropdown.style.display = 'block';
-            unifiedSearchResults.innerHTML = '<div style="padding: 15px; text-align: center; color: #80868b; font-weight: 700; font-size: 13px;">🔍 검색 중...</div>';
+            unifiedSearchResults.innerHTML = `<div style="padding: 15px; text-align: center; color: #80868b; font-weight: 700; font-size: 13px;">${escapeHtml(ui.searching)}</div>`;
+            unifiedSearchItems = [];
 
             try {
                 // 1. Mapbox Geocoding (지역/나라 검색)
                 const geoUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?types=country,region,place&access_token=${MAPBOX_ACCESS_TOKEN}&language=${currentTargetLang}`;
-                let geoPromise = fetch(geoUrl).then(res => res.json()).catch(() => ({features: []}));
+                const geoPromise = fetch(geoUrl).then(res => res.json()).catch(() => ({ features: [] }));
                 
                 // 2. NewsData.io (글로벌 뉴스 검색)
                 const newsUrl = `https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(query)}`;
-                let newsPromise = fetch(newsUrl).then(res => res.json()).catch(() => ({results: []}));
+                const newsPromise = fetch(newsUrl).then(res => res.json()).catch(() => ({ results: [] }));
                 
                 const [geoData, newsData] = await Promise.all([geoPromise, newsPromise]);
 
                 let html = '';
                 
                 if (geoData.features && geoData.features.length > 0) {
-                    html += '<div class="unified-result-group">🌍 지역/나라</div>';
+                    html += `<div class="unified-result-group">${escapeHtml(ui.searchGeoGroup)}</div>`;
                     geoData.features.slice(0, 3).forEach(f => {
-                        html += `<div class="unified-result-item" onclick="selectUnifiedResult('geo', ${f.center[0]}, ${f.center[1]}, '${f.text.replace(/'/g, "\\'")}')">
-                            <div class="ur-title">${f.text}</div>
-                            <div class="ur-desc">${f.place_name}</div>
+                        const extracted = extractCountryFromMapboxFeature(f);
+                        const idx = unifiedSearchItems.length;
+                        unifiedSearchItems.push({
+                            type: 'geo',
+                            lng: f.center[0],
+                            lat: f.center[1],
+                            name: f.text || extracted.name,
+                            countryCode: extracted.code,
+                            countryName: extracted.name || f.text
+                        });
+                        html += `<div class="unified-result-item" data-idx="${idx}">
+                            <div class="ur-title">${escapeHtml(f.text)}</div>
+                            <div class="ur-desc">${escapeHtml(f.place_name)}</div>
                         </div>`;
                     });
                 }
 
                 if (newsData.results && newsData.results.length > 0) {
-                    html += '<div class="unified-result-group">📰 관련 뉴스</div>';
+                    html += `<div class="unified-result-group">${escapeHtml(ui.searchNewsGroup)}</div>`;
                     newsData.results.slice(0, 5).forEach(article => {
-                        const c = (article.country && article.country.length > 0) ? article.country[0] : '';
-                        html += `<div class="unified-result-item" onclick="selectUnifiedResult('news', null, null, '${c}', '${article.title.replace(/'/g, "\\'")}')">
-                            <div class="ur-title">${article.title}</div>
-                            <div class="ur-desc">${article.source_id} ${c ? '['+c.toUpperCase()+']' : ''}</div>
+                        const validCountries = Array.isArray(article.country)
+                            ? article.country.filter(c => c && c.toLowerCase() !== 'world')
+                            : [];
+                        const c = validCountries.length > 0 ? validCountries[0] : '';
+                        const idx = unifiedSearchItems.length;
+                        unifiedSearchItems.push({
+                            type: 'news',
+                            countryRaw: c,
+                            title: article.title || '',
+                            source: article.source_id || ''
+                        });
+                        const tag = c ? `[${c.toUpperCase()}]` : '';
+                        html += `<div class="unified-result-item" data-idx="${idx}">
+                            <div class="ur-title">${escapeHtml(article.title)}</div>
+                            <div class="ur-desc">${escapeHtml(article.source_id || '')} ${escapeHtml(tag)}</div>
                         </div>`;
                     });
                 }
                 
                 if (html === '') {
-                    html = '<div style="padding: 15px; text-align: center; color: #80868b; font-weight: 700; font-size: 13px;">결과가 없습니다.</div>';
+                    html = `<div style="padding: 15px; text-align: center; color: #80868b; font-weight: 700; font-size: 13px;">${escapeHtml(ui.noSearchResults)}</div>`;
                 }
                 
                 unifiedSearchResults.innerHTML = html;
+                unifiedSearchResults.querySelectorAll('.unified-result-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const idx = parseInt(el.getAttribute('data-idx'), 10);
+                        if (!isNaN(idx) && unifiedSearchItems[idx]) {
+                            selectUnifiedResult(unifiedSearchItems[idx]);
+                        }
+                    });
+                });
             } catch (err) {
-                unifiedSearchResults.innerHTML = '<div style="padding: 15px; text-align: center; color: #ea4335; font-weight: 700; font-size: 13px;">검색 중 오류가 발생했습니다.</div>';
+                unifiedSearchResults.innerHTML = `<div style="padding: 15px; text-align: center; color: #ea4335; font-weight: 700; font-size: 13px;">${escapeHtml(ui.searchError)}</div>`;
             }
         }
 
-        window.selectUnifiedResult = async function(type, lng, lat, countryCodeOrName, newsTitle = '') {
+        async function selectUnifiedResult(item) {
+            const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             unifiedSearchDropdown.style.display = 'none';
             unifiedSearchInput.value = '';
             
-            // 사용자의 요청: "그 나라의 뉴스로 이동 할 거냐고 묻는 창이 나오고" -> Alert/Confirm 활용
-            let destinationName = countryCodeOrName || "해당 지역";
-            if (type === 'geo') {
-                if (!confirm(`[${destinationName}] 지역의 뉴스로 이동하시겠습니까?`)) return;
-                map.flyTo({ center: [lng, lat], zoom: 4 });
-                setTimeout(() => fetchAndShowNews(lat, lng), 800);
-            } else if (type === 'news') {
-                if (!countryCodeOrName) {
-                    alert('국가 정보가 없어 지도로 이동할 수 없습니다.');
+            if (item.type === 'geo') {
+                const destinationName = item.name || item.countryName || '';
+                const confirmMsg = ui.confirmMoveGeo.replace('{name}', destinationName);
+                if (!confirm(confirmMsg)) return;
+
+                map.flyTo({ center: [item.lng, item.lat], zoom: 4, speed: 1.2, curve: 1.4, essential: true });
+                const preLoc = item.countryCode ? { code: item.countryCode, name: item.countryName || destinationName } : null;
+                setTimeout(() => fetchAndShowNews(item.lat, item.lng, preLoc), 600);
+            } else if (item.type === 'news') {
+                if (!item.countryRaw) {
+                    alert(ui.noCountryForNews);
                     return;
                 }
-                if (!confirm(`해당 뉴스의 발생 국가([${destinationName}])로 이동하시겠습니까?\n\n뉴스: ${newsTitle}`)) return;
+                const mappedCode = findCountryCodeByName(item.countryRaw);
+                const mappedEntry = mappedCode ? getCountryEntry(mappedCode) : null;
+                const displayCountry = (currentTargetLang === 'ko' && mappedEntry) ? mappedEntry.countryName : (mappedEntry ? mappedEntry.enName : item.countryRaw.toUpperCase());
+                const confirmMsg = ui.confirmMoveNews
+                    .replace('{name}', displayCountry)
+                    .replace('{title}', item.title);
+                if (!confirm(confirmMsg)) return;
                 
-                unifiedSearchInput.value = '이동 중...';
+                unifiedSearchInput.value = ui.moving;
                 try {
-                    const geoUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(countryCodeOrName)}.json?types=country&access_token=${MAPBOX_ACCESS_TOKEN}`;
+                    const searchCountryQuery = mappedEntry ? mappedEntry.enName : item.countryRaw;
+                    const geoUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchCountryQuery)}.json?types=country&access_token=${MAPBOX_ACCESS_TOKEN}&language=${currentTargetLang}`;
                     const geoRes = await fetch(geoUrl);
                     const geoData = await geoRes.json();
                     
+                    unifiedSearchInput.value = '';
                     if (geoData.features && geoData.features.length > 0) {
                         const f = geoData.features[0];
-                        unifiedSearchInput.value = '';
-                        map.flyTo({ center: [f.center[0], f.center[1]], zoom: 4 });
-                        setTimeout(() => fetchAndShowNews(f.center[1], f.center[0]), 800);
+                        const extracted = extractCountryFromMapboxFeature(f);
+                        const finalCode = extracted.code || mappedCode;
+                        const finalName = extracted.name || displayCountry;
+                        map.flyTo({ center: [f.center[0], f.center[1]], zoom: 4, speed: 1.2, curve: 1.4, essential: true });
+                        const preLoc = finalCode ? { code: finalCode, name: finalName } : null;
+                        setTimeout(() => fetchAndShowNews(f.center[1], f.center[0], preLoc), 600);
                     } else {
-                        unifiedSearchInput.value = '';
-                        alert('해당 뉴스의 국가를 지도에서 찾을 수 없습니다.');
+                        alert(ui.countryNotFoundOnMap);
                     }
-                } catch(e) {
+                } catch (e) {
                     unifiedSearchInput.value = '';
+                    alert(ui.countryNotFoundOnMap);
                 }
             }
-        };
+        }
 
         unifiedSearchBtn.addEventListener('click', performUnifiedSearch);
         unifiedSearchInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') performUnifiedSearch();
+            if (e.key === 'Enter' && !e.isComposing) performUnifiedSearch();
         });
         
         document.addEventListener('click', (e) => {
@@ -574,15 +876,15 @@
 
         map.on('style.load', () => { map.setFog({ 'color': 'rgb(186, 210, 235)', 'high-color': 'rgb(36, 92, 223)' }); });
         map.on('load', () => {
-            
             map.addSource('countries-source', { 'type': 'geojson', 'data': 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json' });
             map.addLayer({ 'id': 'country-fills', 'type': 'fill', 'source': 'countries-source', 'paint': { 'fill-color': 'transparent' } });
             map.addLayer({ 'id': 'country-fills-hover', 'type': 'fill', 'source': 'countries-source', 'paint': { 'fill-color': 'rgba(255, 255, 255, 0.2)' }, 'filter': ['==', 'name', ''] });
 
             // 💡 핫이슈 국가 동적 생성 (GitHub Actions를 통해 자동 업데이트됨)
-            fetch('hotspots.json')
+            fetch('hotspots.json?v=20261212')
                 .then(res => res.json())
                 .then(async data => {
+                    const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
                     for (const hs of data) {
                         const el = document.createElement('div');
                         el.className = 'hotspot-marker';
@@ -596,7 +898,7 @@
                         }
                         
                         let displayTitle = translatedTitle.length > 25 ? translatedTitle.substring(0, 25) + "..." : translatedTitle;
-                        label.innerText = `🔥 ${UI_DICT[currentTargetLang].hotspotLabel}: ${displayTitle}`;
+                        label.innerText = `${ui.hotspotLabel}: ${displayTitle}`;
                         el.appendChild(label);
                         
                         new mapboxgl.Marker(el)
@@ -605,19 +907,21 @@
                             
                         el.addEventListener('click', (e) => {
                             e.stopPropagation();
+                            const activeUi = UI_DICT[currentTargetLang] || UI_DICT['en'];
+                            const preLoc = (hs.code && hs.code.length === 2) ? { code: hs.code.toUpperCase(), name: hs.name } : null;
                             const isTouch = window.matchMedia("(pointer: coarse)").matches;
                             if (isTouch) {
-                                document.getElementById('touch-confirm-msg').innerText = `${hs.name} 지역이 맞나요?`;
+                                document.getElementById('touch-confirm-msg').innerText = activeUi.touchConfirmQuestion.replace('{name}', hs.name);
                                 document.getElementById('touch-confirm-toast').classList.add('show');
-                                pendingNewsRequest = { lat: hs.lat, lng: hs.lng, locationInfo: { code: 'N/A', name: hs.name } };
+                                pendingNewsRequest = { lat: hs.lat, lng: hs.lng, locationInfo: preLoc };
                                 map.flyTo({ center: [hs.lng, hs.lat], zoom: 4, speed: 1.2, curve: 1.4, essential: true });
                                 return;
                             }
                             map.flyTo({ center: [hs.lng, hs.lat], zoom: 4, speed: 1.2, curve: 1.4, essential: true });
-                            fetchAndShowNews(hs.lat, hs.lng);
+                            fetchAndShowNews(hs.lat, hs.lng, preLoc);
                         });
                         
-                        if(!window.hotspotElements) window.hotspotElements = [];
+                        if (!window.hotspotElements) window.hotspotElements = [];
                         window.hotspotElements.push({ label, title: hs.title });
                     }
                 })
@@ -634,96 +938,85 @@
                 const countryName = e.features[0].properties.name;
                 map.setFilter('country-fills-hover', ['==', 'name', countryName]);
                 if (countryName) {
-                    tooltip.innerText = countryName; tooltip.style.display = 'block';
-                    tooltip.style.left = (e.originalEvent.pageX + 15) + 'px'; tooltip.style.top = (e.originalEvent.pageY + 15) + 'px';
+                    tooltip.innerText = countryName;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = (e.originalEvent.pageX + 15) + 'px';
+                    tooltip.style.top = (e.originalEvent.pageY + 15) + 'px';
                 }
             }
         });
 
         map.on('mouseleave', 'country-fills', () => {
             if (isTouchDevice) return;
-            map.getCanvas().style.cursor = ''; map.setFilter('country-fills-hover', ['==', 'name', '']); tooltip.style.display = 'none'; 
+            map.getCanvas().style.cursor = '';
+            map.setFilter('country-fills-hover', ['==', 'name', '']);
+            tooltip.style.display = 'none'; 
         });
 
-        // 💡 2. 데이터 추가: 프랑스, 독일, 호주 등 주요 언론사 매핑 확장
-        const COUNTRY_RESOURCES = {
-            'KR': { video: [ {name: 'KBS 뉴스', url: 'https://www.youtube.com/@KBS_news'}, {name: 'MBC 뉴스', url: 'https://www.youtube.com/@MBCNEWS11'}, {name: 'YTN', url: 'https://www.youtube.com/@ytnnews24'} ], text: [ {name: 'KBS 뉴스', url: 'https://news.kbs.co.kr/'}, {name: '연합뉴스', url: 'https://www.yna.co.kr/'}, {name: 'KTV 국민방송', url: 'https://www.ktv.go.kr/'} ] },
-            'JP': { video: [ {name: 'NHK ニュース', url: 'https://www.youtube.com/@NHK_news'}, {name: 'ANNnewsCH', url: 'https://www.youtube.com/@ANNnewsCH'}, {name: 'TBS NEWS', url: 'https://www.youtube.com/@tbsnewsdig'} ], text: [ {name: 'NHK News', url: 'https://www3.nhk.or.jp/news/'}, {name: '교도통신(Kyodo)', url: 'https://english.kyodonews.net/'}, {name: '요미우리', url: 'https://www.yomiuri.co.jp/'} ] },
-            'VN': { video: [ {name: 'VTV24', url: 'https://www.youtube.com/@vtv24'}, {name: 'VTV1', url: 'https://www.youtube.com/@vtv1'}, {name: 'VTC Now', url: 'https://www.youtube.com/@vtcnow'} ], text: [ {name: 'VTV News', url: 'https://vtv.vn/'}, {name: 'VNExpress', url: 'https://vnexpress.net/'}, {name: 'Tuoi Tre', url: 'https://tuoitre.vn/'} ] },
-            'US': { video: [ {name: 'PBS NewsHour', url: 'https://www.youtube.com/@PBSNewsHour'}, {name: 'AP', url: 'https://www.youtube.com/@AP'}, {name: 'C-SPAN', url: 'https://www.youtube.com/@C-SPAN'} ], text: [ {name: 'PBS', url: 'https://www.pbs.org/newshour/'}, {name: 'AP News', url: 'https://apnews.com/'}, {name: 'NPR', url: 'https://www.npr.org/'} ] },
-            'GB': { video: [ {name: 'BBC News', url: 'https://www.youtube.com/@BBCNews'}, {name: 'Channel 4', url: 'https://www.youtube.com/@Channel4News'}, {name: 'Sky News', url: 'https://www.youtube.com/@SkyNews'} ], text: [ {name: 'BBC', url: 'https://www.bbc.com/news'}, {name: 'Reuters UK', url: 'https://www.reuters.com/'}, {name: 'The Guardian', url: 'https://www.theguardian.com/uk'} ] },
-            'CN': { video: [ {name: 'CCTV', url: 'https://www.youtube.com/@CCTV'}, {name: 'CGTN', url: 'https://www.youtube.com/@cgtn'}, {name: 'Xinhua', url: 'https://www.youtube.com/@XinhuaNewsAgency'} ], text: [ {name: 'CCTV News', url: 'https://news.cctv.com/'}, {name: 'Xinhua', url: 'http://www.xinhuanet.com/'}, {name: 'People\'s Daily', url: 'http://en.people.cn/'} ] },
-            'FR': { video: [ {name: 'France 24', url: 'https://www.youtube.com/@France24'}, {name: 'TF1 Info', url: 'https://www.youtube.com/@TF1Info'}, {name: 'Le Monde', url: 'https://www.youtube.com/@lemonde'} ], text: [ {name: 'France 24', url: 'https://www.france24.com/en/'}, {name: 'Le Monde', url: 'https://www.lemonde.fr/'}, {name: 'Le Figaro', url: 'https://www.lefigaro.fr/'} ] },
-            'DE': { video: [ {name: 'DW News', url: 'https://www.youtube.com/@dwnews'}, {name: 'Tagesschau', url: 'https://www.youtube.com/@tagesschau'}, {name: 'ZDFheute', url: 'https://www.youtube.com/@ZDFheute'} ], text: [ {name: 'DW', url: 'https://www.dw.com/'}, {name: 'Tagesschau', url: 'https://www.tagesschau.de/'}, {name: 'Der Spiegel', url: 'https://www.spiegel.de/'} ] },
-            'AU': { video: [ {name: 'ABC News AU', url: 'https://www.youtube.com/@NewsOnABC'}, {name: 'Sky News Australia', url: 'https://www.youtube.com/@SkyNewsAustralia'}, {name: '7NEWS', url: 'https://www.youtube.com/@7NEWS'} ], text: [ {name: 'ABC News', url: 'https://www.abc.net.au/news'}, {name: 'The Sydney Morning Herald', url: 'https://www.smh.com.au/'}, {name: 'The Australian', url: 'https://www.theaustralian.com.au/'} ] },
-            'CA': { video: [ {name: 'CBC News', url: 'https://www.youtube.com/@CBCNews'}, {name: 'Global News', url: 'https://www.youtube.com/@globalnews'}, {name: 'CTV News', url: 'https://www.youtube.com/@CTVNews'} ], text: [ {name: 'CBC', url: 'https://www.cbc.ca/news'}, {name: 'Global News', url: 'https://globalnews.ca/'}, {name: 'CTV News', url: 'https://www.ctvnews.ca/'} ] }
-        };
+        // 💡 모든 210개국 리소스 및 공식 채널 정보를 scripts.js(localNewsData)에서 단일 통합 로드
+        const DEFAULT_RESOURCES = (typeof localNewsData !== 'undefined' && localNewsData.DEFAULT)
+            ? { video: localNewsData.DEFAULT.youtubeLinks, text: localNewsData.DEFAULT.textLinks }
+            : {
+                video: [ { name: 'Reuters', url: 'https://www.youtube.com/@Reuters' }, { name: 'AP', url: 'https://www.youtube.com/@AP' } ],
+                text: [ { name: 'Reuters', url: 'https://www.reuters.com/' }, { name: 'AP News', url: 'https://apnews.com/' } ]
+            };
 
-        const DEFAULT_RESOURCES = {
-            video: [ {name: 'Reuters', url: 'https://www.youtube.com/@Reuters'}, {name: 'AP', url: 'https://www.youtube.com/@AP'} ],
-            text: [ {name: 'Reuters', url: 'https://www.reuters.com/'}, {name: 'AP News', url: 'https://apnews.com/'} ]
-        };
+        const COUNTRY_RESOURCES = {};
+        const PUBLIC_BROADCASTERS = {};
+        const OFFICIAL_UPLOADS = {};
 
-        const PUBLIC_BROADCASTERS = { 'KR': 'KBS', 'JP': 'NHK', 'CN': 'CCTV', 'TW': 'PTS', 'IN': 'DD News', 'US': 'PBS', 'GB': 'BBC', 'VN': 'VTV', 'FR': 'France 24', 'DE': 'DW', 'AU': 'ABC News', 'CA': 'CBC News' };
-        
-        // 특정 공식 채널 고정 (블락 체크용)
-        const OFFICIAL_CHANNELS = { 'GB': 'UC16niRr50-MSBwiO3YDb3RA', 'US': 'UC6ZFN9Tx6xh-skXCuRHCDpQ', 'JP': 'UCGCZAYq5OEM337424tU1rZA', 'VN': 'UCjHMMtZExQoQhXN2E6613hQ', 'FR': 'UCCQw_O-6gE72ZqD4Rj07pDA', 'DE': 'UCknLrEdhRCp1aegoMqRaCZg' };
-
-        // 💡 자국 내 독립 언론/접근성이 극히 제한된 특수 국가 목록
-        const ISOLATED_COUNTRIES = ['KP', 'ER', 'TM', 'EH', 'AQ'];
-
-        // 💡 scripts.js의 localNewsData를 동적으로 병합하여 60+ 국가 데이터 연동
         if (typeof localNewsData !== 'undefined') {
             for (const [code, data] of Object.entries(localNewsData)) {
-                if (code !== 'DEFAULT') {
-                    if (!COUNTRY_RESOURCES[code]) {
-                        COUNTRY_RESOURCES[code] = {
-                            video: data.youtubeLinks.map(l => ({name: l.name, url: l.url})),
-                            text: data.textLinks.map(l => ({name: l.name, url: l.url}))
-                        };
-                    }
-                    if (!PUBLIC_BROADCASTERS[code] && data.youtubeLinks && data.youtubeLinks.length > 0) {
-                        PUBLIC_BROADCASTERS[code] = data.youtubeLinks[0].name;
-                    }
+                if (code === 'DEFAULT') continue;
+                COUNTRY_RESOURCES[code] = {
+                    video: Array.isArray(data.youtubeLinks) ? data.youtubeLinks : [],
+                    text: Array.isArray(data.textLinks) ? data.textLinks : []
+                };
+                if (data.officialChannelName) {
+                    PUBLIC_BROADCASTERS[code] = data.officialChannelName;
+                } else if (data.youtubeLinks && data.youtubeLinks.length > 0) {
+                    PUBLIC_BROADCASTERS[code] = data.youtubeLinks[0].name;
+                }
+                if (data.uploadsId) {
+                    OFFICIAL_UPLOADS[code] = {
+                        playlistId: data.uploadsId,
+                        channelName: data.officialChannelName || PUBLIC_BROADCASTERS[code] || 'Official Channel'
+                    };
                 }
             }
         }
 
-        // 💡 3. 기능 개선: 뉴스 검색 쿼리(CUSTOM_QUERIES) 최적화
+        // 주요 국가별 YouTube 검색어 최적화 (카테고리 필터링 또는 백업 검색 시 사용)
         const CUSTOM_QUERIES = { 
-            'KR': '대한민국 최신 뉴스 (KBS OR YTN OR MBC OR SBS) -vlog -music', 
-            'VN': 'Tin tức Việt Nam mới nhất -VTV -VTV24',
-            'JP': '日本 最新 ニュース (NHK OR ANN OR TBS) -vlog -music',
+            'KR': '대한민국 최신 뉴스 (KBS OR YTN OR MBC) -vlog -music', 
+            'VN': 'Tin tức Việt Nam mới nhất VTV24 -vlog -music',
+            'JP': '日本 最新 ニュース (ANN OR TBS OR NHK) -vlog -music',
             'US': 'US breaking news (PBS OR AP) -vlog',
             'FR': 'France actualités (France 24 OR TF1) -vlog',
             'DE': 'Deutschland aktuelle Nachrichten (DW OR Tagesschau) -vlog'
         };
 
-        function getCountryLangCode(countryCode) {
-            const langMap = { 'KR': 'ko', 'JP': 'ja', 'CN': 'zh-CN', 'TW': 'zh-TW', 'IN': 'hi', 'VN': 'vi', 'US': 'en', 'GB': 'en', 'FR': 'fr', 'DE': 'de', 'AU': 'en', 'CA': 'en', 'ES': 'es' };
-            return langMap[countryCode] || 'en'; 
-        }
-
         let pendingNewsRequest = null;
 
         map.on('click', async function(e) {
-            let lat = e.lngLat.lat; let lng = e.lngLat.lng;
+            const lat = e.lngLat.lat;
+            const lng = e.lngLat.lng;
             
             try {
                 const locationInfo = await getLocationInfo(lat, lng);
                 if (!locationInfo || !locationInfo.name || locationInfo.name === "Unknown Area" || locationInfo.name === "Unknown" || locationInfo.code === "") return;
                 
-                const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
-                
-                if (isTouchDevice) {
-                    document.getElementById('touch-confirm-msg').innerText = `${locationInfo.name} 지역이 맞나요?`;
+                const isTouch = window.matchMedia("(pointer: coarse)").matches;
+                if (isTouch) {
+                    const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
+                    document.getElementById('touch-confirm-msg').innerText = ui.touchConfirmQuestion.replace('{name}', locationInfo.name);
                     document.getElementById('touch-confirm-toast').classList.add('show');
-                    pendingNewsRequest = { lat: lat, lng: lng, locationInfo: locationInfo };
+                    pendingNewsRequest = { lat, lng, locationInfo };
                 } else {
                     map.flyTo({ center: [lng, lat], zoom: 4, speed: 1.2, curve: 1.4, essential: true });
                     fetchAndShowNews(lat, lng, locationInfo);
                 }
-            } catch(err) { console.error(err); }
+            } catch (err) { console.error(err); }
         });
 
         function confirmCountry() {
@@ -740,101 +1033,121 @@
             pendingNewsRequest = null;
         }
 
-        async function fetchTrivia(countryCode, lat, lng) {
+        // 💡 깨알 상식 (RESTCountries v3.1 종료 대응 -> 로컬 210개국 메타데이터 + Open-Meteo 실시간 날씨·현지시각)
+        async function fetchTrivia(countryCode, lat, lng, reqId) {
             try {
-                const restRes = await fetch(`https://restcountries.com/v3.1/alpha/${countryCode}`);
-                let flag = '🏳️', capital = '-', timeStr = '-';
-                if (restRes.ok) {
-                    const countryData = (await restRes.json())[0];
-                    if (countryData.flag) flag = countryData.flag;
-                    if (countryData.capital && countryData.capital.length > 0) capital = `수도: ${countryData.capital[0]}`;
-                    if (countryData.timezones && countryData.timezones.length > 0) {
-                        const tz = countryData.timezones[0]; 
-                        if (tz === 'UTC') {
-                            timeStr = new Date().toLocaleTimeString([], {timeZone: 'UTC', hour: '2-digit', minute:'2-digit'});
-                        } else {
-                            const match = tz.match(/UTC([+-])(\d{2}):(\d{2})/);
-                            if (match) {
-                                const sign = match[1] === '+' ? 1 : -1;
-                                const offsetMin = sign * (parseInt(match[2]) * 60 + parseInt(match[3]));
-                                const localDate = new Date(new Date().getTime() + (new Date().getTimezoneOffset() + offsetMin) * 60000);
-                                timeStr = localDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
+                const entry = getCountryEntry(countryCode);
+                const flag = countryCodeToFlag(countryCode);
+                const capitalName = (entry && entry.capital && entry.capital !== '-') ? entry.capital : '-';
+                const capital = `${ui.capitalLabel} ${capitalName}`;
+
+                let weather = '🌡️ -';
+                let timeStr = '-';
+
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&timezone=auto`);
+                if (weatherRes.ok) {
+                    const wData = await weatherRes.json();
+                    if (wData.current_weather && typeof wData.current_weather.temperature === 'number') {
+                        weather = `🌡️ ${wData.current_weather.temperature}°C`;
+                    }
+                    if (wData.timezone) {
+                        try {
+                            timeStr = new Intl.DateTimeFormat([], {
+                                timeZone: wData.timezone,
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            }).format(new Date());
+                        } catch (tzErr) {
+                            if (typeof wData.utc_offset_seconds === 'number') {
+                                const nowUtcMs = Date.now() + (new Date().getTimezoneOffset() * 60000);
+                                const localDate = new Date(nowUtcMs + wData.utc_offset_seconds * 1000);
+                                timeStr = localDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                             }
                         }
                     }
                 }
-                
-                let weather = '🌡️ -';
-                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true`);
-                if (weatherRes.ok) {
-                    const wData = await weatherRes.json();
-                    if (wData.current_weather) weather = `🌡️ ${wData.current_weather.temperature}°C`;
-                }
-                
+
+                if (reqId !== currentRequestId) return;
+
                 document.getElementById('trivia-flag').innerText = flag;
                 document.getElementById('trivia-capital').innerText = capital;
                 document.getElementById('trivia-weather').innerText = weather;
                 document.getElementById('trivia-time').innerText = `⏰ ${timeStr}`;
                 document.getElementById('trivia-bar').style.display = 'flex';
-            } catch(e) {
-                document.getElementById('trivia-bar').style.display = 'none';
+            } catch (e) {
+                if (reqId === currentRequestId) {
+                    document.getElementById('trivia-bar').style.display = 'none';
+                }
             }
         }
 
         async function fetchAndShowNews(lat, lng, preFetchedLocation = null) {
+            const reqId = ++currentRequestId;
             showLoadingModal();
             try {
                 const locationInfo = preFetchedLocation || await getLocationInfo(lat, lng);
+                if (reqId !== currentRequestId) return;
+
                 if (!locationInfo || !locationInfo.name || locationInfo.name === "Unknown Area" || locationInfo.name === "Unknown" || locationInfo.code === "") {
                     closeModal();
                     return;
                 }
-                const localLangCode = getCountryLangCode(locationInfo.code);
+
+                const countryCode = locationInfo.code.toUpperCase();
+                locationInfo.code = countryCode;
+                const enName = getCountryEnName(countryCode, locationInfo.name);
+                const localLangCode = getCountryLangCode(countryCode);
                 
-                fetchTrivia(locationInfo.code, lat, lng);
+                fetchTrivia(countryCode, lat, lng, reqId);
                 
-                const cacheKey = `${locationInfo.code}_${currentCategory}_${currentTargetLang}`;
+                const cacheKey = `${countryCode}_${currentCategory}_${currentTargetLang}`;
                 if (newsCache[cacheKey]) {
                     updateModal(locationInfo, newsCache[cacheKey].videoData, newsCache[cacheKey].textNews, newsCache[cacheKey].isFallback);
                     return;
                 }
 
-                let searchKeyword = PUBLIC_BROADCASTERS[locationInfo.code] || "Official News";
-                const translatedCountry = await translateText(locationInfo.name, localLangCode);
+                const searchKeyword = PUBLIC_BROADCASTERS[countryCode] || `${enName} News`;
+                const translatedCountry = (localLangCode === 'en') ? enName : await translateText(enName, localLangCode);
+                if (reqId !== currentRequestId) return;
                 
-                let [videoData, textNewsData] = await Promise.all([
-                    getNewsVideoData(locationInfo.code, searchKeyword, translatedCountry),
-                    getTextNews(locationInfo.code, translatedCountry)
+                const [videoData, textNewsData] = await Promise.all([
+                    getNewsVideoData(countryCode, searchKeyword, translatedCountry, enName),
+                    getTextNews(countryCode, enName)
                 ]);
+                if (reqId !== currentRequestId) return;
                 
-                let textNews = textNewsData ? textNewsData.data : null;
-                let isFallbackText = textNewsData ? textNewsData.isFallback : false;
+                let textNews = textNewsData ? { ...textNewsData.data } : null;
+                const isFallbackText = textNewsData ? textNewsData.isFallback : false;
 
                 if (textNews) {
-                    textNews.originalTitle = textNews.title;
-                    textNews.originalDescription = textNews.description;
+                    textNews.originalTitle = textNews.title || '';
+                    textNews.originalDescription = textNews.description || '';
                     
-                    // URI 길이 제한 방지 및 속도 향상을 위해 번역 전 텍스트 자르기 (UI에서 어차피 130자만 보여줌)
-                    let titleToTranslate = textNews.title || "";
+                    let titleToTranslate = textNews.originalTitle;
                     if (titleToTranslate.length > 200) titleToTranslate = titleToTranslate.substring(0, 200) + '...';
                     
-                    let descToTranslate = textNews.description || "";
+                    let descToTranslate = textNews.originalDescription;
                     if (descToTranslate.length > 250) descToTranslate = descToTranslate.substring(0, 250) + '...';
 
                     const translationPromises = [translateText(titleToTranslate, currentTargetLang)];
                     if (descToTranslate) translationPromises.push(translateText(descToTranslate, currentTargetLang));
                     
                     const translatedResults = await Promise.all(translationPromises);
+                    if (reqId !== currentRequestId) return;
+
                     textNews.title = translatedResults[0]; 
                     if (descToTranslate) textNews.description = translatedResults[1]; 
                 }
                 
-                let isFallbackTotal = (videoData && videoData.type === 'globalFallback') || isFallbackText;
+                const isIsolated = ISOLATED_COUNTRIES.includes(countryCode);
+                const isFallbackTotal = isIsolated || (videoData && videoData.type === 'globalFallback') || isFallbackText;
                 
-                newsCache[cacheKey] = { videoData: videoData, textNews: textNews, isFallback: isFallbackTotal };
+                newsCache[cacheKey] = { videoData, textNews, isFallback: isFallbackTotal };
                 updateModal(locationInfo, videoData, textNews, isFallbackTotal);
             } catch (error) {
-                const ui = UI_DICT[currentTargetLang];
+                if (reqId !== currentRequestId) return;
+                const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
                 showErrorBox(ui.error + " (" + String(error) + ")");
             }
         }
@@ -852,7 +1165,6 @@
             } catch (error) { 
                 console.error("Google Translate failed, trying fallback:", error);
                 try {
-                    // Fallback to dict-chrome-ex endpoint
                     const fallbackUrl = `https://translate.googleapis.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${targetLang}&q=${encodeURIComponent(text)}`;
                     const res = await fetch(fallbackUrl);
                     const fallbackData = await res.json();
@@ -866,18 +1178,92 @@
             }
         }
 
+        // 💡 Mapbox Reverse Geocoding 우선 사용 (남극·서사하라·팔레스타인·코소보·몰디브 등 전 세계 100% 인식 + 높은 한도), 실패 시 Nominatim 폴백
         async function getLocationInfo(lat, lng) {
             try {
+                const mbUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?types=country&access_token=${MAPBOX_ACCESS_TOKEN}&language=${currentTargetLang}`;
+                const mbRes = await fetch(mbUrl);
+                if (mbRes.ok) {
+                    const mbData = await mbRes.json();
+                    if (mbData.features && mbData.features.length > 0) {
+                        const f = mbData.features[0];
+                        const code = (f.properties && f.properties.short_code) ? f.properties.short_code.toUpperCase() : '';
+                        const name = f.text || 'Unknown Area';
+                        if (code) return { name, code };
+                    } else {
+                        // Ocean / international waters
+                        return { name: "Unknown Area", code: "" };
+                    }
+                }
+            } catch (mbErr) {
+                console.warn("Mapbox reverse geocoding failed, falling back to Nominatim:", mbErr);
+            }
+
+            try {
                 const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=3&accept-language=${currentTargetLang}`;
-                const response = await fetch(url); const data = await response.json();
-                let name = "Unknown Area"; let code = "";
-                if (data.address) { name = data.address.country || data.address.state || "Unknown Area"; code = data.address.country_code ? data.address.country_code.toUpperCase() : ""; }
-                return { name: name, code: code };
-            } catch (error) { return { name: "Unknown", code: "" }; }
+                const response = await fetch(url);
+                const data = await response.json();
+                let name = "Unknown Area";
+                let code = "";
+                if (data.address) {
+                    name = data.address.country || data.address.state || "Unknown Area";
+                    code = data.address.country_code ? data.address.country_code.toUpperCase() : "";
+                }
+                return { name, code };
+            } catch (error) {
+                return { name: "Unknown", code: "" };
+            }
         }
 
-        async function getNewsVideoData(countryCode, searchKeyword, countryName) {
-            let result = { type: 'none', videoId: '', officialLinks: [], channelName: PUBLIC_BROADCASTERS[countryCode] || '공식 채널' };
+        // 💡 저비용(2유닛) 공식 채널 최신 임베드 가능 영상 조회 (기존 search.list 100유닛 대비 50배 절약)
+        async function fetchLatestOfficialUpload(playlistId) {
+            const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails,snippet&playlistId=${encodeURIComponent(playlistId)}&maxResults=5&key=${YOUTUBE_API_KEY}`;
+            const plRes = await fetch(plUrl);
+            if (!plRes.ok) return null;
+            const plData = await plRes.json();
+            if (!plData.items || plData.items.length === 0) return null;
+
+            const videoIds = plData.items
+                .map(it => it.contentDetails && it.contentDetails.videoId)
+                .filter(Boolean);
+            if (videoIds.length === 0) return null;
+
+            const vUrl = `https://www.googleapis.com/youtube/v3/videos?part=status,snippet&id=${videoIds.join(',')}&key=${YOUTUBE_API_KEY}`;
+            const vRes = await fetch(vUrl);
+            if (!vRes.ok) return null;
+            const vData = await vRes.json();
+            if (!vData.items) return null;
+
+            const embeddable = vData.items.find(v => v.status && v.status.embeddable && v.status.privacyStatus === 'public');
+            if (!embeddable) return null;
+            return {
+                videoId: embeddable.id,
+                channelName: (embeddable.snippet && embeddable.snippet.channelTitle) || ''
+            };
+        }
+
+        async function searchYouTubeVideo(query, options = {}) {
+            let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&videoEmbeddable=true&order=${options.order || 'relevance'}&maxResults=1&key=${YOUTUBE_API_KEY}`;
+            if (options.videoCategoryId) url += `&videoCategoryId=${options.videoCategoryId}`;
+            if (options.regionCode && YOUTUBE_SUPPORTED_REGIONS.has(options.regionCode)) {
+                url += `&regionCode=${options.regionCode}`;
+            }
+            if (options.relevanceLanguage) url += `&relevanceLanguage=${options.relevanceLanguage}`;
+
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (data.items && data.items.length > 0 && data.items[0].id && data.items[0].id.videoId) {
+                return {
+                    videoId: data.items[0].id.videoId,
+                    channelName: data.items[0].snippet.channelTitle
+                };
+            }
+            return null;
+        }
+
+        async function getNewsVideoData(countryCode, searchKeyword, localCountryName, enName) {
+            const result = { type: 'none', videoId: '', officialLinks: [], channelName: PUBLIC_BROADCASTERS[countryCode] || 'Official Channel' };
             if (!countryCode) return result;
 
             let videoCategoryId = '25';
@@ -887,71 +1273,67 @@
             if (currentCategory === 'technology') { videoCategoryId = '28'; extraQuery = ' technology'; }
 
             try {
-                const localLang = getCountryLangCode(countryCode);
-                let strictQuery = (CUSTOM_QUERIES[countryCode] || `${searchKeyword} ${countryName} official news`) + extraQuery + " -vlog -music";
-                let regionParam = `&regionCode=${countryCode}`;
-                let langParam = `&relevanceLanguage=${localLang}`;
-
-                // 💡 특수 격리 국가(북한 등)인 경우 현지 언론/공식 채널이 없으므로 곧바로 글로벌 검색(2차 폴백)으로 직행
+                // 1. 특수 격리/무인 지역 (북한, 에리트레아, 투르크메니스탄, 서사하라, 남극 등): 곧바로 영어 국가명 기반 글로벌 검색
                 if (ISOLATED_COUNTRIES.includes(countryCode)) {
-                    let globalQuery = `${countryName} News`;
-                    let queryUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(globalQuery)}&type=video&videoEmbeddable=true&videoCategoryId=${videoCategoryId}&order=relevance&maxResults=1&key=${YOUTUBE_API_KEY}`;
-                    let response = await fetch(queryUrl);
-                    let data = await response.json();
-    
-                    if (data.items && data.items.length > 0) {
-                        result.type = 'globalFallback'; 
-                        result.videoId = data.items[0].id.videoId;
-                        result.channelName = data.items[0].snippet.channelTitle; 
+                    const globalQuery = `${enName} news${extraQuery}`;
+                    let hit = await searchYouTubeVideo(globalQuery, { videoCategoryId });
+                    if (!hit) hit = await searchYouTubeVideo(globalQuery, {});
+                    if (hit) {
+                        result.type = 'globalFallback';
+                        result.videoId = hit.videoId;
+                        result.channelName = hit.channelName;
+                    }
+                    return result;
+                }
+
+                // 2. 주요 35개국 공식 임베드 검증 채널: uploads playlist 우선 사용 (YouTube 할당량 50배 절약)
+                if (OFFICIAL_UPLOADS[countryCode] && currentCategory === 'general') {
+                    const official = OFFICIAL_UPLOADS[countryCode];
+                    const uploadHit = await fetchLatestOfficialUpload(official.playlistId);
+                    if (uploadHit) {
+                        result.type = 'official';
+                        result.videoId = uploadHit.videoId;
+                        result.channelName = uploadHit.channelName || official.channelName;
                         return result;
                     }
+                }
+
+                // 3. 현지 공영/대표 방송국 + 지역 검색 (YouTube 공식 지원 regionCode일 때만 regionCode 전송하여 400 오류 원천 차단!)
+                const localLang = getCountryLangCode(countryCode);
+                const baseQuery = CUSTOM_QUERIES[countryCode] || `${searchKeyword} ${localCountryName} news`;
+                const strictQuery = `${baseQuery}${extraQuery} -vlog -music`;
+
+                let hit = await searchYouTubeVideo(strictQuery, {
+                    videoCategoryId,
+                    regionCode: countryCode,
+                    relevanceLanguage: localLang
+                });
+                if (hit) {
+                    result.type = 'local';
+                    result.videoId = hit.videoId;
+                    result.channelName = hit.channelName;
                     return result;
                 }
 
-                if (OFFICIAL_CHANNELS[countryCode] && currentCategory === 'general') {
-                    const channelId = OFFICIAL_CHANNELS[countryCode];
-                    let embedUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&order=date&channelId=${channelId}&maxResults=1&key=${YOUTUBE_API_KEY}`;
-                    let embedRes = await fetch(embedUrl); let embedData = await embedRes.json();
-                    
-                    if (embedData.items && embedData.items.length > 0) {
-                        result.type = 'official';
-                        result.videoId = embedData.items[0].id.videoId;
-                        result.channelName = embedData.items[0].snippet.channelTitle; 
-                        return result; 
-                    }
-                    result.isBlocked = true; 
-                    result.blockedChannelName = PUBLIC_BROADCASTERS[countryCode];
-                }
-
-                let queryUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(strictQuery)}&type=video&videoEmbeddable=true&videoCategoryId=${videoCategoryId}${regionParam}${langParam}&order=relevance&maxResults=1&key=${YOUTUBE_API_KEY}`;
-                let response = await fetch(queryUrl);
-                let data = await response.json();
-                
-                if (data.items && data.items.length > 0) {
-                    result.type = 'fallback';
-                    result.videoId = data.items[0].id.videoId;
-                    result.channelName = data.items[0].snippet.channelTitle; 
-                    return result;
-                }
-
-                // 💡 2차 폴백: API 문제로 지역 검색이 안 될 때 (일반 국가용)
-                let globalQuery = `${countryName} News`;
-                queryUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(globalQuery)}&type=video&videoEmbeddable=true&videoCategoryId=${videoCategoryId}&order=relevance&maxResults=1&key=${YOUTUBE_API_KEY}`;
-                response = await fetch(queryUrl);
-                data = await response.json();
-
-                if (data.items && data.items.length > 0) {
-                    result.type = 'globalFallback';
-                    result.videoId = data.items[0].id.videoId;
-                    result.channelName = data.items[0].snippet.channelTitle; 
+                // 4. 카테고리/언어 제약 완화 2차 검색 (중소국가·비영어권 대응)
+                const broadQuery = `${enName} news${extraQuery}`;
+                hit = await searchYouTubeVideo(broadQuery, { videoCategoryId });
+                if (!hit) hit = await searchYouTubeVideo(broadQuery, {});
+                if (hit) {
+                    result.type = 'localBroad';
+                    result.videoId = hit.videoId;
+                    result.channelName = hit.channelName;
                     return result;
                 }
 
                 return result; 
-            } catch (error) { return result; }
+            } catch (error) {
+                console.error("getNewsVideoData error:", error);
+                return result;
+            }
         }
 
-        async function getTextNews(countryCode, localCountryName) {
+        async function getTextNews(countryCode, enName) {
             if (!countryCode) return null;
             
             let categoryParam = '';
@@ -959,80 +1341,62 @@
             if (currentCategory === 'entertainment') categoryParam = '&category=entertainment';
             if (currentCategory === 'technology') categoryParam = '&category=technology';
 
+            const queryNewsData = async (params) => {
+                const res = await fetch(`https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}${params}`);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.results && data.results.length > 0) return data.results[0];
+                return null;
+            };
+
             try {
+                // 1. 특수 격리/무인 지역: 깔끔한 영어 국가명으로 글로벌 언론 보도 검색
                 if (ISOLATED_COUNTRIES.includes(countryCode)) {
-                    let url = `https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(localCountryName)}+News`;
-                    let response = await fetch(url);
-                    if (response.ok) {
-                        let data = await response.json();
-                        if (data.results && data.results.length > 0) return { data: data.results[0], isFallback: true };
-                    }
-                    return null;
+                    let art = await queryNewsData(`&q=${encodeURIComponent(enName)}${categoryParam}`);
+                    if (!art && categoryParam) art = await queryNewsData(`&q=${encodeURIComponent(enName)}`);
+                    return art ? { data: art, isFallback: true } : null;
                 }
 
-                let countryParam = `&country=${countryCode.toLowerCase()}`;
-                let url = `https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}${countryParam}&q=${encodeURIComponent(localCountryName)}${categoryParam}`;
-                let response = await fetch(url);
-                
-                if (response.ok) {
-                    let data = await response.json();
-                    if (data.results && data.results.length > 0) return { data: data.results[0], isFallback: false }; 
-                }
-                
-                // 검색어 없이 국가 코드로만 1차 폴백
-                url = `https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}${countryParam}`;
-                response = await fetch(url); 
-                if (response.ok) {
-                    let data = await response.json();
-                    if (data.results && data.results.length > 0) return { data: data.results[0], isFallback: false }; 
+                // 2. 일반 국가 1차 조회: 해당 국가 코드(+선택 카테고리) 직접 조회 (불필요한 국가명 q 필터 제거로 정확도·할당량 2배 개선)
+                const countryParam = `&country=${countryCode.toLowerCase()}`;
+                let art = await queryNewsData(`${countryParam}${categoryParam}`);
+                if (art) return { data: art, isFallback: false };
+
+                // 3. 선택 카테고리 기사가 없을 경우 해당 국가 종합 최신 기사로 2차 조회
+                if (categoryParam) {
+                    art = await queryNewsData(`${countryParam}`);
+                    if (art) return { data: art, isFallback: false };
                 }
 
-                // 2차 폴백: 국가 코드로 결과가 없으면(현지 언론 부재), 글로벌 전체에서 키워드(국가명)로 검색
-                url = `https://newsdata.io/api/1/news?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(localCountryName)}+News`;
-                response = await fetch(url);
-                if (response.ok) {
-                    let data = await response.json();
-                    if (data.results && data.results.length > 0) return { data: data.results[0], isFallback: true };
-                }
-
-                // 3차 폴백: GNews API 활용
-                const GNEWS_API_KEY = '5f2e0e9803bfdbb091fcf3b85bb12b67';
-                let gnewsUrl = `https://gnews.io/api/v4/top-headlines?country=${countryCode.toLowerCase()}&apikey=${GNEWS_API_KEY}`;
-                response = await fetch(gnewsUrl);
-                if (response.ok) {
-                    let data = await response.json();
-                    if (data.articles && data.articles.length > 0) {
-                        const article = data.articles[0];
-                        return { data: {
-                            title: article.title,
-                            description: article.description,
-                            link: article.url,
-                            source_id: article.source.name
-                        }, isFallback: false };
-                    }
-                }
+                // 4. NewsData DB에 등록되지 않은 소규모 자치령(예: 그린란드 등): 글로벌 언론에서 영어 국가명 키워드로 대체 조회
+                art = await queryNewsData(`&q=${encodeURIComponent(enName)}${categoryParam}`);
+                if (!art && categoryParam) art = await queryNewsData(`&q=${encodeURIComponent(enName)}`);
+                if (art) return { data: art, isFallback: true };
 
                 return null;
-            } catch (error) { return null; }
+            } catch (error) {
+                console.error("getTextNews error:", error);
+                return null;
+            }
         }
 
         function showLoadingModal() {
-            const ui = UI_DICT[currentTargetLang];
+            const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const modal = document.getElementById('news-modal');
             const overlay = document.getElementById('modal-overlay');
 
             document.getElementById('news-title').innerText = "...";
             document.getElementById('loading-msg').innerText = ui.loading;
+            document.getElementById('news-fallback-notice').style.display = 'none';
+            document.getElementById('trivia-bar').style.display = 'none';
             
             document.getElementById('loading-msg').style.display = 'block';
             document.getElementById('error-msg').style.display = 'none';
             document.getElementById('modal-content-area').style.display = 'none';
             document.getElementById('news-video').src = "";
             
-            // 모달 표시 (애니메이션 클래스 추가)
             modal.style.display = 'block';
             overlay.style.display = 'block';
-            // 약간의 딜레이를 주어 브라우저가 display: block을 인식한 후 transition이 동작하게 함
             setTimeout(() => {
                 modal.classList.add('show');
                 overlay.classList.add('show');
@@ -1050,31 +1414,44 @@
             container.innerHTML = '';
             resourceArray.forEach(resource => {
                 const btn = document.createElement('a');
-                btn.href = resource.url;
+                btn.href = sanitizeUrl(resource.url);
                 btn.target = '_blank';
+                btn.rel = 'noopener noreferrer';
                 btn.className = 'resource-btn';
                 btn.innerText = `🔗 ${resource.name}`;
                 container.appendChild(btn);
             });
         }
 
+        function renderRedResourceNotice(containerId, noticeText) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'red-notice-box';
+            box.style.width = '100%';
+            box.innerText = noticeText;
+            container.appendChild(box);
+        }
+
         function updateModal(locationInfo, videoData, textNews, isFallback = false) {
-            const ui = UI_DICT[currentTargetLang];
+            const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
+            const countryCode = locationInfo.code;
+            const isIsolated = ISOLATED_COUNTRIES.includes(countryCode);
             
             if (window.openCountryCommunity) {
-                window.openCountryCommunity(locationInfo.code, locationInfo.name);
+                window.openCountryCommunity(countryCode, locationInfo.name);
             }
             
-            document.getElementById('video-resource-title').innerText = isFallback ? (ui.fallbackVideoTitle || '📺 글로벌 대체 언론사 유튜브 채널') : ui.videoTitle;
-            document.getElementById('text-resource-title').innerText = isFallback ? (ui.fallbackTextTitle || '📰 글로벌 대체 언론사 홈페이지') : ui.textTitle;
+            document.getElementById('video-resource-title').innerText = isIsolated ? ui.fallbackVideoTitle : ui.videoTitle;
+            document.getElementById('text-resource-title').innerText = isIsolated ? ui.fallbackTextTitle : ui.textTitle;
 
             document.getElementById('loading-msg').style.display = 'none';
             document.getElementById('modal-content-area').style.display = 'block';
-            document.getElementById('news-title').innerHTML = `${locationInfo.name} <span class="translation-badge">${ui.translated}</span>`;
+            document.getElementById('news-title').innerHTML = `${escapeHtml(locationInfo.name)} <span class="translation-badge">${escapeHtml(ui.translated)}</span>`;
             
             const fallbackNotice = document.getElementById('news-fallback-notice');
-            if (isFallback) {
-                fallbackNotice.innerText = ui.fallbackNotice || '💡 현지 언론 데이터를 찾을 수 없어, 전 세계 주요 언론이 보도한 관련 뉴스로 대체합니다.';
+            if (isFallback || isIsolated) {
+                fallbackNotice.innerText = ui.fallbackNotice;
                 fallbackNotice.style.display = 'block';
             } else {
                 fallbackNotice.style.display = 'none';
@@ -1082,79 +1459,96 @@
             
             const videoIndicator = document.getElementById('video-source-indicator');
             const videoIframe = document.getElementById('news-video');
-            const countryCode = locationInfo.code;
             
-            if (videoData.videoId) {
+            if (videoData && videoData.videoId) {
                 if (videoData.isBlocked) {
-                    videoIndicator.innerHTML = `${ui.blockedVideo} <b>${videoData.channelName}</b>`;
-                    videoIndicator.style.background = '#fef7e0'; videoIndicator.style.color = '#b06000';
+                    videoIndicator.innerHTML = `${escapeHtml(ui.blockedVideo)} <b>${escapeHtml(videoData.channelName)}</b>`;
+                    videoIndicator.style.background = '#fef7e0';
+                    videoIndicator.style.color = '#b06000';
                 } else {
-                    videoIndicator.innerHTML = `${ui.currentVideo} <b>${videoData.channelName}</b>`;
-                    videoIndicator.style.background = '#e8f0fe'; videoIndicator.style.color = '#1a73e8';
+                    videoIndicator.innerHTML = `${escapeHtml(ui.currentVideo)} <b>${escapeHtml(videoData.channelName)}</b>`;
+                    videoIndicator.style.background = '#e8f0fe';
+                    videoIndicator.style.color = '#1a73e8';
                 }
-                videoIframe.src = `https://www.youtube.com/embed/${videoData.videoId}?autoplay=1&mute=1&cc_load_policy=1&hl=${currentTargetLang}`;
+                videoIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoData.videoId)}?autoplay=1&mute=1&cc_load_policy=1&hl=${encodeURIComponent(currentTargetLang)}`;
                 document.getElementById('video-wrapper').style.display = 'block';
             } else {
                 document.getElementById('video-wrapper').style.display = 'none';
-                videoIndicator.innerHTML = ui.noVideo;
+                videoIndicator.innerText = ui.noVideo;
+                videoIndicator.style.background = '#fce8e6';
+                videoIndicator.style.color = '#c5221f';
             }
 
-            const videoResources = (COUNTRY_RESOURCES[countryCode] && COUNTRY_RESOURCES[countryCode].video) ? COUNTRY_RESOURCES[countryCode].video : DEFAULT_RESOURCES.video;
-            renderResourceButtons('video-resource-btns', videoResources);
+            // 특수 격리 국가(북한 등)는 로이터/AP 대신 붉은색 안내 박스 표시
+            if (isIsolated) {
+                renderRedResourceNotice('video-resource-btns', ui.isolatedVideoNotice);
+            } else {
+                const videoResources = (COUNTRY_RESOURCES[countryCode] && COUNTRY_RESOURCES[countryCode].video && COUNTRY_RESOURCES[countryCode].video.length > 0)
+                    ? COUNTRY_RESOURCES[countryCode].video
+                    : DEFAULT_RESOURCES.video;
+                renderResourceButtons('video-resource-btns', videoResources);
+            }
 
             const textIndicator = document.getElementById('text-source-indicator');
             const textContainer = document.getElementById('text-news-container');
             
             if (textNews) {
-                const sourceName = textNews.source_id ? textNews.source_id.toUpperCase() : 'News Media';
-                textIndicator.innerHTML = `${ui.currentText} <b>${sourceName}</b>`;
+                const sourceName = textNews.source_id ? String(textNews.source_id).toUpperCase() : 'News Media';
+                textIndicator.innerHTML = `${escapeHtml(ui.currentText)} <b>${escapeHtml(sourceName)}</b>`;
                 textIndicator.style.display = 'inline-block';
 
-                const description = textNews.description ? textNews.description.substring(0, 130) + '...' : ui.defaultDesc;
-                const origDescription = textNews.originalDescription ? textNews.originalDescription.substring(0, 130) + '...' : '';
+                const description = textNews.description ? textNews.description.substring(0, 150) + (textNews.description.length > 150 ? '...' : '') : ui.defaultDesc;
+                const origDescription = textNews.originalDescription ? textNews.originalDescription.substring(0, 150) + (textNews.originalDescription.length > 150 ? '...' : '') : '';
+                const safeLink = sanitizeUrl(textNews.link);
                 
                 textContainer.innerHTML = `
                 <div class="article-box">
-                    <button class="toggle-btn" onclick="toggleOriginalText(this)">원문 보기 🔄</button>
+                    <button class="toggle-btn" onclick="toggleOriginalText(this)">${escapeHtml(ui.toggleOriginal)}</button>
                     <div id="article-split-container" class="article-split-view">
                         <div class="article-column">
-                            <div class="article-title">${textNews.title}</div>
-                            <div class="article-desc">${description}</div>
+                            <div class="article-title">${escapeHtml(textNews.title)}</div>
+                            <div class="article-desc">${escapeHtml(description)}</div>
                         </div>
                         <div class="article-column article-original" id="article-orig-box">
-                            <div class="article-title" style="color:#5f6368; font-size:1.1em;">${textNews.originalTitle}</div>
-                            <div class="article-desc" style="color:#80868b;">${origDescription}</div>
+                            <div class="article-title">${escapeHtml(textNews.originalTitle)}</div>
+                            <div class="article-desc">${escapeHtml(origDescription)}</div>
                         </div>
                     </div>
-                    <a href="${textNews.link}" target="_blank" class="article-link" style="margin-top:10px;">${ui.readMore}</a>
+                    <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="article-link" style="margin-top:10px;">${escapeHtml(ui.readMore)}</a>
                 </div>`;
             } else {
                 textIndicator.style.display = 'none';
-                textContainer.innerHTML = `<div class="article-box"><div class="article-desc">${ui.noText}</div></div>`;
+                textContainer.innerHTML = `<div class="article-box"><div class="article-desc">${escapeHtml(ui.noText)}</div></div>`;
             }
 
-            const textResources = (COUNTRY_RESOURCES[countryCode] && COUNTRY_RESOURCES[countryCode].text) ? COUNTRY_RESOURCES[countryCode].text : DEFAULT_RESOURCES.text;
-            renderResourceButtons('text-resource-btns', textResources);
+            if (isIsolated) {
+                renderRedResourceNotice('text-resource-btns', ui.isolatedTextNotice);
+            } else {
+                const textResources = (COUNTRY_RESOURCES[countryCode] && COUNTRY_RESOURCES[countryCode].text && COUNTRY_RESOURCES[countryCode].text.length > 0)
+                    ? COUNTRY_RESOURCES[countryCode].text
+                    : DEFAULT_RESOURCES.text;
+                renderResourceButtons('text-resource-btns', textResources);
+            }
         }
 
         function closeModal() {
             const modal = document.getElementById('news-modal');
             const overlay = document.getElementById('modal-overlay');
             
-            // 애니메이션 클래스 제거
             modal.classList.remove('show');
             overlay.classList.remove('show');
             
-            // 애니메이션 완료 후 display: none 처리
             setTimeout(() => {
                 modal.style.display = 'none';
                 overlay.style.display = 'none';
                 document.getElementById('news-video').src = ""; 
-            }, 300); // CSS transition 시간(0.3s)과 동일하게 맞춤
+            }, 300);
         }
+
         function toggleOriginalText(btn) {
             const splitContainer = document.getElementById("article-split-container");
             const origBox = document.getElementById("article-orig-box");
+            if (!origBox || !splitContainer) return;
             if (origBox.classList.contains("show")) {
                 origBox.classList.remove("show");
                 splitContainer.classList.remove("show-split");
@@ -1167,14 +1561,12 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity } from './community.js';
+        import { initCommunity, openCountryCommunity } from './community.js?v=20261212';
         
-        // Initialize global lounge and UI
         document.addEventListener('DOMContentLoaded', () => {
             initCommunity();
         });
 
-        // Make openCountryCommunity available globally for index.html to call
         window.openCountryCommunity = openCountryCommunity;
     </script>
 </body>

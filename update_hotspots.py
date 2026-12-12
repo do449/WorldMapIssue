@@ -30,35 +30,46 @@ def main():
     
     country_counts = Counter()
     country_to_article = {}
+    country_to_single_article = {}
 
     for article in articles:
         countries = article.get('country')
-        if countries and isinstance(countries, list):
-            for c in countries:
-                c_lower = c.lower()
-                country_counts[c_lower] += 1
-                if c_lower not in country_to_article:
-                    country_to_article[c_lower] = article['title']
+        title = (article.get('title') or '').strip()
+        if not title or not countries or not isinstance(countries, list):
+            continue
+        valid_countries = [c.lower() for c in countries if c and c.lower() != 'world']
+        if not valid_countries:
+            continue
+        for c_lower in valid_countries:
+            country_counts[c_lower] += 1
+            if len(valid_countries) == 1 and c_lower not in country_to_single_article:
+                country_to_single_article[c_lower] = title
+            if c_lower not in country_to_article:
+                country_to_article[c_lower] = title
 
     top_countries = country_counts.most_common(10)
     
-    geolocator = Nominatim(user_agent="WorldMapIssue_HotspotsUpdater")
+    geolocator = Nominatim(user_agent="WorldMapIssue_HotspotsUpdater/2.0")
     
     hotspots = []
     for c_name, count in top_countries:
         if c_name == 'world': continue
         
         try:
-            # Geocode the country name with Korean language preference
-            location = geolocator.geocode(c_name, language="ko")
+            # Geocode the country name with Korean language preference and address details
+            location = geolocator.geocode(c_name, language="ko", addressdetails=True, timeout=10)
             if location:
                 ko_name = location.address.split(',')[0].strip()
+                raw_addr = location.raw.get('address', {}) if hasattr(location, 'raw') else {}
+                code = (raw_addr.get('country_code') or '').upper()
+                chosen_title = country_to_single_article.get(c_name) or country_to_article[c_name]
                 
                 hotspots.append({
                     'name': ko_name,
+                    'code': code,
                     'lat': location.latitude,
                     'lng': location.longitude,
-                    'title': country_to_article[c_name]
+                    'title': chosen_title
                 })
                 
                 if len(hotspots) == 3:
@@ -69,9 +80,9 @@ def main():
     # Fallback
     if len(hotspots) == 0:
         hotspots = [
-            {"lng": 127.7669, "lat": 35.9078, "name": "대한민국", "title": "한국 주요 뉴스"},
-            {"lng": -95.7129, "lat": 37.0902, "name": "미국", "title": "미국 주요 뉴스"},
-            {"lng": 2.2137, "lat": 46.2276, "name": "프랑스", "title": "프랑스 주요 뉴스"}
+            {"lng": 127.7669, "lat": 35.9078, "name": "대한민국", "code": "KR", "title": "South Korea Top News"},
+            {"lng": -95.7129, "lat": 37.0902, "name": "미국", "code": "US", "title": "United States Top News"},
+            {"lng": 2.2137, "lat": 46.2276, "name": "프랑스", "code": "FR", "title": "France Top News"}
         ]
 
     with open('hotspots.json', 'w', encoding='utf-8') as f:
