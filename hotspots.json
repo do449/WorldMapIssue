@@ -1,9 +1,16 @@
 [
   {
-    "name": "미국",
-    "code": "US",
-    "lat": 39.7837304,
-    "lng": -100.445882,
-    "title": "Column: The not so wonderful, complicated life of director Frank Capra"
+    "name": "인도",
+    "code": "IN",
+    "lat": 22.3511148,
+    "lng": 78.6677428,
+    "title": "Winds slow down, AQI deteriorates to ‘poor’ in Noida and Ghaziabad"
+  },
+  {
+    "name": "캐나다",
+    "code": "CA",
+    "lat": 61.0666922,
+    "lng": -107.991707,
+    "title": "Prison sentences handed down to men behind Old Montreal arson that killed 7-year-old, mother"
   }
 ]
