@@ -769,12 +769,17 @@
 
     function fixKidsKoreanSpacing(text) {
         let out = String(text || '');
-        // 문장부호 뒤 누락된 띄어쓰기 복원 + 괄호/영문/숫자 뒤 과도한 조사 띄어쓰기 정리
+        // 항목 8: Google 번역 한국어 붙여쓰기(예: 음악이있었습니다 -> 음악이 있었습니다, 조직인Raise -> 조직인 Raise)·숫자/괄호·잘림 잡음 정리
         out = out
+            .replace(/([가-힣])(이|가|도|은|는|만)(있|없)(습|었|는|을|어|다|게)/g, '$1$2 $3$4')
+            .replace(/([가-힣]{2,})(에서|으로|에게|까지|부터)(있|없|열|진행|발견|시작|만들)/g, '$1$2 $3')
+            .replace(/([가-힣])([A-Z][A-Za-z]{2,})/g, '$1 $2')
             .replace(/([.!?])([가-힣A-Za-z])/g, '$1 $2')
             .replace(/,([가-힣A-Za-z])/g, ', $1')
             .replace(/([A-Za-z0-9)\]"'’”」』])\s+(은|는|이|가|을|를|의|와|과|로|으로|도|만|에서|부터|까지|에게|에)(?=[\s.,!?:;'"”’」』)]|$)/g, '$1$2')
             .replace(/(\d)\s+(년|월|일|시|분|개|명|건|배|%)(\b|[\s.,!?]|$)/g, '$1$2$3')
+            .replace(/\s+영형\s*$/g, '')
+            .replace(/\s*[\[(]\s*$/g, '')
             .replace(/\s+([.,!?;:])/g, '$1')
             .replace(/\s{2,}/g, ' ')
             .trim();
@@ -812,6 +817,8 @@
             .replace(/\s+/g, ' ')
             .trim();
         s = fixGluedCamelWords(s);
+        // 항목 8: NASA NIAC 연구자명 + 소속 기관 + Background and Motivation 머리말 정리 (대문자 고유명사 시작만 매칭!)
+        s = s.replace(/^(?:[A-Z][A-Za-zÀ-ÿ.'-]{1,22}\s+){2,3}(?:[A-Z][A-Za-z0-9,&.'\s-]{2,65}\b(?:Corporation|Corp\.?|Inc\.?|Co\.?|LLC|University|Institute|Laboratory|Lab|College|Center|Technologies|Aerospace|Research)(?:,\s*[A-Z][A-Za-z\s-]+)?)\s*(?:Background\s+and\s+Motivation\s*)?/, '').trim();
         if (/^(none|null|n\/a|na|undefined|없음|-|\.+|…)$/i.test(s)) return '';
         s = dedupRepeatedClauses(s, title);
         if (/[가-힣]/.test(s)) s = fixKidsKoreanSpacing(s);
@@ -820,10 +827,15 @@
             let w = String(rawCut || '').trim();
             const lastSpace = w.lastIndexOf(' ');
             if (lastSpace > w.length * 0.5) w = w.slice(0, lastSpace);
-            w = w.replace(/[,;:\-–—(\[{'"‘“\s]+$/g, '')
-                .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|와|과|은|는|가|도|a|an|the|of|to|in|for|on|with|and|or|by|at|from)$/gi, '')
-                .replace(/[,;:\-–—.…\s]+$/g, '')
-                .trim();
+            // 항목 8: 숫자·통화·단위 중간 절단 방지 (예: "14 ", "1,500" 잘림 시 앞 어절 경계로 안전 후퇴)
+            for (let guard = 0; guard < 2; guard++) {
+                w = w.replace(/[,;:\-–—(\[{'"‘“\s]+$/g, '')
+                    .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|와|과|은|는|가|도|a|an|the|of|to|in|for|on|with|and|or|by|at|from)$/gi, '')
+                    .replace(/\s+[$€£₩]?\d[\d,.\-]*$/g, '')
+                    .replace(/\s+[A-Za-z]$/g, '')
+                    .replace(/[,;:\-–—.…\s]+$/g, '')
+                    .trim();
+            }
             return w ? (w + '…') : '';
         };
 

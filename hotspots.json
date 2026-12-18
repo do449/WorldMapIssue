@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T12:30:00Z",
+  "updatedAt": "2026-12-18T16:40:00Z",
   "criteria": "Top global headline coverage frequency (updated every 6h via GitHub Actions; press-release wires, newsletters, and promos excluded)",
   "items": [
     {
@@ -7,9 +7,9 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Democrats Say Homeland Security Steered $1.4 Billion to Noem Supporter’s Firms",
-      "titleKo": "미 민주당 “국토안보부, 노엠 지지자 기업에 14억 달러 몰아줘”",
-      "titleJa": "米民主党「国土安全保障省がノエム長官支持者の企業に14億ドルを配分」"
+      "title": "How Trump’s Immigration Policies Slowed U.S. Population Growth",
+      "titleKo": "트럼프 행정부 이민 정책, 미국 인구 증가세 둔화 영향 분석",
+      "titleJa": "トランプ政権の移民政策、米国の人口増加鈍化に与えた影響を分析"
     },
     {
       "name": "일본",
@@ -43,9 +43,9 @@
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "India court grants bail in Jharkhand wildlife case amid state enforcement review",
-      "titleKo": "인도 자르칸드 법원, 야생동물 보호 사건 피고인 보석 허가…단속 기준 점검",
-      "titleJa": "インド・ジャールカンド州の裁判所、野生動物保護事件で保釈を許可"
+      "title": "Protesting students in Jharkhand released from police detention after 24 hours, vow to continue stir",
+      "titleKo": "인도 자르칸드 시위 학생들 24시간 만에 석방…요구 관철까지 시위 지속 예고",
+      "titleJa": "インド・ジャールカンド州の抗議学生ら24時間後に釈放、抗議継続を表明"
     }
   ]
 }
