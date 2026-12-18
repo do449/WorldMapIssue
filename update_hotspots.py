@@ -19,6 +19,24 @@ def extract_api_key():
         return match.group(1)
     return None
 
+def translate_to_ko(text):
+    if not text:
+        return ""
+    try:
+        r = requests.get(
+            "https://translate.googleapis.com/translate_a/t",
+            params={"client": "dict-chrome-ex", "sl": "auto", "tl": "ko", "q": text},
+            timeout=8,
+        )
+        if r.status_code == 200:
+            data = r.json()
+            if isinstance(data, list) and data:
+                first = data[0]
+                return first[0] if isinstance(first, list) else str(first)
+    except Exception:
+        pass
+    return text
+
 def main():
     api_key = extract_api_key()
     if not api_key:
@@ -81,6 +99,7 @@ def main():
                     'lat': location.latitude,
                     'lng': location.longitude,
                     'title': chosen_title,
+                    'titleKo': translate_to_ko(chosen_title),
                     'mentions': count
                 })
                 if len(hotspots) == 5:

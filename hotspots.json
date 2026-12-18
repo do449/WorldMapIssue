@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T07:50:00Z",
+  "updatedAt": "2026-12-18T08:40:00Z",
   "criteria": "Top global headline coverage frequency (updated every 6h via GitHub Actions, press-release wires excluded)",
   "items": [
     {
@@ -7,35 +7,40 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Trump's nods for 2 top military posts are on track to fail"
+      "title": "Trump's nods for 2 top military posts are on track to fail",
+      "titleKo": "트럼프가 지명한 미군 고위직 2명 인준 무산 위기"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "Japan bond auction reflects higher rate expectations amid yen weakness"
+      "title": "Japan supreme prosecutors revoke six indictments over unlawful phone data seizure",
+      "titleKo": "일본 최고검찰청, 스마트폰 데이터 위법 압수로 기소 6건 취소"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "Congress to hold Jan Sabhas in over 10,500 blocks on Foundation Day"
+      "title": "India Environment Ministry eases afforestation norms for faster infrastructure approvals",
+      "titleKo": "인도 환경부, 인프라 인허가 가속 위해 조림 규정 완화"
     },
     {
       "name": "프랑스",
       "code": "FR",
       "lat": 48.8566,
       "lng": 2.3522,
-      "title": "France weighs European security readiness amid rising regional tensions"
+      "title": "France 2027 presidential race heats up as Paris debates urban transport policy",
+      "titleKo": "프랑스 2027 대선 구도 가열…파리 도심 교통 정책 논쟁 확산"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "South Korea-US summit talks focus on security, shipbuilding and cooperation"
+      "title": "President heads to Mar-a-Lago after Peru visit ahead of Korea-US summit",
+      "titleKo": "페루 방문 마친 대통령 마러라고행…내일 새벽 한미 정상회담"
     }
   ]
 }
