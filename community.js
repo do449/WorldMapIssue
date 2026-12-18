@@ -100,7 +100,7 @@ const COMM_UI_DICT = {
 };
 
 function getUi() {
-    return COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
+    return COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['en'];
 }
 
 function getLabelForType(type, ui) {
@@ -150,17 +150,17 @@ export function mountCommunity() {
         <div class="comm-header">
             <h4 class="comm-title" id="mood-vote-title">${ui.countryTitle}</h4>
             <div class="comm-reactions">
-                <button class="react-btn" data-type="hot" type="button" title="${ui.hotDesc}">
+                <button class="react-btn" data-type="hot" type="button" title="${ui.hotDesc}" aria-label="${ui.hotLabel} - ${ui.hotDesc}">
                     <span class="react-top"><span class="react-emoji">🔥</span><span class="react-label" id="react-hot-label">${ui.hotLabel}</span></span>
                     <span class="react-desc" id="react-hot-desc">${ui.hotDesc}</span>
                     <span class="react-count" id="react-hot-count">0</span>
                 </button>
-                <button class="react-btn" data-type="sad" type="button" title="${ui.sadDesc}">
+                <button class="react-btn" data-type="sad" type="button" title="${ui.sadDesc}" aria-label="${ui.sadLabel} - ${ui.sadDesc}">
                     <span class="react-top"><span class="react-emoji">😢</span><span class="react-label" id="react-sad-label">${ui.sadLabel}</span></span>
                     <span class="react-desc" id="react-sad-desc">${ui.sadDesc}</span>
                     <span class="react-count" id="react-sad-count">0</span>
                 </button>
-                <button class="react-btn" data-type="hmm" type="button" title="${ui.hmmDesc}">
+                <button class="react-btn" data-type="hmm" type="button" title="${ui.hmmDesc}" aria-label="${ui.hmmLabel} - ${ui.hmmDesc}">
                     <span class="react-top"><span class="react-emoji">🤔</span><span class="react-label" id="react-hmm-label">${ui.hmmLabel}</span></span>
                     <span class="react-desc" id="react-hmm-desc">${ui.hmmDesc}</span>
                     <span class="react-count" id="react-hmm-count">0</span>
@@ -311,7 +311,7 @@ export async function submitKidsReport(report) {
 export function updateCommunityLanguage(lang) {
     window.currentCommunityLang = lang;
     if (!isCommunityMounted) return;
-    const ui = COMM_UI_DICT[lang] || COMM_UI_DICT['ko'];
+    const ui = COMM_UI_DICT[lang] || COMM_UI_DICT['en'];
 
     const titleEl = document.getElementById('mood-vote-title');
     if (titleEl) titleEl.innerText = ui.countryTitle;
@@ -325,6 +325,18 @@ export function updateCommunityLanguage(lang) {
     map.forEach(([id, txt]) => {
         const el = document.getElementById(id);
         if (el) el.innerText = txt;
+    });
+    const attrMap = {
+        hot: [ui.hotLabel, ui.hotDesc],
+        sad: [ui.sadLabel, ui.sadDesc],
+        hmm: [ui.hmmLabel, ui.hmmDesc]
+    };
+    Object.entries(attrMap).forEach(([type, [lbl, desc]]) => {
+        const btn = document.querySelector(`.react-btn[data-type="${type}"]`);
+        if (btn) {
+            btn.setAttribute('title', desc);
+            btn.setAttribute('aria-label', `${lbl} - ${desc}`);
+        }
     });
     const statusEl = document.getElementById('mood-vote-status');
     if (statusEl && currentCountryCode) {
