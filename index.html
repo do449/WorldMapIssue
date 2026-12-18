@@ -11,8 +11,8 @@
     
     <link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet">
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261218e"></script>
-    <script src="kids_data.js?v=20261218e"></script>
+    <script src="scripts.js?v=20261218f"></script>
+    <script src="kids_data.js?v=20261218f"></script>
     
     <style>
         /* ==========================================================================
@@ -4320,7 +4320,7 @@
             }
 
             // 핫이슈 및 오늘의 세계 5선 로드 (지도 5개 마커와 목록 100% 일치!)
-            fetch('hotspots.json?v=20261218e')
+            fetch('hotspots.json?v=20261218f')
                 .then(res => res.json())
                 .then(async raw => {
                     hotspotsPayload = Array.isArray(raw)
@@ -5295,10 +5295,12 @@
         async function fetchAndShowNews(lat, lng, preFetchedLocation = null, options = {}) {
             const reqId = ++currentRequestId;
 
-            // P0 항목 1: 새 나라를 열면 항상 '종합' 카테고리부터 시작!
+            // P0 항목 1: 모달이 닫혀 있었거나 새 나라를 열면 항상 '종합' 카테고리부터 시작!
+            const modalEl = document.getElementById('news-modal');
+            const modalWasOpen = Boolean(modalEl && modalEl.classList.contains('show'));
             const nextCode = preFetchedLocation && preFetchedLocation.code ? preFetchedLocation.code.toUpperCase() : '';
             const prevCode = currentOpenLocation && currentOpenLocation.locationInfo ? currentOpenLocation.locationInfo.code : '';
-            if (!options.keepCategory && (!nextCode || nextCode !== prevCode)) {
+            if (!options.keepCategory && (!modalWasOpen || !nextCode || nextCode !== prevCode)) {
                 currentCategory = 'general';
                 syncCategoryChipsUI('general');
             }
@@ -5851,6 +5853,7 @@
             const overlay = document.getElementById('modal-overlay');
             modal.classList.remove('show', 'is-loading');
             overlay.classList.remove('show');
+            currentOpenLocation = null;
             syncCountryUrlParam(null);
             setTimeout(() => {
                 modal.style.display = 'none';
@@ -5867,7 +5870,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261218e';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261218f';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
