@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261218g"></script>
-    <script src="kids_data.js?v=20261218g"></script>
+    <script src="scripts.js?v=20261218h"></script>
+    <script src="kids_data.js?v=20261218h"></script>
     
     <style>
         /* ==========================================================================
@@ -1189,17 +1189,19 @@
         .cc-btn.primary { background: var(--accent); color: #ffffff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32); }
 
         #app-toast {
-            position: fixed; bottom: -80px; left: 50%; transform: translateX(-50%);
+            position: fixed; bottom: 18px; left: 50%;
+            transform: translate(-50%, 140%);
+            opacity: 0; visibility: hidden;
             background: var(--surface-glass-strong);
             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
             color: var(--text-primary); border: 1px solid var(--border-strong);
-            padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+            padding: 11px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 700;
             box-shadow: var(--shadow-modal); z-index: 1300;
-            transition: bottom 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0.2s ease;
             max-width: calc(100vw - 32px); text-align: center;
             pointer-events: none;
         }
-        #app-toast.show { bottom: 18px; }
+        #app-toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
         #app-toast.error { background: var(--red-bg); color: #ffffff; border-color: transparent; }
 
         /* ==========================================================================
@@ -3417,7 +3419,10 @@
         let toastTimer = null;
         function hideAppToast() {
             const el = document.getElementById('app-toast');
-            if (el) el.classList.remove('show');
+            if (el) {
+                el.classList.remove('show', 'error');
+                el.innerText = '';
+            }
             if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
         }
         function showAppToast(msg, type = 'info', durationMs = 2200) {
@@ -3426,7 +3431,7 @@
             el.innerText = msg;
             el.className = type === 'error' ? 'error show' : 'show';
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.classList.remove('show'); toastTimer = null; }, durationMs);
+            toastTimer = setTimeout(() => { hideAppToast(); }, durationMs);
         }
         window.showAppToast = showAppToast;
         window.hideAppToast = hideAppToast;
@@ -4264,7 +4269,16 @@
         function resolveSearchArticleCountryCode(article, localGeoResults) {
             if (article && article._resolvedCode) return article._resolvedCode;
             const host = getHostname(article.link || article.source_url || '');
-            // 1. 매체 도메인이 scripts.js에 등록된 공식 국가 allowHosts/textLinks와 일치하면 그 국가 확정!
+            // 1. 주요 글로벌/미국 매체 및 scripts.js 등록 도메인 우선 판별
+            const knownHostCountry = {
+                'ntd.com': 'US', 'marketplace.org': 'US', 'techcrunch.com': 'US', 'theverge.com': 'US',
+                'wired.com': 'US', 'cnbc.com': 'US', 'bloomberg.com': 'US', 'reuters.com': 'GB', 'apnews.com': 'US'
+            };
+            if (host) {
+                for (const [dom, cc] of Object.entries(knownHostCountry)) {
+                    if (host === dom || host.endsWith('.' + dom)) return cc;
+                }
+            }
             if (host && typeof localNewsData !== 'undefined') {
                 for (const [cc, entry] of Object.entries(localNewsData)) {
                     if (cc === 'DEFAULT') continue;
@@ -4859,7 +4873,7 @@
 
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch('hotspots.json?v=20261218g')
+                fetch('hotspots.json?v=20261218h')
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -6453,7 +6467,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261218g';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261218h';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
