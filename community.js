@@ -109,8 +109,14 @@ function getLabelForType(type, ui) {
     return ui.hmmLabel;
 }
 
+function canRenderCommunity() {
+    if (window.isAdultContentAllowed) return Boolean(window.isAdultContentAllowed());
+    if (window.isKidsModeActive && window.isKidsModeActive()) return false;
+    return false; // Fail-closed before state restoration completes
+}
+
 export function initCommunity() {
-    if (window.isKidsModeActive && window.isKidsModeActive()) {
+    if (!canRenderCommunity()) {
         unmountCommunity();
         return;
     }
@@ -128,7 +134,7 @@ export function unmountCommunity() {
 }
 
 export function mountCommunity() {
-    if (window.isKidsModeActive && window.isKidsModeActive()) {
+    if (!canRenderCommunity()) {
         unmountCommunity();
         return;
     }
@@ -174,7 +180,7 @@ export function mountCommunity() {
 
 async function handleMoodVote(type) {
     if (!currentCountryCode || !isCommunityMounted) return;
-    if (window.isKidsModeActive && window.isKidsModeActive()) return;
+    if (!canRenderCommunity()) return;
 
     const ui = getUi();
     const label = getLabelForType(type, ui);
@@ -240,7 +246,7 @@ function syncVoteHighlight(votedType) {
 }
 
 export function openCountryCommunity(countryCode) {
-    if (window.isKidsModeActive && window.isKidsModeActive()) {
+    if (!canRenderCommunity()) {
         unmountCommunity();
         return;
     }

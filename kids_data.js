@@ -531,22 +531,104 @@
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function simplifySummaryText(text, tier) {
-        let s = String(text || '')
+    function decodeKidsEntities(str) {
+        return String(str || '')
+            .replace(/&quot;|&#34;/gi, '"')
+            .replace(/&#39;|&#x27;|&apos;|&#8217;/gi, "'")
+            .replace(/&#8220;|&#8221;/g, '"')
+            .replace(/&#8211;|&#8212;/g, '—')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+            .replace(/&amp;/gi, '&')
+            .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)));
+    }
+
+    function normalizeKidsTitle(t) {
+        return decodeKidsEntities(String(t || ''))
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function areKidsTitlesDuplicate(t1, t2) {
+        const a = normalizeKidsTitle(t1);
+        const b = normalizeKidsTitle(t2);
+        if (!a || !b) return false;
+        if (a === b) return true;
+        if (a.length >= 14 && b.length >= 14 && (a.includes(b) || b.includes(a))) return true;
+        const tokA = new Set(a.split(' ').filter(w => w.length >= 2));
+        const tokB = new Set(b.split(' ').filter(w => w.length >= 2));
+        if (tokA.size === 0 || tokB.size === 0) return false;
+        let inter = 0;
+        for (const w of tokA) if (tokB.has(w)) inter++;
+        const jaccard = inter / (tokA.size + tokB.size - inter);
+        return jaccard >= 0.45 || (inter >= 4 && inter / Math.min(tokA.size, tokB.size) >= 0.65);
+    }
+
+    function dedupRepeatedClauses(text, title = '') {
+        let s = String(text || '').trim();
+        if (!s) return '';
+        // 1. 같은 단어/구절이 바로 이어서 두 번 반복되는 번역 잡음 먼저 정리 (예: "탐사선이 탐사선이")
+        s = s.replace(/([가-힣A-Za-z0-9]{2,12})\s+\1(?=[\s.,!?]|$)/g, '$1');
+        // 2. 제목이 요약 첫머리에 중복 반복되는 경우 제거
+        const normT = normalizeKidsTitle(title);
+        if (normT && normT.length >= 10) {
+            const parts = s.split(/(?<=[.!?다요。])\s+/);
+            if (parts.length > 1 && areKidsTitlesDuplicate(parts[0], title)) {
+                s = parts.slice(1).join(' ').trim();
+            }
+        }
+        // 3. 연속·중복 문장 제거
+        const sents = s.split(/(?<=[.!?。])\s+/).filter(Boolean);
+        const unique = [];
+        for (const sent of sents) {
+            const trimmed = sent.trim();
+            if (!trimmed) continue;
+            if (unique.some(prev => normalizeKidsTitle(prev) === normalizeKidsTitle(trimmed))) continue;
+            unique.push(trimmed);
+        }
+        return unique.join(' ').trim();
+    }
+
+    function simplifySummaryText(text, tier, title = '') {
+        let s = decodeKidsEntities(String(text || ''))
             .replace(/<[^>]+>/g, ' ')
             .replace(/https?:\/\/\S+/gi, ' ')
-            // 항목 17: RSS 요약에 섞이는 사이트 메뉴·내비게이션·저작권 상용구 제거
-            .replace(/\b(skip\s+to\s+(main\s+)?content|read\s+more|continue\s+reading|subscribe\s+now|sign\s+up\s+for[^.]*\.?|share\s+this|follow\s+us|image\s+caption|media\s+caption|explore\s+nasa|time\s+for\s+kids\s+menu|all\s+rights\s+reserved|click\s+here\s+to[^.]*\.?)\b/gi, ' ')
+            .replace(/\[\s*(?:\.\.\.|…|\+\s*\d+\s*chars?)\s*\]/gi, ' ')
+            // 항목 17/12: RSS 요약에 섞이는 사이트 메뉴·내비게이션·저작권·더보기 상용구 제거
+            .replace(/\b(skip\s+to\s+(main\s+)?content|read\s+more|continue\s+reading|subscribe\s+now|sign\s+up\s+for[^.]*\.?|share\s+this|follow\s+us|image\s+caption|media\s+caption|explore\s+nasa|time\s+for\s+kids\s+menu|all\s+rights\s+reserved|click\s+here\s+to[^.]*\.?|the\s+post\s+.{1,80}\s+appeared\s+first\s+on[^.]*\.?)\b/gi, ' ')
             .replace(/(?:^|\s)(?:home|news|science|videos?|photos?|menu|search|about|contact)(?:\s*[|›»>\/]\s*(?:home|news|science|videos?|photos?|menu|search|about|contact))+/gi, ' ')
             .replace(/^\([^)]+=\s*[^)]+\)\s*[^=]{1,20}=\s*/g, '')
             .replace(/^(\[[^\]]+\]|【[^】]+】)\s*/g, '')
             .replace(/\s+/g, ' ')
             .trim();
-        const maxLen = tier === 'elem' ? 140 : 210;
+        if (/^(none|null|n\/a|na|undefined|없음|-|\.+|…)$/i.test(s)) return '';
+        s = dedupRepeatedClauses(s, title);
+
+        const maxLen = tier === 'elem' ? 160 : 230;
         if (s.length > maxLen) {
             const cut = s.slice(0, maxLen);
-            const lastDot = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('다.'), cut.lastIndexOf('요.'));
-            s = lastDot > 55 ? cut.slice(0, lastDot + 1) : (cut.trim().replace(/[,\s;:]+$/, '') + '…');
+            // 1순위: 온전한 문장 끝(마침표·느낌표·물음표·다.·요.)에서 자연스럽게 자르기
+            let sentEnd = -1;
+            const endMatches = [...cut.matchAll(/(?:[.!?。]|다\.|요\.)(?=\s|$)/g)];
+            if (endMatches.length > 0) {
+                const last = endMatches[endMatches.length - 1];
+                const idx = last.index + last[0].length;
+                if (idx >= maxLen * 0.45) sentEnd = idx;
+            }
+            if (sentEnd > 0) {
+                s = cut.slice(0, sentEnd).trim();
+            } else {
+                // 2순위: 단어 중간 절단 금지 — 마지막 공백 경계 + 끝 조사/접속어 제거
+                const lastSpace = cut.lastIndexOf(' ');
+                let wordCut = (lastSpace > maxLen * 0.55) ? cut.slice(0, lastSpace) : cut;
+                wordCut = wordCut.replace(/[,;:\-–—(\[{'"‘“\s]+$/g, '')
+                    .replace(/\s+(및|등|또|그|이|한|의|을|를|에|에서|으로|와|과)$/g, '')
+                    .replace(/\.+$/g, '')
+                    .trim();
+                s = wordCut + '…';
+            }
         }
         return s;
     }
@@ -566,44 +648,51 @@
             out = out.replace(/독창성/g, '인저뉴이티');
         }
         if (/\bjezero\b/i.test(orig)) out = out.replace(/제제로/g, '예제로');
-        if (/\bartemis\b/i.test(orig)) out = out.replace(/아르테미스/g, '아르테미스');
         return out.replace(/\s{2,}/g, ' ').trim();
     }
 
+    // 항목 12: 본문 문장 흐름을 끊지 않고 깔끔한 하단 용어 풀이 칩 바(.kids-glossary-row)로 분리!
     function annotateGlossaryHtml(plainText, tier) {
         const t = tier === 'middle' ? 'middle' : 'elem';
         const dict = KIDS_GLOSSARY[t] || KIDS_GLOSSARY.elem;
-        let html = escapeHtmlSafe(plainText);
+        let proseHtml = escapeHtmlSafe(plainText);
         const terms = Object.keys(dict).sort((a, b) => b.length - a.length);
-        const matched = [];
+        const found = [];
+        const usedTokens = [];
         for (const term of terms) {
             const safeTerm = escapeHtmlSafe(term);
             const isAscii = /^[a-z0-9-]+$/i.test(safeTerm);
             const rx = isAscii
                 ? new RegExp(`\\b(${safeTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i')
                 : new RegExp(`(${safeTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`);
-            if (rx.test(html)) {
-                const token = `@@KTERM_${matched.length}@@`;
+            if (rx.test(proseHtml)) {
+                const token = `@@KMARK_${usedTokens.length}@@`;
                 const tip = escapeHtmlSafe(dict[term]);
-                html = html.replace(rx, (m) => {
-                    matched.push(`<button type="button" class="kids-term-chip" data-tip="${tip}" onclick="toggleKidsTermTip(this)">${m}<sup>?</sup></button>`);
+                proseHtml = proseHtml.replace(rx, (m) => {
+                    usedTokens.push(`<span class="kids-term-mark">${m}</span>`);
+                    found.push({ label: m, tip });
                     return token;
                 });
             }
         }
-        matched.forEach((chip, i) => {
-            html = html.replace(`@@KTERM_${i}@@`, chip);
+        usedTokens.forEach((mark, i) => {
+            proseHtml = proseHtml.replace(`@@KMARK_${i}@@`, mark);
         });
-        return html;
+        if (found.length === 0) return proseHtml;
+        const chipsHtml = found.map(f =>
+            `<button type="button" class="kids-term-chip" data-tip="${f.tip}" onclick="toggleKidsTermTip(this)">💡 ${f.label}<sup>?</sup></button>`
+        ).join('');
+        return `${proseHtml}<div class="kids-glossary-row">${chipsHtml}</div>`;
     }
 
-    // 12. 연령 단계별 데이터 조회 (성인 API 완전 배제!)
+    // 12. 연령 단계별 데이터 조회 (성인 API 완전 배제 + 항목 12 중복 TIME 기사 제거!)
     const liveRssCache = {};
     async function fetchWhitelistedKidsRss(tier) {
         const t = tier === 'middle' ? 'middle' : 'elem';
         if (liveRssCache[t]) return liveRssCache[t];
         const feeds = KIDS_WHITELIST_RSS[t] || [];
         const all = [];
+        const seenTitles = [];
         await Promise.all(feeds.map(async (feed) => {
             try {
                 const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
@@ -611,12 +700,14 @@
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return;
-                for (const it of data.items.slice(0, 8)) {
-                    const cleanTitle = String(it.title || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-                    const cleanDesc = simplifySummaryText(it.description || it.content || '', t);
-                    if (!isSafeForKidsTier(cleanTitle, cleanDesc, t)) continue;
+                for (const it of data.items.slice(0, 10)) {
+                    const cleanTitle = decodeKidsEntities(String(it.title || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+                    const cleanDesc = simplifySummaryText(it.description || it.content || '', t, cleanTitle);
+                    if (!cleanTitle || !isSafeForKidsTier(cleanTitle, cleanDesc, t)) continue;
+                    if (seenTitles.some(prev => areKidsTitlesDuplicate(prev, cleanTitle))) continue;
+                    seenTitles.push(cleanTitle);
                     all.push({
-                        id: `rss-${t}-${feed.id}-${cleanTitle.slice(0, 24)}`,
+                        id: `rss-${t}-${feed.id}-${normalizeKidsTitle(cleanTitle).slice(0, 28)}`,
                         country: feed.country,
                         topic: feed.topic,
                         source: feed.name,
@@ -647,12 +738,15 @@
             middle: { ko: 'WorldMapIssue 중등 학습 자료', en: 'WorldMapIssue Youth Learning', ja: 'WorldMapIssue 中学生学習教材' }
         };
 
-        // A. 해당 국가에 연결된 화이트리스트 실시간 검수 RSS(US: TIME for Kids/NASA, GB: BBC Science) 최우선 수집!
+        // A. 해당 국가에 연결된 화이트리스트 실시간 검수 RSS (항목 12: 중복 기사 제거!)
         const liveItems = (await fetchWhitelistedKidsRss(t))
             .filter(it => it.country === cc && !reported.has(it.id));
 
         const results = [];
-        for (const it of liveItems.slice(0, 2)) {
+        const keptTitles = [];
+        for (const it of liveItems) {
+            if (results.length >= 2) break;
+            if (keptTitles.some(prev => areKidsTitlesDuplicate(prev, it.rawTitle))) continue;
             let title = it.rawTitle;
             let summary = it.rawSummary;
             if (targetLang !== 'en' && typeof translateFn === 'function') {
@@ -662,7 +756,9 @@
                     if (trS) summary = fixKidsScienceProperNouns(trS, it.rawSummary, targetLang);
                 } catch (e) {}
             }
-            const simp = simplifySummaryText(summary, t);
+            if (keptTitles.some(prev => areKidsTitlesDuplicate(prev, title))) continue;
+            const simp = simplifySummaryText(summary, t, title);
+            keptTitles.push(it.rawTitle, title);
             results.push({
                 id: it.id,
                 tier: t,
@@ -678,11 +774,12 @@
             });
         }
 
-        // B. 연령 단계별 검수 큐레이션 학습 자료 (항목 18: 실시간 기사와 명확히 구분 표기!)
+        // B. 연령 단계별 검수 큐레이션 학습 자료 (실시간 기사와 중복되지 않게 필터링!)
         const curated = ((CURATED_KIDS_ARTICLES[t] && CURATED_KIDS_ARTICLES[t][cc]) || [])
             .filter(item => !reported.has(item.id))
             .map(item => {
                 const pack = item[langKey] || item.en || item.ko;
+                const simp = simplifySummaryText(pack.summary, t, pack.title);
                 return {
                     id: item.id,
                     tier: t,
@@ -692,11 +789,12 @@
                     source: curatedSourceNames[t][langKey] || curatedSourceNames[t].en,
                     date: item.date,
                     title: pack.title,
-                    summary: simplifySummaryText(pack.summary, t),
-                    summaryHtml: annotateGlossaryHtml(simplifySummaryText(pack.summary, t), t),
+                    summary: simp,
+                    summaryHtml: annotateGlossaryHtml(simp, t),
                     verified: true
                 };
-            });
+            })
+            .filter(item => !keptTitles.some(prev => areKidsTitlesDuplicate(prev, item.title)));
 
         results.push(...curated);
         return results.slice(0, 3);
