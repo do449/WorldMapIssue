@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { 
-    initializeFirestore, collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, doc, updateDoc, increment, getDoc, setDoc
+import {
+    initializeFirestore, collection, addDoc, serverTimestamp, doc, increment, getDoc, setDoc
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -17,422 +17,311 @@ const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true })
 
 // Global State
 let currentCountryCode = null;
-let unsubscribeCountryComments = null;
-let unsubscribeGlobalComments = null;
+let isCommunityMounted = false;
+const LOCAL_VOTES_KEY = 'wmi_mood_votes_v2';
+const LOCAL_COUNTS_KEY = 'wmi_mood_counts_v2';
 
-function sanitize(text) {
-    const div = document.createElement('div');
-    div.innerText = text;
-    return div.innerHTML;
+function loadLocalMap(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+    catch (e) { return {}; }
+}
+function saveLocalMap(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); }
+    catch (e) {}
+}
+
+window.currentCommunityLang = 'ko';
+const COMM_UI_DICT = {
+    'ko': {
+        countryTitle: '지금 이 나라 뉴스의 분위기는?',
+        hotLabel: '화제·뜨거움',
+        hotDesc: '주목할 이슈가 많아요',
+        sadLabel: '안타까움',
+        sadDesc: '걱정되거나 무거운 소식이에요',
+        hmmLabel: '생각할 거리',
+        hmmDesc: '더 알아보고 싶은 소식이에요',
+        votedStatus: '✓ "{label}" 투표가 반영되었습니다!',
+        alreadyVoted: '✓ 이미 "{label}"에 참여하셨습니다.',
+        votePrompt: '뉴스를 보고 느낀 분위기를 눌러 투표해 보세요.'
+    },
+    'en': {
+        countryTitle: 'How does the news here feel?',
+        hotLabel: 'Trending',
+        hotDesc: 'Major headlines & high attention',
+        sadLabel: 'Concerning',
+        sadDesc: 'Worrying or heavy news',
+        hmmLabel: 'Thoughtful',
+        hmmDesc: 'Interesting & worth following',
+        votedStatus: '✓ Your "{label}" vote has been recorded!',
+        alreadyVoted: '✓ You voted "{label}" for this country.',
+        votePrompt: 'Tap a reaction to share your impression of today’s news.'
+    },
+    'ja': {
+        countryTitle: 'この国のニュースの雰囲気は？',
+        hotLabel: '注目・話題',
+        hotDesc: '大きな話題が集まっています',
+        sadLabel: '心配・悲しい',
+        sadDesc: '気がかりなニュースがあります',
+        hmmLabel: '考えさせられる',
+        hmmDesc: 'もっと詳しく知りたい内容です',
+        votedStatus: '✓ 「{label}」の投票が反映されました！',
+        alreadyVoted: '✓ 「{label}」に投票済みです。',
+        votePrompt: 'ニュースを見て感じた雰囲気を選んで投票できます。'
+    },
+    'zh-CN': {
+        countryTitle: '这个国家今日新闻的氛围如何？',
+        hotLabel: '热门关注',
+        hotDesc: '备受瞩目的焦点话题',
+        sadLabel: '令人担忧',
+        sadDesc: '较为沉重或令人关切的消息',
+        hmmLabel: '值得思考',
+        hmmDesc: '值得进一步关注和了解',
+        votedStatus: '✓ 已记录您的「{label}」投票！',
+        alreadyVoted: '✓ 您已为该国投出「{label}」。',
+        votePrompt: '点击下方按钮表达您对当地新闻的感受。'
+    },
+    'es': {
+        countryTitle: '¿Cuál es el ambiente de las noticias aquí?',
+        hotLabel: 'Tendencia',
+        hotDesc: 'Temas destacados y de gran atención',
+        sadLabel: 'Preocupante',
+        sadDesc: 'Noticias delicadas o tristes',
+        hmmLabel: 'Para reflexionar',
+        hmmDesc: 'Interesante para seguir de cerca',
+        votedStatus: '✓ ¡Tu voto "{label}" fue registrado!',
+        alreadyVoted: '✓ Ya votaste "{label}" en este país.',
+        votePrompt: 'Toca una reacción para compartir tu impresión.'
+    }
+};
+
+function getUi() {
+    return COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
+}
+
+function getLabelForType(type, ui) {
+    if (type === 'hot') return ui.hotLabel;
+    if (type === 'sad') return ui.sadLabel;
+    return ui.hmmLabel;
 }
 
 export function initCommunity() {
-    setupGlobalLounge();
-    setupCountryCommunityUI();
+    if (window.isKidsModeActive && window.isKidsModeActive()) {
+        unmountCommunity();
+        return;
+    }
+    mountCommunity();
     if (window.currentTargetLang) {
         updateCommunityLanguage(window.currentTargetLang);
     }
 }
 
-export function openCountryCommunity(countryCode, countryName) {
-    if (!countryCode || countryCode === 'N/A') return;
-    currentCountryCode = countryCode;
-    const ui = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
-    
-    // 1. Reset UI
-    document.getElementById('react-hot-count').innerText = "0";
-    document.getElementById('react-sad-count').innerText = "0";
-    document.getElementById('react-hmm-count').innerText = "0";
-    document.getElementById('country-comment-list').innerHTML = `<div class="comm-loading">${ui.loading}</div>`;
-    
-    if (unsubscribeCountryComments) {
-        unsubscribeCountryComments();
-    }
-
-    // 2. Fetch Reactions
-    const reactionsRef = doc(db, 'country_reactions', countryCode);
-    getDoc(reactionsRef).then((docSnap) => {
-        if (currentCountryCode !== countryCode) return;
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-            document.getElementById('react-hot-count').innerText = data.hot || 0;
-            document.getElementById('react-sad-count').innerText = data.sad || 0;
-            document.getElementById('react-hmm-count').innerText = data.hmm || 0;
-        }
-    }).catch(e => console.error("Error fetching reactions", e));
-
-    // 3. Subscribe to Real-time Comments
-    const commentsRef = collection(db, `countries/${countryCode}/comments`);
-    const q = query(commentsRef, orderBy("createdAt", "desc"), limit(100));
-    
-    unsubscribeCountryComments = onSnapshot(q, (snapshot) => {
-        const listEl = document.getElementById('country-comment-list');
-        const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
-        if (snapshot.empty) {
-            listEl.innerHTML = `<div class="comm-empty">${activeUi.emptyCountry}</div>`;
-            return;
-        }
-        
-        const itemsHtml = [];
-        snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleString() : activeUi.justNow;
-            itemsHtml.push(`
-                <div class="comm-item">
-                    <span class="comm-nick">${sanitize(data.nick || activeUi.anon)}</span>
-                    <span class="comm-text">${sanitize(data.text || '')}</span>
-                    <span class="comm-time">${dateStr}</span>
-                </div>
-            `);
-        });
-        listEl.innerHTML = itemsHtml.join('');
-    }, (error) => {
-        console.error("Error fetching comments", error);
-        const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
-        document.getElementById('country-comment-list').innerHTML = `<div class="comm-error">${activeUi.loadError}</div>`;
-    });
+export function unmountCommunity() {
+    isCommunityMounted = false;
+    currentCountryCode = null;
+    const slot = document.getElementById('modal-community-slot');
+    if (slot) slot.innerHTML = '';
 }
 
-// -----------------------------------------------------
-// Country Reactions and Comments
-// -----------------------------------------------------
-function setupCountryCommunityUI() {
-    const modalContent = document.getElementById('modal-community-slot') || document.getElementById('modal-content-area');
-    
+export function mountCommunity() {
+    if (window.isKidsModeActive && window.isKidsModeActive()) {
+        unmountCommunity();
+        return;
+    }
+    const slot = document.getElementById('modal-community-slot');
+    if (!slot) return;
+    if (isCommunityMounted && slot.querySelector('.community-section')) return;
+
+    const ui = getUi();
+    slot.innerHTML = '';
     const commSection = document.createElement('div');
     commSection.className = 'community-section';
     commSection.innerHTML = `
         <div class="comm-header">
-            <h4 class="comm-title">지금 이 나라의 분위기는?</h4>
+            <h4 class="comm-title" id="mood-vote-title">${ui.countryTitle}</h4>
             <div class="comm-reactions">
-                <button class="react-btn" data-type="hot" type="button">🔥 <span id="react-hot-count">0</span></button>
-                <button class="react-btn" data-type="sad" type="button">😢 <span id="react-sad-count">0</span></button>
-                <button class="react-btn" data-type="hmm" type="button">🤔 <span id="react-hmm-count">0</span></button>
+                <button class="react-btn" data-type="hot" type="button" title="${ui.hotDesc}">
+                    <span class="react-top"><span class="react-emoji">🔥</span><span class="react-label" id="react-hot-label">${ui.hotLabel}</span></span>
+                    <span class="react-desc" id="react-hot-desc">${ui.hotDesc}</span>
+                    <span class="react-count" id="react-hot-count">0</span>
+                </button>
+                <button class="react-btn" data-type="sad" type="button" title="${ui.sadDesc}">
+                    <span class="react-top"><span class="react-emoji">😢</span><span class="react-label" id="react-sad-label">${ui.sadLabel}</span></span>
+                    <span class="react-desc" id="react-sad-desc">${ui.sadDesc}</span>
+                    <span class="react-count" id="react-sad-count">0</span>
+                </button>
+                <button class="react-btn" data-type="hmm" type="button" title="${ui.hmmDesc}">
+                    <span class="react-top"><span class="react-emoji">🤔</span><span class="react-label" id="react-hmm-label">${ui.hmmLabel}</span></span>
+                    <span class="react-desc" id="react-hmm-desc">${ui.hmmDesc}</span>
+                    <span class="react-count" id="react-hmm-count">0</span>
+                </button>
             </div>
-        </div>
-        <div class="comm-chat-area">
-            <h4 class="comm-title comm-chat-heading">실시간 한줄톡</h4>
-            <div id="country-comment-list" class="comm-list"></div>
-            <div class="comm-input-group">
-                <input type="text" id="country-nick" class="comm-input-nick" placeholder="닉네임" maxlength="10">
-                <input type="text" id="country-text" class="comm-input-text" placeholder="이 나라에 대한 생각을 남겨주세요!" maxlength="60">
-                <button id="country-submit" class="comm-submit-btn" type="button">전송</button>
-            </div>
+            <div class="mood-vote-status" id="mood-vote-status">${ui.votePrompt}</div>
         </div>
     `;
-    modalContent.appendChild(commSection);
+    slot.appendChild(commSection);
+    isCommunityMounted = true;
 
-    // Event Listeners for Reactions
-    document.querySelectorAll('.react-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            if (!currentCountryCode) return;
-            const type = btn.getAttribute('data-type');
-            
-            // Add slight animation
-            btn.style.transform = "scale(1.2)";
-            setTimeout(() => btn.style.transform = "scale(1)", 200);
-
-            const docRef = doc(db, 'country_reactions', currentCountryCode);
-            try {
-                await setDoc(docRef, { [type]: increment(1) }, { merge: true });
-                const countSpan = document.getElementById(`react-${type}-count`);
-                countSpan.innerText = parseInt(countSpan.innerText) + 1;
-            } catch (e) {
-                console.error("Reaction error", e);
-            }
-        });
-    });
-
-    // Event Listener for Comments
-    const submitBtn = document.getElementById('country-submit');
-    const nickInput = document.getElementById('country-nick');
-    const textInput = document.getElementById('country-text');
-
-    let isSubmittingComment = false;
-    const submitComment = async () => {
-        if (isSubmittingComment || !currentCountryCode) return;
-        
-        // Get text immediately, but delay clearing to avoid IME leftover bug
-        const text = textInput.value.trim();
-        if (!text) return;
-        
-        isSubmittingComment = true;
-        setTimeout(() => { textInput.value = ''; }, 10);
-        
-        const ui = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
-        const nick = nickInput.value.trim() || ui.anon;
-        try {
-            await addDoc(collection(db, `countries/${currentCountryCode}/comments`), {
-                nick: nick,
-                text: text,
-                createdAt: serverTimestamp()
-            });
-            localStorage.setItem('wmi_nick', nick);
-        } catch (e) {
-            console.error("Comment error", e);
-            if (window.showAppToast) window.showAppToast(ui.postError, 'error');
-            else alert(ui.postError);
-        } finally {
-            isSubmittingComment = false;
-        }
-    };
-
-    submitBtn.addEventListener('click', submitComment);
-    textInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            if (e.isComposing) return;
-            e.preventDefault();
-            submitComment();
-        }
-    });
-
-    // Load saved nick
-    const savedNick = localStorage.getItem('wmi_nick');
-    if (savedNick) nickInput.value = savedNick;
-}
-
-// -----------------------------------------------------
-// Global Lounge
-// -----------------------------------------------------
-function setupGlobalLounge() {
-    // 1. Add floating button
-    const floatBtn = document.createElement('div');
-    floatBtn.id = 'global-lounge-btn';
-    floatBtn.innerHTML = '🌐 라운지';
-    document.body.appendChild(floatBtn);
-
-    // 2. Add Panel
-    const panel = document.createElement('div');
-    panel.id = 'global-lounge-panel';
-    panel.innerHTML = `
-        <div class="gl-header">
-            <h4 id="gl-title">🌐 글로벌 라운지</h4>
-            <button id="gl-close-btn">✖</button>
-        </div>
-        <div class="gl-body" id="global-chat-list">
-            <div class="comm-loading" id="gl-loading">데이터를 불러오는 중...</div>
-        </div>
-        <div class="gl-footer comm-input-group">
-            <input type="text" id="gl-nick" class="comm-input-nick" placeholder="닉네임" maxlength="10">
-            <input type="text" id="gl-text" class="comm-input-text" placeholder="채팅을 입력하세요..." maxlength="60">
-            <button id="gl-submit" class="comm-submit-btn">전송</button>
-        </div>
-    `;
-    document.body.appendChild(panel);
-
-    // 3. Events
-    floatBtn.addEventListener('click', () => {
-        panel.classList.add('show');
-        floatBtn.style.display = 'none';
-        
-        // Load Nick
-        const savedNick = localStorage.getItem('wmi_nick');
-        if (savedNick) document.getElementById('gl-nick').value = savedNick;
-
-        // Subscribe if not already
-        if (!unsubscribeGlobalComments) {
-            const commentsRef = collection(db, `global_lounge`);
-            // limit to 100 latest
-            const q = query(commentsRef, orderBy("createdAt", "desc"), limit(100));
-            unsubscribeGlobalComments = onSnapshot(q, (snapshot) => {
-                const listEl = document.getElementById('global-chat-list');
-                const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
-                if (snapshot.empty) {
-                    listEl.innerHTML = `<div class="comm-empty" id="gl-empty">${activeUi.emptyLounge}</div>`;
-                    return;
-                }
-                
-                const itemsHtml = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
-                    itemsHtml.push(`
-                        <div class="gl-msg">
-                            <span class="gl-msg-nick">${sanitize(data.nick || activeUi.anon)}</span>
-                            <span class="gl-msg-text">${sanitize(data.text || '')}</span>
-                            <span class="gl-msg-time">${dateStr}</span>
-                        </div>
-                    `);
-                });
-                listEl.innerHTML = itemsHtml.join('');
-            }, (error) => {
-                console.error("Global lounge error", error);
-                const activeUi = COMM_UI_DICT[window.currentCommunityLang] || COMM_UI_DICT['ko'];
-                document.getElementById('global-chat-list').innerHTML = `<div class="comm-error">${activeUi.loadError}</div>`;
-            });
-        }
-    });
-
-    const closeLounge = () => {
-        panel.classList.remove('show');
-        floatBtn.style.display = 'flex';
-    };
-    document.getElementById('gl-close-btn').addEventListener('click', closeLounge);
-    window.closeGlobalLounge = closeLounge;
-
-    // 4. Submit logic
-    const submitBtn = document.getElementById('gl-submit');
-    const nickInput = document.getElementById('gl-nick');
-    const textInput = document.getElementById('gl-text');
-
-    let isSubmittingGl = false;
-    const submitMsg = async () => {
-        if (isSubmittingGl) return;
-        
-        const text = textInput.value.trim();
-        if (!text) return;
-        
-        isSubmittingGl = true;
-        setTimeout(() => { textInput.value = ''; }, 10);
-        
-        const nick = nickInput.value.trim() || (COMM_UI_DICT[window.currentCommunityLang]?.anon || '익명');
-        try {
-            await addDoc(collection(db, `global_lounge`), {
-                nick: nick,
-                text: text,
-                createdAt: serverTimestamp()
-            });
-            localStorage.setItem('wmi_nick', nick);
-        } catch (e) {
-            console.error("Global Chat error", e);
-        } finally {
-            isSubmittingGl = false;
-        }
-    };
-
-    submitBtn.addEventListener('click', submitMsg);
-    textInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            if (e.isComposing) return;
-            e.preventDefault();
-            submitMsg();
-        }
+    commSection.querySelectorAll('.react-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleMoodVote(btn.getAttribute('data-type')));
     });
 }
 
-// -----------------------------------------------------
-// I18N Support
-// -----------------------------------------------------
-window.currentCommunityLang = 'ko';
-const COMM_UI_DICT = {
-    'ko': {
-        countryTitle: '지금 이 나라의 분위기는?',
-        countryListTitle: '실시간 한줄톡',
-        nickPlaceholder: '닉네임',
-        countryTextPlaceholder: '이 나라에 대한 생각을 남겨주세요!',
-        sendBtn: '전송',
-        loungeBtn: '🌐 라운지',
-        loungeTitle: '🌐 글로벌 라운지',
-        loungeTextPlaceholder: '채팅을 입력하세요...',
-        anon: '익명',
-        loading: '데이터를 불러오는 중...',
-        emptyCountry: '첫 번째 한줄톡을 남겨보세요!',
-        emptyLounge: '첫 번째 메시지를 남겨보세요!',
-        justNow: '방금 전',
-        loadError: '데이터를 불러올 수 없습니다.',
-        postError: '댓글 등록에 실패했습니다.'
-    },
-    'en': {
-        countryTitle: 'What is the mood here?',
-        countryListTitle: 'Live One-liners',
-        nickPlaceholder: 'Nick',
-        countryTextPlaceholder: 'Leave a thought about this country!',
-        sendBtn: 'Send',
-        loungeBtn: '🌐 Lounge',
-        loungeTitle: '🌐 Global Lounge',
-        loungeTextPlaceholder: 'Type a message...',
-        anon: 'Anon',
-        loading: 'Loading...',
-        emptyCountry: 'Be the first to leave a comment!',
-        emptyLounge: 'Be the first to send a message!',
-        justNow: 'Just now',
-        loadError: 'Could not load data.',
-        postError: 'Failed to post comment.'
-    },
-    'ja': {
-        countryTitle: 'この国の今の雰囲気は？',
-        countryListTitle: 'リアルタイムの一言',
-        nickPlaceholder: 'ニック',
-        countryTextPlaceholder: 'この国についての考えを残してください！',
-        sendBtn: '送信',
-        loungeBtn: '🌐 ラウンジ',
-        loungeTitle: '🌐 グローバルラウンジ',
-        loungeTextPlaceholder: 'チャットを入力...',
-        anon: '匿名',
-        loading: 'データを読み込み中...',
-        emptyCountry: '最初の一言を残してみましょう！',
-        emptyLounge: '最初のメッセージを残してみましょう！',
-        justNow: 'たった今',
-        loadError: 'データを読み込めませんでした。',
-        postError: 'コメントの投稿に失敗しました。'
-    },
-    'zh-CN': {
-        countryTitle: '这个国家现在的气氛如何？',
-        countryListTitle: '实时简评',
-        nickPlaceholder: '昵称',
-        countryTextPlaceholder: '留下你对这个国家的看法！',
-        sendBtn: '发送',
-        loungeBtn: '🌐 休息室',
-        loungeTitle: '🌐 全球休息室',
-        loungeTextPlaceholder: '输入聊天内容...',
-        anon: '匿名',
-        loading: '正在加载数据...',
-        emptyCountry: '快来发表第一条简评吧！',
-        emptyLounge: '快来发送第一条消息吧！',
-        justNow: '刚刚',
-        loadError: '无法加载数据。',
-        postError: '发表评论失败。'
-    },
-    'es': {
-        countryTitle: '¿Cuál es el ambiente aquí?',
-        countryListTitle: 'Comentarios en vivo',
-        nickPlaceholder: 'Apodo',
-        countryTextPlaceholder: '¡Deja un pensamiento sobre este país!',
-        sendBtn: 'Enviar',
-        loungeBtn: '🌐 Sala',
-        loungeTitle: '🌐 Sala Global',
-        loungeTextPlaceholder: 'Escribe un mensaje...',
-        anon: 'Anónimo',
-        loading: 'Cargando datos...',
-        emptyCountry: '¡Sé el primero en dejar un comentario!',
-        emptyLounge: '¡Sé el primero en enviar un mensaje!',
-        justNow: 'Justo ahora',
-        loadError: 'No se pudieron cargar los datos.',
-        postError: 'Error al publicar el comentario.'
+async function handleMoodVote(type) {
+    if (!currentCountryCode || !isCommunityMounted) return;
+    if (window.isKidsModeActive && window.isKidsModeActive()) return;
+
+    const ui = getUi();
+    const label = getLabelForType(type, ui);
+    const myVotes = loadLocalMap(LOCAL_VOTES_KEY);
+    const prevVote = myVotes[currentCountryCode];
+
+    const statusEl = document.getElementById('mood-vote-status');
+    if (prevVote === type) {
+        if (statusEl) {
+            statusEl.innerText = ui.alreadyVoted.replace('{label}', label);
+            statusEl.classList.add('confirmed');
+        }
+        return;
     }
-};
+
+    // Optimistic immediate UI reflection
+    myVotes[currentCountryCode] = type;
+    saveLocalMap(LOCAL_VOTES_KEY, myVotes);
+
+    const localCounts = loadLocalMap(LOCAL_COUNTS_KEY);
+    const ccCounts = localCounts[currentCountryCode] || { hot: 0, sad: 0, hmm: 0 };
+    ccCounts[type] = (ccCounts[type] || 0) + 1;
+    if (prevVote && ccCounts[prevVote] > 0) ccCounts[prevVote] -= 1;
+    localCounts[currentCountryCode] = ccCounts;
+    saveLocalMap(LOCAL_COUNTS_KEY, localCounts);
+
+    const countSpan = document.getElementById(`react-${type}-count`);
+    if (countSpan) countSpan.innerText = String(Math.max(ccCounts[type], (parseInt(countSpan.innerText, 10) || 0) + 1));
+    if (prevVote) {
+        const prevSpan = document.getElementById(`react-${prevVote}-count`);
+        if (prevSpan) prevSpan.innerText = String(Math.max(0, (parseInt(prevSpan.innerText, 10) || 1) - 1));
+    }
+
+    syncVoteHighlight(type);
+    const activeBtn = document.querySelector(`.react-btn[data-type="${type}"]`);
+    if (activeBtn) {
+        activeBtn.style.transform = "scale(1.06)";
+        setTimeout(() => { activeBtn.style.transform = ""; }, 180);
+    }
+
+    const msg = ui.votedStatus.replace('{label}', label);
+    if (statusEl) {
+        statusEl.innerText = msg;
+        statusEl.classList.add('confirmed');
+    }
+    if (window.showAppToast) window.showAppToast(msg);
+
+    // Sync to Firestore in background (graceful offline handling)
+    const docRef = doc(db, 'country_reactions', currentCountryCode);
+    try {
+        const updatePayload = { [type]: increment(1) };
+        if (prevVote) updatePayload[prevVote] = increment(-1);
+        await setDoc(docRef, updatePayload, { merge: true });
+    } catch (e) {
+        // Offline or network-blocked environments keep optimistic local state silently
+    }
+}
+
+function syncVoteHighlight(votedType) {
+    document.querySelectorAll('.react-btn').forEach(btn => {
+        btn.classList.toggle('voted', btn.getAttribute('data-type') === votedType);
+    });
+}
+
+export function openCountryCommunity(countryCode) {
+    if (window.isKidsModeActive && window.isKidsModeActive()) {
+        unmountCommunity();
+        return;
+    }
+    if (!countryCode || countryCode === 'N/A') return;
+    if (!isCommunityMounted) mountCommunity();
+
+    currentCountryCode = countryCode;
+    const ui = getUi();
+    const myVotes = loadLocalMap(LOCAL_VOTES_KEY);
+    const localCounts = loadLocalMap(LOCAL_COUNTS_KEY)[countryCode] || { hot: 0, sad: 0, hmm: 0 };
+    const votedType = myVotes[countryCode] || '';
+
+    const hotEl = document.getElementById('react-hot-count');
+    const sadEl = document.getElementById('react-sad-count');
+    const hmmEl = document.getElementById('react-hmm-count');
+    if (hotEl) hotEl.innerText = String(localCounts.hot || 0);
+    if (sadEl) sadEl.innerText = String(localCounts.sad || 0);
+    if (hmmEl) hmmEl.innerText = String(localCounts.hmm || 0);
+
+    syncVoteHighlight(votedType);
+    const statusEl = document.getElementById('mood-vote-status');
+    if (statusEl) {
+        if (votedType) {
+            statusEl.innerText = ui.alreadyVoted.replace('{label}', getLabelForType(votedType, ui));
+            statusEl.classList.add('confirmed');
+        } else {
+            statusEl.innerText = ui.votePrompt;
+            statusEl.classList.remove('confirmed');
+        }
+    }
+
+    // Fetch Firestore counts
+    const reactionsRef = doc(db, 'country_reactions', countryCode);
+    getDoc(reactionsRef).then((docSnap) => {
+        if (currentCountryCode !== countryCode || !isCommunityMounted) return;
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            const h = Math.max(data.hot || 0, localCounts.hot || 0);
+            const s = Math.max(data.sad || 0, localCounts.sad || 0);
+            const m = Math.max(data.hmm || 0, localCounts.hmm || 0);
+            if (hotEl) hotEl.innerText = String(h);
+            if (sadEl) sadEl.innerText = String(s);
+            if (hmmEl) hmmEl.innerText = String(m);
+        }
+    }).catch(() => {
+        // Graceful offline fallback using local counts
+    });
+}
+
+export async function submitKidsReport(report) {
+    try {
+        await addDoc(collection(db, 'kids_reports'), {
+            ...report,
+            createdAt: serverTimestamp()
+        });
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
 
 export function updateCommunityLanguage(lang) {
     window.currentCommunityLang = lang;
+    if (!isCommunityMounted) return;
     const ui = COMM_UI_DICT[lang] || COMM_UI_DICT['ko'];
-    
-    // Country UI
-    const commTitle1 = document.querySelector('.comm-header .comm-title');
-    if (commTitle1) commTitle1.innerText = ui.countryTitle;
-    const commTitle2 = document.querySelector('.comm-chat-area .comm-title');
-    if (commTitle2) commTitle2.innerText = ui.countryListTitle;
-    const countryNick = document.getElementById('country-nick');
-    if (countryNick) countryNick.placeholder = ui.nickPlaceholder;
-    const countryText = document.getElementById('country-text');
-    if (countryText) countryText.placeholder = ui.countryTextPlaceholder;
-    const countrySubmit = document.getElementById('country-submit');
-    if (countrySubmit) countrySubmit.innerText = ui.sendBtn;
 
-    // Lounge UI
-    const loungeBtn = document.getElementById('global-lounge-btn');
-    if (loungeBtn) loungeBtn.innerHTML = ui.loungeBtn;
-    const loungeTitle = document.getElementById('gl-title');
-    if (loungeTitle) loungeTitle.innerHTML = ui.loungeTitle;
-    const glNick = document.getElementById('gl-nick');
-    if (glNick) glNick.placeholder = ui.nickPlaceholder;
-    const glText = document.getElementById('gl-text');
-    if (glText) glText.placeholder = ui.loungeTextPlaceholder;
-    const glSubmit = document.getElementById('gl-submit');
-    if (glSubmit) glSubmit.innerText = ui.sendBtn;
-    const glLoading = document.getElementById('gl-loading');
-    if (glLoading) glLoading.innerText = ui.loading;
-    const glEmpty = document.getElementById('gl-empty');
-    if (glEmpty) glEmpty.innerText = ui.emptyLounge;
+    const titleEl = document.getElementById('mood-vote-title');
+    if (titleEl) titleEl.innerText = ui.countryTitle;
+    const map = [
+        ['react-hot-label', ui.hotLabel], ['react-hot-desc', ui.hotDesc],
+        ['react-sad-label', ui.sadLabel], ['react-sad-desc', ui.sadDesc],
+        ['react-hmm-label', ui.hmmLabel], ['react-hmm-desc', ui.hmmDesc]
+    ];
+    map.forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = txt;
+    });
+    const statusEl = document.getElementById('mood-vote-status');
+    if (statusEl && currentCountryCode) {
+        const votedType = loadLocalMap(LOCAL_VOTES_KEY)[currentCountryCode] || '';
+        statusEl.innerText = votedType
+            ? ui.alreadyVoted.replace('{label}', getLabelForType(votedType, ui))
+            : ui.votePrompt;
+    }
 }
 
 window.updateCommunityLanguage = updateCommunityLanguage;
+window.unmountCommunity = unmountCommunity;
+window.mountCommunity = mountCommunity;
+window.submitKidsReport = submitKidsReport;
