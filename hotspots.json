@@ -1,23 +1,41 @@
-[
-  {
-    "name": "미국",
-    "code": "US",
-    "lat": 39.7837304,
-    "lng": -100.445882,
-    "title": "Maryland Governor Wes Moore's Combat Claims Disputed by Former Supervisor"
-  },
-  {
-    "name": "영국",
-    "code": "GB",
-    "lat": 54.7023545,
-    "lng": -3.2765753,
-    "title": "Vance: NHS is one of the worst healthcare systems in the world - The Telegraph"
-  },
-  {
-    "name": "인도",
-    "code": "IN",
-    "lat": 22.3511148,
-    "lng": 78.6677428,
-    "title": "After 15-yr gap, young cricket dreams take fresh guard in Mysuru region"
-  }
-]
+{
+  "updatedAt": "2026-12-18T07:50:00Z",
+  "criteria": "Top global headline coverage frequency (updated every 6h via GitHub Actions, press-release wires excluded)",
+  "items": [
+    {
+      "name": "미국",
+      "code": "US",
+      "lat": 38.9072,
+      "lng": -77.0369,
+      "title": "Trump's nods for 2 top military posts are on track to fail"
+    },
+    {
+      "name": "일본",
+      "code": "JP",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "title": "Japan bond auction reflects higher rate expectations amid yen weakness"
+    },
+    {
+      "name": "인도",
+      "code": "IN",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "title": "Congress to hold Jan Sabhas in over 10,500 blocks on Foundation Day"
+    },
+    {
+      "name": "프랑스",
+      "code": "FR",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "title": "France weighs European security readiness amid rising regional tensions"
+    },
+    {
+      "name": "대한민국",
+      "code": "KR",
+      "lat": 37.5665,
+      "lng": 126.978,
+      "title": "South Korea-US summit talks focus on security, shipbuilding and cooperation"
+    }
+  ]
+}
