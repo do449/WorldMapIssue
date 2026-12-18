@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261218i"></script>
-    <script src="kids_data.js?v=20261218i"></script>
+    <script src="scripts.js?v=20261218j"></script>
+    <script src="kids_data.js?v=20261218j"></script>
     
     <style>
         /* ==========================================================================
@@ -2817,8 +2817,10 @@
             if (on) {
                 if (activeDockTab === 'fav') switchDockTab('world');
                 if (window.unmountCommunity) window.unmountCommunity();
-                const vw = document.getElementById('video-wrapper');
-                if (vw) vw.innerHTML = '';
+                ['video-wrapper', 'video-resource-btns', 'text-resource-btns', 'text-news-container'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerHTML = '';
+                });
             } else {
                 stopGlobeMission();
                 if (window.mountCommunity) window.mountCommunity();
@@ -4035,8 +4037,8 @@
                 .replace(/\b(?:AP\s*Photo|Getty\s*Images|AFP\s*via\s*Getty|Reuters\/[A-Za-z\s]+|EPA-EFE)\b[^.]*\.?/gi, ' ')
                 .replace(/(?:사진|영상|제공|자료사진|이미지)\s*[=:]\s*[^\s.]{1,40}(?:\s+[^\s.]{1,20})?/g, ' ')
                 .replace(/\b(?:The\s+post\s+.{1,90}\s+appeared\s+first\s+on|This\s+article\s+originally\s+appeared\s+on)[^.]*\.?/gi, ' ')
-                // 끝부분 "더 읽기"·"Read more"·출처·뉴스레터 CTA 잔재 제거
-                .replace(/(?:^|\s*[—–\-|·•]\s*|\s+)(?:read\s+more|continue\s+reading|more\s+on\s+this\s+story|see\s+full\s+story|view\s+full\s+article|click\s+here\s+to\s+read[^.]*|subscribe\s+to\s+read[^.]*|sign\s+up\s+for\s+[^.]*|full\s+story\s+here|leia\s+mais|saiba\s+mais|weiterlesen|mehr\s+zum\s+thema|lire\s+la\s+suite|en\s+savoir\s+plus|더\s*읽기|더보기|자세히\s*보기|기사\s*원문(?:\s*보기)?|계속\s*읽기|전문\s*보기|続きを読む|詳細を見る|記事全文を読む)\s*(?:[.…→➔»>]+)?\s*$/gi, '')
+                // 끝부분 "더 읽기"·"Read more"·Folha "Leia mais (날짜)"·출처·뉴스레터 CTA 잔재 제거
+                .replace(/(?:^|\s*[—–\-|·•]\s*|\s+)(?:read\s+more|continue\s+reading|more\s+on\s+this\s+story|see\s+full\s+story|view\s+full\s+article|click\s+here\s+to\s+read[^.]*|subscribe\s+to\s+read[^.]*|sign\s+up\s+for\s+[^.]*|full\s+story\s+here|leia\s+mais|saiba\s+mais|weiterlesen|mehr\s+zum\s+thema|lire\s+la\s+suite|en\s+savoir\s+plus|더\s*읽기|더보기|자세히\s*보기|기사\s*원문(?:\s*보기)?|계속\s*읽기|전문\s*보기|続きを読む|詳細を見る|記事全文を読む)(?:\s*\([^)]{0,50}\))?\s*(?:[.…→➔»>]+)?\s*$/gi, '')
                 .replace(/\s*(?:출처|Source|Fuente|Crédito|Foto|Bild|Credit|©|Copyright)\s*[:：]?\s*[^.]{2,65}$/i, '')
                 .replace(/\s*[|\-–—]\s*(?:BBC\s*News|The\s*Guardian|Reuters|AP\s*News|The\s*New\s*York\s*Times|CNN|France\s*24|DW|Tagesschau|Der\s*Spiegel|Die\s*Zeit|Le\s*Monde|Le\s*Figaro|Folha\s*de\s*S\.Paulo|G1|SCMP|NHK|연합뉴스|조선일보|SBS\s*뉴스)\s*$/i, '')
                 .replace(/\s{2,}/g, ' ')
@@ -4956,6 +4958,78 @@
             return false;
         }
 
+        async function fetchKeywordSearchRss(rawQuery, enTerm) {
+            const specs = [];
+            if (currentTargetLang === 'ko') {
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(rawQuery)}&hl=ko&gl=KR&ceid=KR:ko`, defCc: 'KR', lang: 'korean' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
+            } else if (currentTargetLang === 'ja') {
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(rawQuery)}&hl=ja&gl=JP&ceid=JP:ja`, defCc: 'JP', lang: 'japanese' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
+            } else {
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
+            }
+            const inferMentionCc = (title, defCc) => {
+                const t = String(title || '');
+                const checks = [
+                    ['US', /(\bU\.?S\.?\b|\bAmerica|\bWashington\b|\bIntel\b|\bNvidia\b|\bApple\b|미국|美\s|워싱턴|米国)/i],
+                    ['KR', /(\bKorea\b|\bSeoul\b|\bSamsung\b|\bSK\s*Hynix\b|한국|대한민국|삼성전자|SK하이닉스|서울|韓国)/i],
+                    ['JP', /(\bJapan\b|\bTokyo\b|일본|도쿄|日本|東京)/i],
+                    ['CN', /(\bChina\b|\bChinese\b|\bBeijing\b|중국|베이징|中国)/i],
+                    ['TW', /(\bTaiwan\b|\bTSMC\b|대만|타이완|台湾)/i],
+                    ['GB', /(\bUK\b|\bBritain\b|\bLondon\b|영국|런던|英国)/i],
+                    ['DE', /(\bGermany\b|\bBerlin\b|독일|베를린|ドイツ)/i],
+                    ['FR', /(\bFrance\b|\bParis\b|프랑스|파리|フランス)/i],
+                    ['IN', /(\bIndia\b|\bDelhi\b|인도|インド)/i]
+                ];
+                for (const [cc, rx] of checks) {
+                    if (rx.test(t)) return cc;
+                }
+                return defCc;
+            };
+            const chunks = await Promise.all(specs.map(async (sp) => {
+                try {
+                    const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(sp.url)}`);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
+                    return data.items.slice(0, 10).map(it => {
+                        const rawT = decodeHtmlEntities(stripHtml(it.title || ''));
+                        const dashIdx = rawT.lastIndexOf(' - ');
+                        const cleanTitle = dashIdx > 12 ? rawT.slice(0, dashIdx).trim() : rawT;
+                        const pubName = dashIdx > 12 ? rawT.slice(dashIdx + 3).trim() : 'Global News';
+                        return {
+                            title: cleanTitle,
+                            description: '',
+                            link: it.link || '',
+                            pubDate: it.pubDate || '',
+                            source_name: pubName,
+                            source_id: pubName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                            language: sp.lang,
+                            _fromRss: true,
+                            _fromSearchRss: true,
+                            _resolvedCode: inferMentionCc(cleanTitle, sp.defCc),
+                            _searchTermEn: enTerm
+                        };
+                    }).filter(a => {
+                        if (!a.title || a.title.length < 10) return false;
+                        const pLow = a.source_name.toLowerCase();
+                        if (/(yahoo|msn|pr newswire|ein presswire|business wire|globe newswire|accesswire|investing\.com|benzinga|zacks|motley fool)/i.test(pLow)) return false;
+                        if (PROMO_NOISE_REGEX.test(a.title)) return false;
+                        return true;
+                    });
+                } catch (e) { return []; }
+            }));
+            // 최신순 정렬
+            const merged = chunks.flat();
+            merged.sort((a, b) => {
+                const da = parsePubDate(a.pubDate);
+                const db = parsePubDate(b.pubDate);
+                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+            });
+            return merged;
+        }
+
         async function performUnifiedSearch(isAuto = false) {
             const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const query = unifiedSearchInput.value.trim();
@@ -5006,10 +5080,10 @@
                     if (newsCandidates.length < 3) {
                         const ndUrl = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&qInTitle=${encodeURIComponent(primaryEntry.enName)}&removeduplicate=1`;
                         const ndRes = await fetch(ndUrl).then(r => r.json()).catch(() => ({ results: [] }));
-                        newsCandidates.push(...(ndRes.results || []));
+                        if (ndRes && Array.isArray(ndRes.results)) newsCandidates.push(...ndRes.results);
                     }
                 } else {
-                    // 키워드(예: '반도체', '올림픽', 'AI', 'climate') 검색: 사전 매칭 또는 영문 번역 + qInTitle/q 폴백!
+                    // 키워드(예: '반도체', '올림픽', 'AI', 'climate') 검색: 사전 매칭 또는 영문 번역 + 실시간 검색 RSS & NewsData 병행(429 안전!)
                     let searchTerm = query;
                     const matchedTopic = buildKeywordSuggestions(query)[0];
                     if (matchedTopic && matchedTopic.searchTerm) {
@@ -5018,17 +5092,23 @@
                         const enTranslated = await translateText(query, 'en', 'auto').catch(() => query);
                         if (enTranslated && enTranslated.length >= 2) searchTerm = enTranslated;
                     }
+                    const rssSearchPromise = fetchKeywordSearchRss(query, searchTerm).catch(() => []);
                     const newsUrl = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&qInTitle=${encodeURIComponent(searchTerm)}&removeduplicate=1`;
                     const newsPromise = fetch(newsUrl).then(res => res.json()).catch(() => ({ results: [] }));
-                    const [geoData, newsData] = await Promise.all([geoPromise, newsPromise]);
+                    const [geoData, rssSearchItems, newsData] = await Promise.all([geoPromise, rssSearchPromise, newsPromise]);
                     if (seq !== activeSearchSeq || unifiedSearchInput.value.trim() !== query) return;
                     var geoDataFinal = geoData;
-                    newsCandidates = (newsData.results || []).map(a => ({ ...a, _searchTermEn: searchTerm }));
+                    const ndList = (newsData && Array.isArray(newsData.results))
+                        ? newsData.results.map(a => ({ ...a, _searchTermEn: searchTerm }))
+                        : [];
+                    newsCandidates = [...rssSearchItems, ...ndList];
                     if (newsCandidates.length < 2) {
                         const broadUrl = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(searchTerm)}&removeduplicate=1`;
                         const broadData = await fetch(broadUrl).then(r => r.json()).catch(() => ({ results: [] }));
                         if (seq !== activeSearchSeq || unifiedSearchInput.value.trim() !== query) return;
-                        newsCandidates.push(...(broadData.results || []).map(a => ({ ...a, _searchTermEn: searchTerm })));
+                        if (broadData && Array.isArray(broadData.results)) {
+                            newsCandidates.push(...broadData.results.map(a => ({ ...a, _searchTermEn: searchTerm })));
+                        }
                     }
                 }
 
@@ -5063,7 +5143,7 @@
                     const effectiveQ = a._searchTermEn || query;
                     if (!a._fromRss && !isSearchArticleRelevant(a, effectiveQ, localGeoResults)) continue;
                     const t = decodeHtmlEntities(stripHtml(a.title || ''));
-                    if (!t || PROMO_NOISE_REGEX.test(t) || isDeniedArticle(a)) continue;
+                    if (!t || PROMO_NOISE_REGEX.test(t) || (!a._fromSearchRss && isDeniedArticle(a))) continue;
                     if (keptNewsTitles.some(prev => areTitlesNearDuplicate(prev, t))) continue;
                     keptNewsTitles.push(t);
                     const resolvedCc = a._resolvedCode || resolveSearchArticleCountryCode(a, combinedGeo);
@@ -5332,7 +5412,7 @@
             // 항목 1 & 6: 단일 권위 스냅샷(hotspots.json) 고정 — 로드마다 목록/번역/갱신시각이 뒤집히지 않도록 보장!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch('hotspots.json?v=20261218i')
+                fetch('hotspots.json?v=20261218j')
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -7051,7 +7131,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261218i';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261218j';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;

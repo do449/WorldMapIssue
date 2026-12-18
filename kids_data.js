@@ -781,8 +781,22 @@
         return out;
     }
 
+    function fixGluedCamelWords(text) {
+        const keepBrands = new Set([
+            'youtube','iphone','ipad','ipod','openai','chatgpt','spacex','github','macbook',
+            'javascript','typescript','linkedin','tiktok','wordpress','playstation','powerpoint',
+            'deepmind','oneplus','cubesat','starlink','airbus','skynews','bbci','newshour'
+        ]);
+        return String(text || '').replace(/\b([A-Za-z]*[a-z])([A-Z][a-z]{2,}[A-Za-z]*)\b/g, (full, left, right) => {
+            if (keepBrands.has(full.toLowerCase())) return full;
+            return `${left} ${right}`;
+        });
+    }
+
     function simplifySummaryText(text, tier, title = '') {
         let s = decodeKidsEntities(String(text || ''))
+            .replace(/<\/(?:p|div|li|h[1-6]|tr)>/gi, ' ')
+            .replace(/<br\s*\/?>/gi, ' ')
             .replace(/<[^>]+>/g, ' ')
             .replace(/https?:\/\/\S+/gi, ' ')
             .replace(/\[\s*(?:\.\.\.|…|\+\s*\d+\s*chars?)\s*\]/gi, ' ')
@@ -797,6 +811,7 @@
             .replace(/^(\[[^\]]+\]|【[^】]+】)\s*/g, '')
             .replace(/\s+/g, ' ')
             .trim();
+        s = fixGluedCamelWords(s);
         if (/^(none|null|n\/a|na|undefined|없음|-|\.+|…)$/i.test(s)) return '';
         s = dedupRepeatedClauses(s, title);
         if (/[가-힣]/.test(s)) s = fixKidsKoreanSpacing(s);
