@@ -391,6 +391,116 @@
             { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: '你好', pronKo: '니하오', pronEn: 'Nee-how', pronJa: 'ニーハオ' },
             { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: '谢谢', pronKo: '셰셰', pronEn: 'Shyeh-shyeh', pronJa: 'シェイシェイ' },
             { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: '朋友', pronKo: '펑요우', pronEn: 'Pung-yoh', pronJa: 'ポンヨウ' }
+        ],
+        uk: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Привіт', pronKo: '프리빗', pronEn: 'Pry-veet', pronJa: 'プリヴィート' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Дякую', pronKo: '댜쿠유', pronEn: 'Dya-koo-yoo', pronJa: 'ヂャークユ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Друг', pronKo: '드루흐', pronEn: 'Drooh', pronJa: 'ドルーフ' }
+        ],
+        it: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Ciao', pronKo: '차오', pronEn: 'Chow', pronJa: 'チャオ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Grazie', pronKo: '그라치에', pronEn: 'Graht-syeh', pronJa: 'グラッツェ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Amico', pronKo: '아미코', pronEn: 'Ah-mee-koh', pronJa: 'アミーコ' }
+        ],
+        ru: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Привет', pronKo: '프리벳', pronEn: 'Pree-vyet', pronJa: 'プリヴェット' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Спасибо', pronKo: '스파시바', pronEn: 'Spah-see-bah', pronJa: 'スパシーバ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Друг', pronKo: '드루크', pronEn: 'Droog', pronJa: 'ドルーク' }
+        ],
+        pl: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Cześć', pronKo: '체시치', pronEn: 'Cheshch', pronJa: 'チェシチ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Dziękuję', pronKo: '젱쿠예', pronEn: 'Jen-koo-yeh', pronJa: 'ジェンクイェ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Przyjaciel', pronKo: '프시야첼', pronEn: 'Pshih-yah-chel', pronJa: 'プシヤチェル' }
+        ],
+        nl: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Hallo', pronKo: '할로', pronEn: 'Hah-loh', pronJa: 'ハロー' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Dank je', pronKo: '당크 여', pronEn: 'Dahnk yuh', pronJa: 'ダンキュ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Vriend', pronKo: '프린트', pronEn: 'Vreent', pronJa: 'フリーント' }
+        ],
+        sv: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Hej', pronKo: '헤이', pronEn: 'Hey', pronJa: 'ヘイ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Tack', pronKo: '탁', pronEn: 'Tahk', pronJa: 'タック' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Vän', pronKo: '벤', pronEn: 'Ven', pronJa: 'ヴェン' }
+        ],
+        no: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Hei', pronKo: '헤이', pronEn: 'Hey', pronJa: 'ヘイ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Takk', pronKo: '탁', pronEn: 'Tahk', pronJa: 'タック' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Venn', pronKo: '벤', pronEn: 'Ven', pronJa: 'ヴェン' }
+        ],
+        fi: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Moi', pronKo: '모이', pronEn: 'Moy', pronJa: 'モイ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Kiitos', pronKo: '키토스', pronEn: 'Kee-tohs', pronJa: 'キートス' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Ystävä', pronKo: '위스태배', pronEn: 'Oos-tah-vah', pronJa: 'ユスタヴァ' }
+        ],
+        da: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Hej', pronKo: '하이', pronEn: 'Hi', pronJa: 'ハイ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Tak', pronKo: '탁', pronEn: 'Tahk', pronJa: 'タック' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Ven', pronKo: '벤', pronEn: 'Ven', pronJa: 'ヴェン' }
+        ],
+        el: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Γεια σου', pronKo: '야수', pronEn: 'Yah-soo', pronJa: 'ヤース' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Ευχαριστώ', pronKo: '에프하리스토', pronEn: 'Ef-ha-ree-stoh', pronJa: 'エフハリスト' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Φίλος', pronKo: '필로스', pronEn: 'Fee-lohs', pronJa: 'フィロス' }
+        ],
+        tr: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Merhaba', pronKo: '메르하바', pronEn: 'Mer-ha-ba', pronJa: 'メルハバ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Teşekkürler', pronKo: '테셰퀴를레르', pronEn: 'Teh-shek-koor-ler', pronJa: 'テシェキュルレル' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Arkadaş', pronKo: '아르카다시', pronEn: 'Ar-kah-dash', pronJa: 'アルカダシュ' }
+        ],
+        vi: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Xin chào', pronKo: '신짜오', pronEn: 'Sin chow', pronJa: 'シンチャオ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Cảm ơn', pronKo: '깜언', pronEn: 'Kahm uhn', pronJa: 'カムオン' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Bạn bè', pronKo: '반베', pronEn: 'Bahn beh', pronJa: 'バンベー' }
+        ],
+        th: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'สวัสดี', pronKo: '사와디', pronEn: 'Sa-wat-dee', pronJa: 'サワディー' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'ขอบคุณ', pronKo: '콥쿤', pronEn: 'Khop-khun', pronJa: 'コップクン' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'เพื่อน', pronKo: '프언', pronEn: 'Phuean', pronJa: 'プアン' }
+        ],
+        id: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Halo', pronKo: '할로', pronEn: 'Hah-loh', pronJa: 'ハロー' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Terima kasih', pronKo: '뜨리마 까시', pronEn: 'Te-ree-mah kah-see', pronJa: 'テリマカシ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Teman', pronKo: '뜨만', pronEn: 'Te-mahn', pronJa: 'トゥマン' }
+        ],
+        ms: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Helo', pronKo: '헬로', pronEn: 'He-loh', pronJa: 'ヘロー' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Terima kasih', pronKo: '뜨리마 까시', pronEn: 'Te-ree-mah kah-see', pronJa: 'テリマカシ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Kawan', pronKo: '까완', pronEn: 'Kah-wahn', pronJa: 'カワン' }
+        ],
+        tl: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Kamusta', pronKo: '카무스타', pronEn: 'Ka-moos-ta', pronJa: 'カムスタ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Salamat', pronKo: '살라맛', pronEn: 'Sa-la-mat', pronJa: 'サラマット' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Kaibigan', pronKo: '카이비간', pronEn: 'Ka-ee-bee-gan', pronJa: 'カイビガン' }
+        ],
+        sw: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Jambo', pronKo: '잠보', pronEn: 'Jahm-boh', pronJa: 'ジャンボ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Asante', pronKo: '아산테', pronEn: 'Ah-sahn-teh', pronJa: 'アサンテ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Rafiki', pronKo: '라피키', pronEn: 'Rah-fee-kee', pronJa: 'ラフィキ' }
+        ],
+        he: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'שלום', pronKo: '샬롬', pronEn: 'Sha-lohm', pronJa: 'シャローム' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'תודה', pronKo: '토다', pronEn: 'Toh-dah', pronJa: 'トダ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'חבר', pronKo: '하베르', pronEn: 'Kha-ver', pronJa: 'ハヴェル' }
+        ],
+        cs: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Ahoj', pronKo: '아호이', pronEn: 'Ah-hoy', pronJa: 'アホイ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Děkuji', pronKo: '뎨쿠이', pronEn: 'Dyeh-koo-yee', pronJa: 'ジェクイ' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Kamarád', pronKo: '카마라트', pronEn: 'Kah-mah-rahd', pronJa: 'カマラード' }
+        ],
+        hu: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Szia', pronKo: '시어', pronEn: 'See-ah', pronJa: 'シア' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Köszönöm', pronKo: '쾨쇠뇜', pronEn: 'Kuh-suh-nuhm', pronJa: 'クスヌム' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Barát', pronKo: '버라트', pronEn: 'Bah-raht', pronJa: 'バラート' }
+        ],
+        ro: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Bună', pronKo: '부너', pronEn: 'Boo-nuh', pronJa: 'ブナ' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Mulțumesc', pronKo: '물추메스크', pronEn: 'Mool-tsoo-mesk', pronJa: 'ムルツメスク' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Prieten', pronKo: '프리에텐', pronEn: 'Pree-eh-ten', pronJa: 'プリエテン' }
+        ],
+        mn: [
+            { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: 'Сайн байна уу', pronKo: '사인 바이노', pronEn: 'Sain bai-noo', pronJa: 'サインバイノー' },
+            { meaning: { ko: '고마워요', en: 'Thank you', ja: 'ありがとう' }, word: 'Баярлалаа', pronKo: '바야를랄라', pronEn: 'Ba-yar-la-laa', pronJa: 'バヤルララー' },
+            { meaning: { ko: '친구', en: 'Friend', ja: '友だち' }, word: 'Найз', pronKo: '나이즈', pronEn: 'Naiz', pronJa: 'ナイズ' }
         ]
     };
 
@@ -424,6 +534,10 @@
     function simplifySummaryText(text, tier) {
         let s = String(text || '')
             .replace(/<[^>]+>/g, ' ')
+            .replace(/https?:\/\/\S+/gi, ' ')
+            // 항목 17: RSS 요약에 섞이는 사이트 메뉴·내비게이션·저작권 상용구 제거
+            .replace(/\b(skip\s+to\s+(main\s+)?content|read\s+more|continue\s+reading|subscribe\s+now|sign\s+up\s+for[^.]*\.?|share\s+this|follow\s+us|image\s+caption|media\s+caption|explore\s+nasa|time\s+for\s+kids\s+menu|all\s+rights\s+reserved|click\s+here\s+to[^.]*\.?)\b/gi, ' ')
+            .replace(/(?:^|\s)(?:home|news|science|videos?|photos?|menu|search|about|contact)(?:\s*[|›»>\/]\s*(?:home|news|science|videos?|photos?|menu|search|about|contact))+/gi, ' ')
             .replace(/^\([^)]+=\s*[^)]+\)\s*[^=]{1,20}=\s*/g, '')
             .replace(/^(\[[^\]]+\]|【[^】]+】)\s*/g, '')
             .replace(/\s+/g, ' ')
@@ -432,9 +546,28 @@
         if (s.length > maxLen) {
             const cut = s.slice(0, maxLen);
             const lastDot = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('다.'), cut.lastIndexOf('요.'));
-            s = lastDot > 55 ? cut.slice(0, lastDot + 1) : (cut.trim() + '…');
+            s = lastDot > 55 ? cut.slice(0, lastDot + 1) : (cut.trim().replace(/[,\s;:]+$/, '') + '…');
         }
         return s;
+    }
+
+    // 항목 17: NASA·우주 과학 고유명사 오역 교정 (Perseverance -> 퍼서비어런스, '인내' 오역 방지!)
+    function fixKidsScienceProperNouns(translated, original, targetLang) {
+        let out = String(translated || '');
+        if (targetLang !== 'ko') return out;
+        const orig = String(original || '');
+        if (/\bperseverance\b/i.test(orig)) {
+            out = out.replace(/인내심|인내/g, '퍼서비어런스');
+        }
+        if (/\bcuriosity\b/i.test(orig) && /\b(mars|rover|nasa|space)\b/i.test(orig)) {
+            out = out.replace(/호기심/g, '큐리오시티');
+        }
+        if (/\bingenuity\b/i.test(orig) && /\b(mars|helicopter|nasa|rover)\b/i.test(orig)) {
+            out = out.replace(/독창성/g, '인저뉴이티');
+        }
+        if (/\bjezero\b/i.test(orig)) out = out.replace(/제제로/g, '예제로');
+        if (/\bartemis\b/i.test(orig)) out = out.replace(/아르테미스/g, '아르테미스');
+        return out.replace(/\s{2,}/g, ' ').trim();
     }
 
     function annotateGlossaryHtml(plainText, tier) {
@@ -505,7 +638,47 @@
         const langKey = (targetLang === 'ko' || targetLang === 'ja') ? targetLang : 'en';
         const reported = getReportedIds();
 
-        // A. 해당 연령 단계(elem 또는 middle) 전용 검수 큐레이션 데이터셋에서만 조회!
+        const originLabels = {
+            curated: { ko: '📘 학습용 큐레이션', en: '📘 Curated Learning Story', ja: '📘 学習用キュレーション' },
+            live_rss: { ko: '📡 실시간 검수 기사', en: '📡 Live Verified Article', ja: '📡 リアルタイム検収記事' }
+        };
+        const curatedSourceNames = {
+            elem: { ko: 'WorldMapIssue 초등 학습 자료', en: 'WorldMapIssue Kids Learning', ja: 'WorldMapIssue 小学生学習教材' },
+            middle: { ko: 'WorldMapIssue 중등 학습 자료', en: 'WorldMapIssue Youth Learning', ja: 'WorldMapIssue 中学生学習教材' }
+        };
+
+        // A. 해당 국가에 연결된 화이트리스트 실시간 검수 RSS(US: TIME for Kids/NASA, GB: BBC Science) 최우선 수집!
+        const liveItems = (await fetchWhitelistedKidsRss(t))
+            .filter(it => it.country === cc && !reported.has(it.id));
+
+        const results = [];
+        for (const it of liveItems.slice(0, 2)) {
+            let title = it.rawTitle;
+            let summary = it.rawSummary;
+            if (targetLang !== 'en' && typeof translateFn === 'function') {
+                try {
+                    const [trT, trS] = await translateFn([title, summary], targetLang, 'en');
+                    if (trT) title = fixKidsScienceProperNouns(trT, it.rawTitle, targetLang);
+                    if (trS) summary = fixKidsScienceProperNouns(trS, it.rawSummary, targetLang);
+                } catch (e) {}
+            }
+            const simp = simplifySummaryText(summary, t);
+            results.push({
+                id: it.id,
+                tier: t,
+                topic: it.topic,
+                originType: 'live_rss',
+                originBadge: originLabels.live_rss[langKey] || originLabels.live_rss.en,
+                source: it.source,
+                date: it.date,
+                title,
+                summary: simp,
+                summaryHtml: annotateGlossaryHtml(simp, t),
+                verified: true
+            });
+        }
+
+        // B. 연령 단계별 검수 큐레이션 학습 자료 (항목 18: 실시간 기사와 명확히 구분 표기!)
         const curated = ((CURATED_KIDS_ARTICLES[t] && CURATED_KIDS_ARTICLES[t][cc]) || [])
             .filter(item => !reported.has(item.id))
             .map(item => {
@@ -514,7 +687,9 @@
                     id: item.id,
                     tier: t,
                     topic: item.topic,
-                    source: item.source,
+                    originType: 'curated',
+                    originBadge: originLabels.curated[langKey] || originLabels.curated.en,
+                    source: curatedSourceNames[t][langKey] || curatedSourceNames[t].en,
                     date: item.date,
                     title: pack.title,
                     summary: simplifySummaryText(pack.summary, t),
@@ -523,37 +698,8 @@
                 };
             });
 
-        // B. 해당 국가에 연결된 화이트리스트 실시간 키즈 RSS(US: TIME for Kids/NASA, GB: BBC Science) 병합 (최대 3건)
-        const liveItems = (await fetchWhitelistedKidsRss(t))
-            .filter(it => it.country === cc && !reported.has(it.id));
-
-        if (liveItems.length > 0 && curated.length < 3) {
-            const need = liveItems.slice(0, 3 - curated.length);
-            for (const it of need) {
-                let title = it.rawTitle;
-                let summary = it.rawSummary;
-                if (targetLang !== 'en' && typeof translateFn === 'function') {
-                    try {
-                        const [trT, trS] = await translateFn([title, summary], targetLang, 'en');
-                        if (trT) title = trT;
-                        if (trS) summary = trS;
-                    } catch (e) {}
-                }
-                const simp = simplifySummaryText(summary, t);
-                curated.push({
-                    id: it.id,
-                    tier: t,
-                    topic: it.topic,
-                    source: it.source,
-                    date: it.date,
-                    title,
-                    summary: simp,
-                    summaryHtml: annotateGlossaryHtml(simp, t),
-                    verified: true
-                });
-            }
-        }
-        return curated;
+        results.push(...curated);
+        return results.slice(0, 3);
     }
 
     function getKidsTop5(tier, targetLang) {
@@ -572,11 +718,11 @@
         const lang = entry.lang || 'en';
         const basePack = KIDS_WORD_PACKS[lang] || KIDS_WORD_PACKS[lang.split('-')[0]];
         if (basePack) return basePack;
+        // 항목 21: 3단어 팩이 없는 희귀 언어는 영어를 섞지 않고 검증된 현지 인사말만 정직하게 표시!
         const greet = entry.facts && entry.facts.greeting;
         if (greet) {
             return [
-                { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: greet.word, pronKo: greet.pronKo, pronEn: greet.pronEn, pronJa: greet.pronJa },
-                ...KIDS_WORD_PACKS.en.slice(1)
+                { meaning: { ko: '안녕', en: 'Hello', ja: 'こんにちは' }, word: greet.word, pronKo: greet.pronKo, pronEn: greet.pronEn, pronJa: greet.pronJa }
             ];
         }
         return KIDS_WORD_PACKS.en;
@@ -665,6 +811,7 @@
         POLICY: KIDS_POLICY_INFO,
         isSafeForKidsTier,
         simplifySummaryText,
+        fixKidsScienceProperNouns,
         annotateGlossaryHtml,
         getKidsArticles,
         getKidsTop5,

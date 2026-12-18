@@ -42,7 +42,8 @@ const COMM_UI_DICT = {
         hmmDesc: '더 알아보고 싶은 소식이에요',
         votedStatus: '✓ "{label}" 투표가 반영되었습니다!',
         alreadyVoted: '✓ 이미 "{label}"에 참여하셨습니다.',
-        votePrompt: '뉴스를 보고 느낀 분위기를 눌러 투표해 보세요.'
+        votePrompt: '뉴스를 보고 느낀 분위기를 눌러 투표해 보세요.',
+        chatRemovedNote: 'ℹ️ 자유 채팅·글로벌 라운지는 운영하지 않으며, 간편 분위기 투표만 제공합니다.'
     },
     'en': {
         countryTitle: 'How does the news here feel?',
@@ -54,7 +55,8 @@ const COMM_UI_DICT = {
         hmmDesc: 'Interesting & worth following',
         votedStatus: '✓ Your "{label}" vote has been recorded!',
         alreadyVoted: '✓ You voted "{label}" for this country.',
-        votePrompt: 'Tap a reaction to share your impression of today’s news.'
+        votePrompt: 'Tap a reaction to share your impression of today’s news.',
+        chatRemovedNote: 'ℹ️ Open chat and lounge are intentionally disabled — quick mood voting only.'
     },
     'ja': {
         countryTitle: 'この国のニュースの雰囲気は？',
@@ -66,7 +68,8 @@ const COMM_UI_DICT = {
         hmmDesc: 'もっと詳しく知りたい内容です',
         votedStatus: '✓ 「{label}」の投票が反映されました！',
         alreadyVoted: '✓ 「{label}」に投票済みです。',
-        votePrompt: 'ニュースを見て感じた雰囲気を選んで投票できます。'
+        votePrompt: 'ニュースを見て感じた雰囲気を選んで投票できます。',
+        chatRemovedNote: 'ℹ️ チャット・ラウンジ機能は提供せず、雰囲気投票のみ運用しています。'
     },
     'zh-CN': {
         countryTitle: '这个国家今日新闻的氛围如何？',
@@ -78,7 +81,8 @@ const COMM_UI_DICT = {
         hmmDesc: '值得进一步关注和了解',
         votedStatus: '✓ 已记录您的「{label}」投票！',
         alreadyVoted: '✓ 您已为该国投出「{label}」。',
-        votePrompt: '点击下方按钮表达您对当地新闻的感受。'
+        votePrompt: '点击下方按钮表达您对当地新闻的感受。',
+        chatRemovedNote: 'ℹ️ 本站不开放自由聊天室，仅提供简洁的新闻氛围投票功能。'
     },
     'es': {
         countryTitle: '¿Cuál es el ambiente de las noticias aquí?',
@@ -90,7 +94,8 @@ const COMM_UI_DICT = {
         hmmDesc: 'Interesante para seguir de cerca',
         votedStatus: '✓ ¡Tu voto "{label}" fue registrado!',
         alreadyVoted: '✓ Ya votaste "{label}" en este país.',
-        votePrompt: 'Toca una reacción para compartir tu impresión.'
+        votePrompt: 'Toca una reacción para compartir tu impresión.',
+        chatRemovedNote: 'ℹ️ El chat libre está desactivado de forma intencional: solo votación rápida de ambiente.'
     }
 };
 
@@ -156,6 +161,7 @@ export function mountCommunity() {
                 </button>
             </div>
             <div class="mood-vote-status" id="mood-vote-status">${ui.votePrompt}</div>
+            <div class="comm-policy-note" id="comm-policy-note">${ui.chatRemovedNote}</div>
         </div>
     `;
     slot.appendChild(commSection);
@@ -303,6 +309,8 @@ export function updateCommunityLanguage(lang) {
 
     const titleEl = document.getElementById('mood-vote-title');
     if (titleEl) titleEl.innerText = ui.countryTitle;
+    const noteEl = document.getElementById('comm-policy-note');
+    if (noteEl) noteEl.innerText = ui.chatRemovedNote;
     const map = [
         ['react-hot-label', ui.hotLabel], ['react-hot-desc', ui.hotDesc],
         ['react-sad-label', ui.sadLabel], ['react-sad-desc', ui.sadDesc],
