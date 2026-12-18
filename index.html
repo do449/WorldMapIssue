@@ -11,7 +11,7 @@
     
     <link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet">
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261218b"></script>
+    <script src="scripts.js?v=20261218c"></script>
     
     <style>
         /* ==========================================================================
@@ -1173,7 +1173,7 @@
         const PROMO_NOISE_REGEX = /(오늘의\s*운세|띠별\s*운세|별자리\s*운세|사주\s*운세|캐시워크|퀴즈\s*정답|\[부고\]|\[인사\]|\[게시판\]|\[알림\]|\[동정\]|\[공고\]|특가\s*(할인|판매|세일|이벤트)|최저가\s*(할인|판매|구매)|공구\s*오픈|핫딜|선착순\s*증정|프로모션\s*(진행|실시|오픈|개최)|출시\s*기념\s*이벤트|사은품\s*증정|경품\s*이벤트|라이브\s*커머스|기획전\s*(오픈|진행|실시)|쇼핑\s*(특가|찬스|추천|꿀팁)|할인\s*(쿠폰|행사|판매|이벤트)|최대\s*\d+%\s*(할인|세일)|홈쇼핑\s*(방송|특가|론칭)|선물\s*세트\s*(출시|판매|할인)|(?:쿠팡|올리브영|무신사|다이소|지마켓|11번가).*(?:특가|세일|할인|추천템|핫딜|기획전|랭킹)|stocking\s*stuffers|promo\s*code|coupon\s*code|black\s*friday\s*deal|cyber\s*monday\s*deal|deal\s*of\s*the\s*day|best\s*deals\s*on|horoscope|online\s*matches|drummer\s*curse|carols\s*in|lidl\s*écrase|bon\s*plan|code\s*promo|aspirateurs|packout)/i;
 
         // 품질: 유튜브 구독 홍보·쇼츠·개인 재업로드 차단 패턴
-        const BAD_VIDEO_TITLE_REGEX = /(subscribe\s*(now|today|here|to\b|for\b)|don't\s*forget\s*to\s*subscribe|hit\s*the\s*bell|channel\s*trailer|official\s*trailer|\bpromo\b|\bteaser\b|구독과\s*좋아요|구독\s*알림|채널\s*홍보|#shorts\b|\bshorts\b|follow\s*us\s*on|download\s*our\s*app|giveaway|\bcommercial\b|\btv\s*ad\b|\btvc\b)/i;
+        const BAD_VIDEO_TITLE_REGEX = /(subscribe\s*(now|today|here|to\b|for\b)?|\bsubscription\b|don't\s*forget\s*to\s*subscribe|hit\s*the\s*bell|channel\s*trailer|official\s*trailer|\bpromo\b|\bteaser\b|구독과\s*좋아요|구독\s*알림|채널\s*홍보|#shorts\b|\bshorts\b|follow\s*us\s*on|download\s*our\s*app|giveaway|\bcommercial\b|\btv\s*ad\b|\btvc\b)/i;
         const BAD_VIDEO_CHANNEL_REGEX = /(hotmail|gmail|yahoo\.com|gaming|vlog|fan\s*club|lyrics|karaoke|music\s*box)/i;
 
         // P0/P1: 사람이 읽는 정식 언론사명 매핑 (코드형 YTN_CO_KR 및 오타 제거)
@@ -1866,11 +1866,17 @@
             return { dateStr, relStr, ageHours };
         }
         function formatSourceName(article) {
+            if (article && article._fromRss && article.source_name && article.source_name.trim()) {
+                return article.source_name.trim();
+            }
             const sid = String(article.source_id || '').toLowerCase().trim();
             if (SOURCE_DISPLAY_NAMES[sid]) return SOURCE_DISPLAY_NAMES[sid];
             const host = getHostname(article.link || article.source_url || '');
-            for (const [k, label] of Object.entries(SOURCE_DISPLAY_NAMES)) {
-                if (host && host.includes(k.replace(/_/g, '.'))) return label;
+            if (host) {
+                for (const [k, label] of Object.entries(SOURCE_DISPLAY_NAMES)) {
+                    const pat = k.replace(/_/g, '.');
+                    if (host === pat || host.startsWith(pat + '.') || host.includes('.' + pat + '.')) return label;
+                }
             }
             if (article.source_name && article.source_name.trim()) {
                 let sname = article.source_name.trim();
@@ -1906,8 +1912,8 @@
             out = out.replace(/\s{2,}/g, ' ').replace(/\s+([.,!?;:])/g, '$1');
             if (targetLang !== 'ko') return out;
 
-            // 1. 영문/숫자/닫는괄호 뒤 조사 띄어쓰기 교정 ('Control 은' -> 'Control은')
-            out = out.replace(/([A-Za-z0-9)\]"'’”])\s+(은|는|이|가|을|를|의|와|과|로|으로|도|만|에서|부터|까지|에게|에게서)(?=[\s.,!?:;'"”’)]|$)/g, '$1$2');
+            // 1. 영문/숫자/닫는괄호·꺾쇠 뒤 조사 띄어쓰기 교정 ('Control 은' -> 'Control은', '」 에의' -> '」에의')
+            out = out.replace(/([A-Za-z0-9)\]"'’”」』])\s+(은|는|이|가|을|를|의|와|과|로|으로|도|만|에의|에서|부터|까지|에게|에게서|에)(?=[\s.,!?:;'"”’」』)]|$)/g, '$1$2');
 
             // 2. 미국 미식축구 문맥 오역 교정 ('축구' -> '미식축구')
             const origLower = String(original || '').toLowerCase();
