@@ -4,16 +4,6 @@
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
     {
-      "name": "나이지리아",
-      "code": "NG",
-      "lat": 9.6000359,
-      "lng": 7.9999721,
-      "title": "Bolivian police seek family of Nigerian who died in hospital",
-      "titleKo": "볼리비아 경찰, 병원에서 숨진 나이지리아인 가족 수색",
-      "titleJa": "ボリビア警察、病院で死亡したナイジェリア人の家族を捜索",
-      "mentions": 7
-    },
-    {
       "name": "미국",
       "code": "US",
       "lat": 38.9072,
