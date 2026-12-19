@@ -1,6 +1,7 @@
 {
-  "updatedAt": "2026-12-19T11:33:00Z",
-  "criteria": "Top global headline coverage frequency (updated every 6h via GitHub Actions; press-release wires, newsletters, and promos excluded)",
+  "updatedAt": "2026-12-19T11:25:00Z",
+  "scheduleHours": 6,
+  "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
     {
       "name": "나이지리아",
@@ -17,37 +18,50 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "The flu came early to WA and it’s putting lots of people in the hospital",
-      "titleKo": "독감이 WA에 일찍 발생하여 많은 사람들이 병원에 입원하게 되었습니다.",
-      "titleJa": "ワシントン州ではインフルエンザが早くから流行し、多くの人が病院に運ばれている",
-      "mentions": 3
+      "title": "In Road Rage Killing, Anger Fell on the Officer. Then Came the Video.",
+      "titleKo": "보복 운전 사망 사건, 경찰관 향하던 비난이 현장 영상 공개로 반전",
+      "titleJa": "あおり運転死亡事件、警官への非難が現場映像の公開で一転",
+      "pubDate": "2026-12-19T10:01:53Z"
     },
     {
-      "lng": 139.6503,
-      "lat": 35.6762,
       "name": "일본",
       "code": "JP",
-      "title": "Japan Top National Headlines",
-      "titleKo": "일본 주요 국내 뉴스 헤드라인",
-      "titleJa": "日本主要ニュースヘッドライン"
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "title": "Suspect allegedly submitted AI-fabricated evidence in prosecutor tax evasion probe",
+      "titleKo": "일본 검찰 탈세 수사서 용의자가 생성형 AI로 날조한 증거 제출 혐의",
+      "titleJa": "容疑者が生成AIでねつ造の証拠を提出か 検察庁捜査の脱税事件",
+      "pubDate": "2026-12-19T10:36:28Z"
     },
     {
-      "lng": 77.209,
-      "lat": 28.6139,
-      "name": "인도",
-      "code": "IN",
-      "title": "India Top National Headlines",
-      "titleKo": "인도 주요 국내 뉴스 헤드라인",
-      "titleJa": "インド主要ニュースヘッドライン"
+      "name": "대한민국",
+      "code": "KR",
+      "lat": 37.5665,
+      "lng": 126.978,
+      "title": "South Korea’s top nuclear envoy visits U.S. to discuss North Korea coordination",
+      "titleKo": "북핵수석대표 방미…미 국무부 정무차관 만나 대북 공조 논의",
+      "titleJa": "韓国の北朝鮮核首席代表が訪米…米国務省政務次官と連携協議",
+      "pubDate": "2026-12-19T09:31:35Z"
     },
     {
-      "lng": 2.3522,
-      "lat": 48.8566,
       "name": "프랑스",
       "code": "FR",
-      "title": "France Top National Headlines",
-      "titleKo": "프랑스 주요 국내 뉴스 헤드라인",
-      "titleJa": "フランス主要ニュースヘッドライン"
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "title": "Fire breaks out at high-risk Seveso industrial site in Bas-Rhin, four slightly injured",
+      "titleKo": "프랑스 바랭주 고위험(세베소) 산업 단지서 화재 발생…4명 경상",
+      "titleJa": "仏バ＝ラン県の高リスク工業施設で火災、4人が軽傷",
+      "pubDate": "2026-12-19T10:51:52Z"
+    },
+    {
+      "name": "인도",
+      "code": "IN",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "title": "West Bengal mine explosion: Search continues for trapped miners, says ECL",
+      "titleKo": "인도 서벵골 광산 폭발…매몰 광부 수색 작업 계속 진행 중",
+      "titleJa": "インド西ベンガル州の鉱山爆発、閉じ込められた作業員の捜索続く",
+      "pubDate": "2026-12-19T11:15:52Z"
     }
   ]
 }

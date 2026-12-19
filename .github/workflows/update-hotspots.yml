@@ -1,8 +1,13 @@
 name: Update Hotspots
 on:
   schedule:
-    - cron: '0 */6 * * *' # Every 6 hours
+    # Run every 4 hours at off-peak minute (:17) so GitHub cron jitter never exceeds the 6-hour SLA
+    - cron: '17 */4 * * *'
   workflow_dispatch: # Allow manual trigger
+
+concurrency:
+  group: update-hotspots
+  cancel-in-progress: false
 
 jobs:
   update-hotspots:
@@ -11,15 +16,17 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests geopy
+        run: pip install requests
 
       - name: Run update script
         run: python update_hotspots.py
@@ -29,5 +36,8 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add hotspots.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: auto-update hotspots.json"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: auto-update hotspots.json"
+            git pull --rebase origin main
+            git push
+          fi
