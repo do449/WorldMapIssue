@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T14:28:50Z",
+  "updatedAt": "2026-12-19T17:02:06Z",
   "scheduleHours": 6,
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
@@ -8,20 +8,20 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Supreme Court Memo on Dobbs Leak Inquiry Shows Battle With Justice Dept.",
-      "titleKo": "미 대법원 ‘돕스(Dobbs) 판결’ 유출 조사 메모 공개…법무부와의 갈등 드러나",
-      "titleJa": "ドブスの漏洩調査に関する最高裁判所のメモは司法省との攻防を示している",
-      "pubDate": "2026-12-19T13:31:33Z"
+      "title": "Judge Orders Trump Administration to Restore Billions in Grants to Blue States",
+      "titleKo": "판사는 Trump 행정부에 Blue States에 수십억 달러의 보조금을 복원하라고 명령했습니다.",
+      "titleJa": "判事、トランプ政権に青色の州への数十億ドルの補助金を回復するよう命令",
+      "pubDate": "2026-12-19T16:58:07Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "Fire in residential area in Suginami Ward, Tokyo, 1 person unconscious \"Multiple buildings are burnt\"",
-      "titleKo": "도쿄 스기나미구 주택가에서 화재 1인 의식 불명 “건물 복수 타고 있다”",
-      "titleJa": "東京 杉並区 住宅街で火事 1人意識不明“建物複数焼けている”",
-      "pubDate": "2026-12-19T13:52:11Z"
+      "title": "1 man killed in fire at apartment in Suginami Ward, Tokyo",
+      "titleKo": "도쿄 스기나미구 아파트에서 화재 남성 1명 사망",
+      "titleJa": "東京 杉並区 アパートで火事 男性1人死亡",
+      "pubDate": "2026-12-19T16:45:26Z"
     },
     {
       "name": "대한민국",
@@ -30,7 +30,7 @@
       "lng": 126.978,
       "title": "[Korea-US Summit] President Lee “Supports the role of peacemaker for peace on the Korean Peninsula”",
       "titleKo": "[한미정상회담] 李대통령 \"한반도 평화 위한 피스메이커 역할 뒷받침\"",
-      "titleJa": "[韓米首脳会談]李大統領「朝鮮半島の平和のためのピースメーカーの役割を支持する」",
+      "titleJa": "[韓米首脳会談]李大統領「朝鮮半島平和のためのピースメーカーの役割を支持する」",
       "pubDate": "2026-12-19T13:52:28Z"
     },
     {
@@ -41,17 +41,17 @@
       "title": "BHV, historic department store, placed in liquidation: 650 jobs threatened",
       "titleKo": "역사적인 백화점 BHV 청산: 650개의 일자리 위협",
       "titleJa": "歴史ある百貨店BHV、清算へ：650人の雇用が脅かされる",
-      "pubDate": "2026-12-19T14:06:53Z"
+      "pubDate": "2026-12-19T15:52:21Z"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "PM Modi’s swadeshi rhetoric hypocritical, says Binoy Viswam",
-      "titleKo": "인도 야당 비노이 비스와암 “모디 총리의 스와데시(국산 애용) 발언은 위선적”",
-      "titleJa": "モディ首相のスワデシュ語のレトリックは偽善的だとビノイ・ヴィスワム氏は言う",
-      "pubDate": "2026-12-19T14:21:37Z"
+      "title": "RTI online portal operational across Keralam, State govt. tells High Court",
+      "titleKo": "RTI 온라인 포털은 주정부 케랄람 전역에서 운영됩니다. 고등법원에 말한다",
+      "titleJa": "RTI オンライン ポータルはケララム州政府全域で運営されています。高等裁判所に言う",
+      "pubDate": "2026-12-19T16:56:05Z"
     }
   ]
 }
