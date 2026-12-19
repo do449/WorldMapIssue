@@ -1,6 +1,8 @@
 import json
+import os
 import re
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import requests
@@ -224,6 +226,146 @@ def fetch_best_rss_item(country_cfg, now_utc):
     return best
 
 
+def normalize_trans_key(text):
+    s = clean_text(text).lower()
+    s = re.sub(r"[^\w\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+", "", s)
+    return s[:72]
+
+
+def batch_translate_ko(items_with_cc):
+    """items_with_cc: list of (raw_text, country_code). Returns dict raw_text -> ko."""
+    out_map = {}
+    unique = []
+    seen = set()
+    for raw, cc in items_with_cc:
+        t = clean_text(raw)[:320]
+        if not t or len(t) < 6:
+            continue
+        k = normalize_trans_key(t)
+        if not k or k in seen:
+            continue
+        seen.add(k)
+        unique.append((t, cc, k))
+
+    # Batch up to 8 strings / 1300 encoded chars via dict-chrome-ex (clients5 fallback)
+    chunks = []
+    cur = []
+    cur_len = 0
+    for rec in unique:
+        enc_len = len(requests.utils.quote(rec[0])) + 3
+        if cur and (cur_len + enc_len > 1300 or len(cur) >= 8):
+            chunks.append(cur)
+            cur = []
+            cur_len = 0
+        cur.append(rec)
+        cur_len += enc_len
+    if cur:
+        chunks.append(cur)
+
+    def _translate_chunk(chunk):
+        translated_list = None
+        for host in ("translate.googleapis.com", "clients5.google.com"):
+            try:
+                params = [("client", "dict-chrome-ex"), ("sl", "auto"), ("tl", "ko")] + [("q", r[0]) for r in chunk]
+                resp = requests.get(f"https://{host}/translate_a/t", params=params, timeout=6, headers=HEADERS)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    if isinstance(data, list):
+                        if len(chunk) == 1:
+                            first = data[0]
+                            translated_list = [first[0] if isinstance(first, list) else str(first)]
+                        else:
+                            translated_list = [e[0] if isinstance(e, list) else str(e) for e in data]
+                        break
+            except Exception:
+                pass
+        res_pairs = []
+        if translated_list and len(translated_list) == len(chunk):
+            for (raw_t, cc, norm_k), tr in zip(chunk, translated_list):
+                tr_clean = clean_text(tr)
+                if tr_clean and re.search(r"[\uac00-\ud7af]{2,}", tr_clean):
+                    res_pairs.append((norm_k, post_process_ko(tr_clean, raw_t, cc)))
+        return res_pairs
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for pairs in ex.map(_translate_chunk, chunks):
+            for k, v in pairs:
+                out_map[k] = v
+    return out_map
+
+
+def build_news_translations_cache(now_utc):
+    """Pre-translate live RSS headlines & summaries for major countries into same-origin news_translations.json."""
+    target_countries = ["AU", "BR", "DE", "JP", "CN", "IN", "US", "GB", "FR", "EG", "SG", "CA"]
+    scripts_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts.js")
+    if not os.path.exists(scripts_path):
+        return
+    with open(scripts_path, "r", encoding="utf-8") as f:
+        js_src = f.read()
+
+    # Extract general RSS URLs per country from scripts.js
+    feeds_by_cc = {}
+    for cc in target_countries:
+        m_cc = re.search(rf'"{cc}"\s*:\s*\{{', js_src)
+        if not m_cc:
+            continue
+        line_end = js_src.find("\n", m_cc.start())
+        sub = js_src[m_cc.start():line_end if line_end > 0 else m_cc.start() + 8000]
+        m_gen = re.search(r'"?general"?\s*:\s*\[([\s\S]*?)\]', sub)
+        if not m_gen:
+            continue
+        urls = re.findall(r'"?url"?\s*:\s*[\'"](https?://[^\'"]+)[\'"]', m_gen.group(1))
+        if urls:
+            feeds_by_cc[cc] = urls[:3]
+
+    def _fetch_feed(pair):
+        cc, feed_url = pair
+        items_out = []
+        try:
+            r = requests.get(feed_url, timeout=6, headers=HEADERS)
+            if r.status_code != 200:
+                return items_out
+            root = ET.fromstring(r.content)
+            items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+            for elem in items[:8]:
+                t_el = elem.find("title")
+                if t_el is None:
+                    t_el = elem.find("{http://www.w3.org/2005/Atom}title")
+                d_el = elem.find("description")
+                if d_el is None:
+                    d_el = elem.find("{http://www.w3.org/2005/Atom}summary")
+                title = clean_text(t_el.text if t_el is not None else "")
+                desc = clean_text(d_el.text if d_el is not None else "")
+                if title and len(title) >= 8:
+                    items_out.append((title, cc))
+                if desc and len(desc) >= 16 and desc.lower() != title.lower():
+                    items_out.append((desc[:300], cc))
+        except Exception as e:
+            print(f"[pretrans {cc}] RSS error on {feed_url}: {e}")
+        return items_out
+
+    feed_pairs = [(cc, u) for cc, urls in feeds_by_cc.items() for u in urls]
+    collected = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for res_list in ex.map(_fetch_feed, feed_pairs):
+            collected.extend(res_list)
+
+    ko_map = batch_translate_ko(collected)
+    if len(ko_map) < 20:
+        print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
+        return
+
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "news_translations.json")
+    payload = {
+        "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "count": len(ko_map),
+        "ko": ko_map,
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"Successfully updated news_translations.json with {len(ko_map)} Korean entries.")
+
+
 def main():
     now_utc = datetime.now(timezone.utc)
     picked = []
@@ -250,35 +392,37 @@ def main():
         if len(picked) >= 5:
             break
 
-    if len(picked) < 3:
-        print(f"Error: only fetched {len(picked)} live items; aborting overwrite so stale timestamp is preserved accurately.")
-        return
+    if len(picked) >= 3:
+        if len(picked) < 5:
+            print(f"Warning: only fetched {len(picked)} live items; preserving existing items if available.")
+            try:
+                with open("hotspots.json", "r", encoding="utf-8") as f:
+                    old = json.load(f).get("items", [])
+                seen = {x["code"] for x in picked}
+                for o in old:
+                    if o.get("code") not in seen and is_clean_hotspot_title(o.get("title", "")):
+                        picked.append(o)
+                        seen.add(o.get("code"))
+                        if len(picked) >= 5:
+                            break
+            except Exception:
+                pass
 
-    if len(picked) < 5:
-        print(f"Warning: only fetched {len(picked)} live items; preserving existing items if available.")
-        try:
-            with open("hotspots.json", "r", encoding="utf-8") as f:
-                old = json.load(f).get("items", [])
-            seen = {x["code"] for x in picked}
-            for o in old:
-                if o.get("code") not in seen and is_clean_hotspot_title(o.get("title", "")):
-                    picked.append(o)
-                    seen.add(o.get("code"))
-                    if len(picked) >= 5:
-                        break
-        except Exception:
-            pass
+        payload = {
+            "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "scheduleHours": 6,
+            "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
+            "items": picked[:5],
+        }
 
-    payload = {
-        "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "scheduleHours": 6,
-        "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
-        "items": picked[:5],
-    }
+        out_hs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hotspots.json")
+        with open(out_hs, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print(f"Successfully updated hotspots.json with {len(payload['items'])} live RSS items at {payload['updatedAt']}.")
+    else:
+        print(f"Error: only fetched {len(picked)} live items; aborting hotspots.json overwrite so stale timestamp is preserved accurately.")
 
-    with open("hotspots.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"Updated hotspots.json cleanly at {payload['updatedAt']} with {len(payload['items'])} items.")
+    build_news_translations_cache(now_utc)
 
 
 if __name__ == "__main__":

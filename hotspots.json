@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T11:25:00Z",
+  "updatedAt": "2026-12-19T14:28:50Z",
   "scheduleHours": 6,
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
@@ -8,50 +8,50 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "In Road Rage Killing, Anger Fell on the Officer. Then Came the Video.",
-      "titleKo": "보복 운전 사망 사건, 경찰관 향하던 비난이 현장 영상 공개로 반전",
-      "titleJa": "あおり運転死亡事件、警官への非難が現場映像の公開で一転",
-      "pubDate": "2026-12-19T10:01:53Z"
+      "title": "Supreme Court Memo on Dobbs Leak Inquiry Shows Battle With Justice Dept.",
+      "titleKo": "미 대법원 ‘돕스(Dobbs) 판결’ 유출 조사 메모 공개…법무부와의 갈등 드러나",
+      "titleJa": "ドブスの漏洩調査に関する最高裁判所のメモは司法省との攻防を示している",
+      "pubDate": "2026-12-19T13:31:33Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "Suspect allegedly submitted AI-fabricated evidence in prosecutor tax evasion probe",
-      "titleKo": "일본 검찰 탈세 수사서 용의자가 생성형 AI로 날조한 증거 제출 혐의",
-      "titleJa": "容疑者が生成AIでねつ造の証拠を提出か 検察庁捜査の脱税事件",
-      "pubDate": "2026-12-19T10:36:28Z"
+      "title": "Fire in residential area in Suginami Ward, Tokyo, 1 person unconscious \"Multiple buildings are burnt\"",
+      "titleKo": "도쿄 스기나미구 주택가에서 화재 1인 의식 불명 “건물 복수 타고 있다”",
+      "titleJa": "東京 杉並区 住宅街で火事 1人意識不明“建物複数焼けている”",
+      "pubDate": "2026-12-19T13:52:11Z"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "South Korea’s top nuclear envoy visits U.S. to discuss North Korea coordination",
-      "titleKo": "북핵수석대표 방미…미 국무부 정무차관 만나 대북 공조 논의",
-      "titleJa": "韓国の北朝鮮核首席代表が訪米…米国務省政務次官と連携協議",
-      "pubDate": "2026-12-19T09:31:35Z"
+      "title": "[Korea-US Summit] President Lee “Supports the role of peacemaker for peace on the Korean Peninsula”",
+      "titleKo": "[한미정상회담] 李대통령 \"한반도 평화 위한 피스메이커 역할 뒷받침\"",
+      "titleJa": "[韓米首脳会談]李大統領「朝鮮半島の平和のためのピースメーカーの役割を支持する」",
+      "pubDate": "2026-12-19T13:52:28Z"
     },
     {
       "name": "프랑스",
       "code": "FR",
       "lat": 48.8566,
       "lng": 2.3522,
-      "title": "Fire breaks out at high-risk Seveso industrial site in Bas-Rhin, four slightly injured",
-      "titleKo": "프랑스 바랭주 고위험(세베소) 산업 단지서 화재 발생…4명 경상",
-      "titleJa": "仏バ＝ラン県の高リスク工業施設で火災、4人が軽傷",
-      "pubDate": "2026-12-19T10:51:52Z"
+      "title": "BHV, historic department store, placed in liquidation: 650 jobs threatened",
+      "titleKo": "역사적인 백화점 BHV 청산: 650개의 일자리 위협",
+      "titleJa": "歴史ある百貨店BHV、清算へ：650人の雇用が脅かされる",
+      "pubDate": "2026-12-19T14:06:53Z"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "West Bengal mine explosion: Search continues for trapped miners, says ECL",
-      "titleKo": "인도 서벵골 광산 폭발…매몰 광부 수색 작업 계속 진행 중",
-      "titleJa": "インド西ベンガル州の鉱山爆発、閉じ込められた作業員の捜索続く",
-      "pubDate": "2026-12-19T11:15:52Z"
+      "title": "PM Modi’s swadeshi rhetoric hypocritical, says Binoy Viswam",
+      "titleKo": "인도 야당 비노이 비스와암 “모디 총리의 스와데시(국산 애용) 발언은 위선적”",
+      "titleJa": "モディ首相のスワデシュ語のレトリックは偽善的だとビノイ・ヴィスワム氏は言う",
+      "pubDate": "2026-12-19T14:21:37Z"
     }
   ]
 }
