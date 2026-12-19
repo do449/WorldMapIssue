@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261219a"></script>
-    <script src="kids_data.js?v=20261219a"></script>
+    <script src="scripts.js?v=20261219b"></script>
+    <script src="kids_data.js?v=20261219b"></script>
     
     <style>
         /* ==========================================================================
@@ -1040,7 +1040,14 @@
         .kids-quiz-toolbar #kids-stars-badge { white-space: nowrap; flex-shrink: 0; }
         .kids-quiz-tabs { display: flex; gap: 6px; flex-wrap: nowrap; }
         .kids-quiz-tabs .mcat-chip { white-space: nowrap; }
-        .pin-error { color: var(--red-text); font-size: 12.5px; font-weight: 700; margin-top: 8px; min-height: 18px; text-align: center; }
+        .pin-error {
+            color: var(--red-text); font-size: 12.5px; font-weight: 800;
+            margin-top: 8px; min-height: 18px; text-align: center; line-height: 1.45;
+        }
+        .pin-error:not(:empty) {
+            background: var(--red-soft); border: 1px solid var(--red-border);
+            border-radius: 10px; padding: 8px 10px;
+        }
         .quiz-opt-btn {
             width: 100%; text-align: left; padding: 13px 15px; border-radius: 14px; margin-bottom: 8px;
             background: var(--surface-elevated); border: 2px solid var(--border-subtle);
@@ -1165,6 +1172,23 @@
         .article-trans-pill {
             background: var(--accent-soft); color: var(--accent);
             padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+        }
+        .article-orig-pill {
+            background: var(--surface-subtle); color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+        }
+        .article-old-pill {
+            background: var(--amber-soft); color: var(--amber-text);
+            border: 1px solid var(--amber-border);
+            padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+        }
+        .articles-section-divider {
+            display: flex; align-items: center; gap: 8px;
+            margin: 8px 0 4px; padding: 6px 10px;
+            background: var(--amber-soft); border: 1px solid var(--amber-border);
+            border-radius: 10px; color: var(--amber-text);
+            font-size: 11.5px; font-weight: 800;
         }
         .article-title { font-weight: 800; color: var(--text-primary); font-size: 1.04em; line-height: 1.45; margin-bottom: 6px; }
         .article-box.lead-article .article-title { font-size: 1.12em; }
@@ -1746,7 +1770,7 @@
         ];
 
         // P0/품질/항목 4·5·6·8: 뉴스레터·팟캐스트·쇼핑/가격/리뷰·기능안내·열차시간표·운세·광고성 잡음 필터 (다국어 확장)
-        const PROMO_NOISE_REGEX = /(오늘의\s*운세|띠별\s*운세|별자리\s*운세|사주\s*운세|캐시워크|퀴즈\s*정답|\[부고\]|\[인사\]|\[게시판\]|\[알림\]|\[동정\]|\[공고\]|뉴스레터|아침\s*브리핑\s*구독|구독\s*안내|팟캐스트|오디오\s*클립|시청\s*방법|중계\s*일정|신청\s*방법|조회\s*방법|발급\s*방법|열차\s*시간표|기차\s*시간표|실사용\s*후기|구매\s*가이드|가격\s*총정리|출고가\s*비교|사전예약\s*혜택|특가\s*(할인|판매|세일|이벤트)|최저가\s*(할인|판매|구매)|공구\s*오픈|핫딜|선착순\s*증정|프로모션\s*(진행|실시|오픈|개최)|출시\s*기념\s*이벤트|사은품\s*증정|경품\s*이벤트|라이브\s*커머스|기획전\s*(오픈|진행|실시)|쇼핑\s*(특가|찬스|추천|꿀팁)|할인\s*(쿠폰|행사|판매|이벤트)|최대\s*\d+%\s*(할인|세일)|홈쇼핑\s*(방송|특가|론칭)|선물\s*세트\s*(출시|판매|할인)|(?:쿠팡|올리브영|무신사|다이소|지마켓|11번가).*(?:특가|세일|할인|추천템|핫딜|기획전|랭킹)|\bwelcome\s+to\s+(?:our|the|your)\s+[a-z0-9\s'-]{0,30}(?:newsletter|briefing|digest|edition|dispatch|morning|daily)\b|\bnewsletter\b|\bmorning\s+briefing\b|\bevening\s+briefing\b|\bdaily\s+briefing\b|\bweekly\s+roundup\b|\bpodcast\b|\bepisode\s+#?\d+\b|listen\s+to\s+(?:the\s+)?(?:latest\s+)?(?:podcast|episode)|new\s+episode\s+of|ouça\s+o\s+podcast|resumo\s+do\s+(?:od|dia)|^preview\s*:\s*cgtn|^how\s+to\s+(?:check|find|apply|renew|get|watch|stream|fix|use|turn|set\s*up|download|install|claim|register)\b|^como\s+(?:descobrir|fazer|consultar|renovar|saber|ver|assistir|baixar|ativar|usar|tirar|configurar|funciona)\b|passo\s+a\s+passo|saiba\s+como|veja\s+como|aprenda\s+a\s+|dicas?\s+(?:para|de)\s+|guia\s+(?:completo|definitivo|prático)|como\s+(?:usar|ativar|configurar|funciona)\s+o\s+|o\s+que\s+é\s+e\s+como|recursos?\s+(?:escondidos|secretos)|conheça\s+(?:os|as)\s+\d+\s+recursos|^lua\s+hoje\b|fase\s+da\s+lua|horóscopo|مواعيد\s*القطارات|مواعيد\s*قطارات|أسعار\s*الذهب|سعر\s*الذهب|أسعار\s*العملات|سعر\s*الدولار\s*اليوم|مواقيت\s*الصلاة|حالة\s*الطقس\s*اليوم|جدول\s*مواعيد|train\s+(?:schedule|timetable)|gold\s+price\s+today|prayer\s+times|where\s+to\s+watch|what\s+time\s+is\s+|tv\s+channel\s+and\s+live\s+stream|how\s+much\s+does\s+.{1,40}\s+cost|quanto\s+(?:custa|do\s+salário)|best\s+\w+\s+under\s+[\$£€₹]|stocking\s*stuffers|promo\s*code|coupon\s*code|black\s*friday\s*deal|cyber\s*monday\s*deal|deal\s*of\s*the\s*(?:day|week)|best\s*deals?\s*on|best\s+[a-z0-9\s-]{2,24}\s+to\s+buy|where\s+to\s+buy|gift\s+guide|price\s+drop|sponsored\s+content|advertorial|sweepstakes|horoscope|zodiac\s+sign|astrology|lottery\s+numbers|powerball\s+winning|resultado\s+da\s+(?:quina|mega-?sena|lotof[aá]cil|lotomania|dupla\s+sena|timemania)|(?:quina|mega-?sena|lotof[aá]cil)\s+de\s+hoje|concurso\s+\d{3,5}|betting\s+odds|casino\s+bonus|online\s*matches|drummer\s*curse|carols\s*in|lidl\s*écrase|bon\s*plan|code\s*promo|aspirateurs|packout|\bgutschein\b|\brabattcode\b|\bcupom\b|\bdesconto\s*imperdível\b|testamos\s*:|nós\s*testamos|vale\s+o\s+preço|vale\s+a\s+pena\s+comprar|onde\s+comprar|melhores\s+(celulares|notebooks|smartphones|fones|tvs)|melhor\s+(celular|notebook|fone)|review\s*:|tested\s*:|\bhands-on\b|\bunboxing\b|buying\s+guide|worth\s+the\s+price|worth\s+buying|im\s+test\s*:|kaufberatung|preisvergleich|가격\s*비교|가성비\s*추천|언박싱|스펙\s*비교|おすすめ\d+選|価格比較|メルマガ|ニュースレター|ポッドキャスト)/i;
+        const PROMO_NOISE_REGEX = /(오늘의\s*운세|띠별\s*운세|별자리\s*운세|사주\s*운세|캐시워크|퀴즈\s*정답|\[부고\]|\[인사\]|\[게시판\]|\[알림\]|\[동정\]|\[공고\]|뉴스레터|아침\s*브리핑\s*구독|구독\s*안내|팟캐스트|오디오\s*클립|시청\s*방법|중계\s*일정|신청\s*방법|조회\s*방법|발급\s*방법|열차\s*시간표|기차\s*시간표|실사용\s*후기|구매\s*가이드|가격\s*총정리|출고가\s*비교|사전예약\s*혜택|특가\s*(할인|판매|세일|이벤트)|최저가\s*(할인|판매|구매)|공구\s*오픈|핫딜|선착순\s*증정|프로모션\s*(진행|실시|오픈|개최)|출시\s*기념\s*이벤트|사은품\s*증정|경품\s*이벤트|라이브\s*커머스|기획전\s*(오픈|진행|실시)|쇼핑\s*(특가|찬스|추천|꿀팁)|할인\s*(쿠폰|행사|판매|이벤트)|최대\s*\d+%\s*(할인|세일)|홈쇼핑\s*(방송|특가|론칭)|선물\s*세트\s*(출시|판매|할인)|(?:쿠팡|올리브영|무신사|다이소|지마켓|11번가).*(?:특가|세일|할인|추천템|핫딜|기획전|랭킹)|\bwelcome\s+to\s+(?:our|the|your)\s+[a-z0-9\s'-]{0,30}(?:newsletter|briefing|digest|edition|dispatch|morning|daily)\b|\bnewsletter\b|\bmorning\s+briefing\b|\bevening\s+briefing\b|\bdaily\s+briefing\b|\bweekly\s+roundup\b|\bpodcast\b|\bepisode\s+#?\d+\b|listen\s+to\s+(?:the\s+)?(?:latest\s+)?(?:podcast|episode)|new\s+episode\s+of|ouça\s+o\s+podcast|resumo\s+do\s+(?:od|dia)|^preview\s*:\s*cgtn|^how\s+to\s+(?:check|find|apply|renew|get|watch|stream|fix|use|turn|set\s*up|download|install|claim|register)\b|^como\s+(?:descobrir|fazer|consultar|renovar|saber|ver|assistir|baixar|ativar|usar|tirar|configurar|funciona)\b|passo\s+a\s+passo|saiba\s+como|veja\s+como|aprenda\s+a\s+|dicas?\s+(?:para|de)\s+|guia\s+(?:completo|definitivo|prático)|como\s+(?:usar|ativar|configurar|funciona)\s+o\s+|o\s+que\s+é\s+e\s+como|recursos?\s+(?:escondidos|secretos)|conheça\s+(?:os|as)\s+\d+\s+recursos|^lua\s+hoje\b|fase\s+da\s+lua|horóscopo|مواعيد\s*القطارات|مواعيد\s*قطارات|أسعار\s*الذهب|سعر\s*الذهب|أسعار\s*العملات|سعر\s*الدولار\s*اليوم|مواقيت\s*الصلاة|حالة\s*الطقس\s*اليوم|جدول\s*مواعيد|train\s+(?:schedule|timetable)|gold\s+price\s+today|gold\s+rate\s+today|prayer\s+times|where\s+to\s+watch|what\s+time\s+is\s+|tv\s+channel\s+and\s+live\s+stream|how\s+much\s+does\s+.{1,40}\s+cost|quanto\s+(?:custa|do\s+salário)|best\s+\w+\s+under\s+[\$£€₹]|stocking\s*stuffers|promo\s*code|coupon\s*code|black\s*friday\s*deal|cyber\s*monday\s*deal|deal\s*of\s*the\s*(?:day|week)|best\s*deals?\s*on|best\s+[a-z0-9\s-]{2,24}\s+to\s+buy|where\s+to\s+buy|gift\s+guide|price\s+drop|sponsored\s+content|advertorial|sweepstakes|horoscope|zodiac\s+sign|astrology|lottery\s+numbers|powerball\s+winning|resultado\s+da\s+(?:quina|mega-?sena|lotof[aá]cil|lotomania|dupla\s+sena|timemania)|(?:quina|mega-?sena|lotof[aá]cil)\s+de\s+hoje|concurso\s+\d{3,5}|betting\s+odds|casino\s+bonus|online\s*matches|drummer\s*curse|carols\s*in|lidl\s*écrase|bon\s*plan|code\s*promo|aspirateurs|packout|\bgutschein\b|\brabattcode\b|\bcupom\b|\bdesconto\s*imperdível\b|testamos\s*:|nós\s*testamos|vale\s+o\s+preço|vale\s+a\s+pena\s+comprar|onde\s+comprar|melhores\s+(celulares|notebooks|smartphones|fones|tvs)|melhor\s+(celular|notebook|fone)|review\s*:|tested\s*:|\bhands-on\b|\bunboxing\b|buying\s+guide|worth\s+the\s+price|worth\s+buying|im\s+test\s*:|kaufberatung|preisvergleich|가격\s*비교|가성비\s*추천|언박싱|스펙\s*비교|おすすめ\d+選|手みやげ|ギフトのプロ|絶対に外さない|価格比較|メルマガ|ニュースレター|ポッドキャスト)/i;
 
         // 품질: 유튜브 구독 홍보·쇼츠·개인 재업로드 차단 패턴
         const BAD_VIDEO_TITLE_REGEX = /(subscribe\s*(now|today|here|to\b|for\b)?|\bsubscription\b|don't\s*forget\s*to\s*subscribe|hit\s*the\s*bell|channel\s*trailer|official\s*trailer|\bpromo\b|\bteaser\b|구독과\s*좋아요|구독\s*알림|채널\s*홍보|#shorts\b|\bshorts\b|follow\s*us\s*on|download\s*our\s*app|giveaway|\bcommercial\b|\btv\s*ad\b|\btvc\b)/i;
@@ -1908,6 +1932,10 @@
                 emptyDescFallback: '이 언론사 피드는 별도 기사 요약을 제공하지 않습니다. 아래 [기사 원문]에서 전문을 확인해 주세요.',
                 origSummaryPrefix: '원문 요약:',
                 translated: '자동 번역됨',
+                untranslatedBadge: '🌐 원문',
+                retroBadge: '🕰️ 회고 기사',
+                olderBadge: '📅 이전 보도',
+                olderSectionLabel: '📅 이전·회고 보도 (18시간 이상 경과 또는 회고 기사)',
                 searchPlaceholder: '나라, 뉴스, 사건 검색... (예: 일본, 싱가포르)',
                 kidsSearchPlaceholder: '탐험할 나라 이름을 검색해 보세요! (예: 호주, 이집트)',
                 searching: '🔍 검색 중...',
@@ -2004,6 +2032,10 @@
                 emptyDescFallback: 'This outlet’s feed does not include an article summary. Open the original article below to read the full story.',
                 origSummaryPrefix: 'Original summary:',
                 translated: 'Auto-translated',
+                untranslatedBadge: '🌐 Original',
+                retroBadge: '🕰️ Retrospective',
+                olderBadge: '📅 Earlier Report',
+                olderSectionLabel: '📅 Earlier & Retrospective Coverage (>18h old or archive)',
                 searchPlaceholder: 'Search country, news, or topic...',
                 kidsSearchPlaceholder: 'Search any country to explore! (e.g. Australia, Egypt)',
                 searching: '🔍 Searching...',
@@ -2100,6 +2132,10 @@
                 emptyDescFallback: 'このメディアのフィードには要約が含まれていません。下の「原文を読む」から全文をご覧ください。',
                 origSummaryPrefix: '原文の要約:',
                 translated: '自動翻訳済み',
+                untranslatedBadge: '🌐 原文',
+                retroBadge: '🕰️ 回顧記事',
+                olderBadge: '📅 以前の報道',
+                olderSectionLabel: '📅 以前・回顧報道（18時間以上経過または回顧記事）',
                 searchPlaceholder: '国・ニュース・出来事を検索...',
                 kidsSearchPlaceholder: '探検したい国の名前を検索！（例：オーストラリア）',
                 searching: '🔍 検索中...',
@@ -2196,6 +2232,10 @@
                 emptyDescFallback: '该媒体订阅源未提供文章摘要，请点击下方「阅读原文」查看全文。',
                 origSummaryPrefix: '原文摘要：',
                 translated: '自动翻译',
+                untranslatedBadge: '🌐 原文',
+                retroBadge: '🕰️ 回顾报道',
+                olderBadge: '📅 较早报道',
+                olderSectionLabel: '📅 较早及回顾报道（超过18小时或回顾文章）',
                 searchPlaceholder: '搜索国家、新闻或事件...',
                 kidsSearchPlaceholder: '搜索想要探索的国家名称！',
                 searching: '🔍 正在搜索...',
@@ -2292,6 +2332,10 @@
                 emptyDescFallback: 'Este medio no incluye resumen en su feed. Abre el artículo original abajo para leerlo completo.',
                 origSummaryPrefix: 'Resumen original:',
                 translated: 'Traducido automáticamente',
+                untranslatedBadge: '🌐 Original',
+                retroBadge: '🕰️ Retrospectiva',
+                olderBadge: '📅 Anterior',
+                olderSectionLabel: '📅 Cobertura anterior o retrospectiva (>18h)',
                 searchPlaceholder: 'Buscar país, noticias o temas...',
                 kidsSearchPlaceholder: 'Busca cualquier país para explorar',
                 searching: '🔍 Buscando...',
@@ -2370,7 +2414,11 @@
                 recSetupLabel: '보호자 복구 비밀 단어 (필수 · 4자 이상 · 가족 이름/기념일 등 추측 쉬운 단어 피하기)',
                 recSetupPh: '예: 처음 방문한 해외 도시명, 좋아하는 책 제목 등 (4자 이상)',
                 errRecSecretRequired: 'PIN 분실 시 보호자 인증을 위해 복구 비밀 단어(최소 4자 이상)를 반드시 입력해 주세요.',
-                errRecSecretWeak: 'PIN과 달라야 하며, 가족 호칭(엄마·아빠 등)·생일·날짜 숫자·단순 문자열(1234, abcd)이 포함된 단어는 사용할 수 없습니다.',
+                errRecSecretWeak: 'PIN과 달라야 하며, 날짜 숫자(예: 0101, 20251225)·가족 호칭·단순 문자열이 포함된 단어는 사용할 수 없습니다.',
+                errRecReasonPin: '❌ 설정한 4자리 PIN과 같거나 PIN 숫자가 포함된 비밀 단어는 사용할 수 없습니다.',
+                errRecReasonRepeat: '❌ 같은 문자나 짧은 패턴이 반복되는 비밀 단어는 사용할 수 없습니다.',
+                errRecReasonDate: '❌ 날짜·연도 숫자(예: 0101, 20251225, 2024)가 포함된 비밀 단어는 추측하기 쉬워 사용할 수 없습니다.',
+                errRecReasonWord: '❌ 가족 호칭·기념일·단순 문자열(예: 엄마아빠, 생일, 1234)이 포함된 비밀 단어는 사용할 수 없습니다.',
                 forgotBtn: '🔑 PIN을 잊으셨나요? 보호자 비밀 단어로 복구',
                 recTitle: '🛡️ 보호자·교사 PIN 복구 인증',
                 recDescSecret: '설정 시 등록한 보호자 복구 비밀 단어와 확인 문구("{word}")를 입력하면 키즈 모드를 해제합니다.',
@@ -2453,7 +2501,11 @@
                 recSetupLabel: 'Guardian recovery secret (required · 4+ chars · avoid easy-to-guess names/dates)',
                 recSetupPh: 'e.g. favorite book title or memorable phrase (4+ chars)',
                 errRecSecretRequired: 'Please enter a guardian recovery secret (minimum 4 characters) in case you forget the PIN.',
-                errRecSecretWeak: 'Must differ from your PIN and cannot contain family titles (mom/dad), dates, or trivial sequences (1234, abcd).',
+                errRecSecretWeak: 'Must differ from your PIN and cannot contain dates (e.g. 0101, 20251225), family titles, or trivial sequences.',
+                errRecReasonPin: '❌ Recovery secret cannot match or contain your 4-digit PIN.',
+                errRecReasonRepeat: '❌ Recovery secret cannot consist of repeated characters or patterns.',
+                errRecReasonDate: '❌ Recovery secret cannot contain date or year digits (e.g. 0101, 20251225, 2024).',
+                errRecReasonWord: '❌ Recovery secret cannot contain family titles, anniversary/birthday words, or sequences like 1234/abcd.',
                 forgotBtn: '🔑 Forgot PIN? Recover with guardian secret',
                 recTitle: '🛡️ Parent / Teacher PIN Recovery',
                 recDescSecret: 'Enter your guardian recovery secret and type "{word}" to unlock Kids Mode.',
@@ -2536,7 +2588,11 @@
                 recSetupLabel: '保護者復旧用の秘密の言葉（必須・4文字以上・推測されやすい語は避ける）',
                 recSetupPh: '例：好きな本のタイトルや合言葉（4文字以上）',
                 errRecSecretRequired: 'PIN紛失時の保護者認証のため、秘密の言葉（最低4文字以上）を必ず入力してください。',
-                errRecSecretWeak: 'PINと異なる語にし、家族の呼び名（ママ・パパ等）・日付数字・単純な文字列（1234、abcd等）を含む語は避けてください。',
+                errRecSecretWeak: 'PINと異なる語にし、日付数字（例：0101、20251225）・家族の呼び名・単純な文字列を含む語は避けてください。',
+                errRecReasonPin: '❌ 設定した4桁PINと同じ、またはPIN数字を含む秘密の言葉は使えません。',
+                errRecReasonRepeat: '❌ 同じ文字やパターンの繰り返しは使えません。',
+                errRecReasonDate: '❌ 日付・西暦数字（例：0101、20251225、2024）を含む秘密の言葉は推測されやすいため使えません。',
+                errRecReasonWord: '❌ 家族の呼び名・記念日・単純な文字列（ママ、パパ、1234等）を含む言葉は使えません。',
                 forgotBtn: '🔑 PINを忘れましたか？秘密の言葉で復旧',
                 recTitle: '🛡️ 保護者・先生PIN復旧認証',
                 recDescSecret: '登録した秘密の言葉と確認語（「{word}」）を入力するとキッズモードを解除できます。',
@@ -3035,31 +3091,36 @@
             return false;
         }
 
-        function isWeakRecoverySecret(secret, pin) {
-            // 항목 9: 포함형 약한 비밀 단어 차단 (예: '엄마아빠', '아빠생일', 'mom123', 날짜 숫자 조합 등 모두 거부!)
+        function getWeakRecoverySecretReason(secret, pin) {
+            // 항목 7 & 8: 포함형 약한 비밀 단어 + 날짜/연도 숫자 포함형('기념일0101', '여행20251225' 등) 차단 + 정확한 차단 사유 반환!
             const norm = String(secret || '').trim().toLowerCase();
-            const compact = norm.replace(/[\s\-_.]+/g, '');
-            if (norm.length < 4 || compact.length < 4) return true;
+            const compact = norm.replace(/[\s\-_.\/]+/g, '');
+            if (norm.length < 4 || compact.length < 4) return 'too_short';
             const pinNorm = String(pin || '').trim().toLowerCase();
-            if (pinNorm && (norm === pinNorm || compact === pinNorm || (pinNorm.length >= 4 && compact.includes(pinNorm)))) return true;
-            if (/^(.)\1+$/.test(compact)) return true;
-            if (/^(.{1,2})\1+$/.test(compact)) return true;
-            // 4~8자리 연도·월일·숫자 전용 패턴 차단
-            if (/^(?:19\d\d|20\d\d|0[1-9][0-3]\d|1[0-2][0-3]\d|\d{6}|\d{8})$/.test(compact)) return true;
-            if (/^\d{4,}$/.test(compact) && ('01234567890'.includes(compact) || '9876543210'.includes(compact))) return true;
+            if (pinNorm && (norm === pinNorm || compact === pinNorm || (pinNorm.length >= 4 && compact.includes(pinNorm)))) return 'matches_pin';
+            if (/^(.)\1+$/.test(compact) || /^(.{1,2})\1+$/.test(compact)) return 'repeated';
+            // 8자리 YYYYMMDD, 6자리 YYMMDD, 4자리 연도(19xx/20xx), 4자리 월일(0101~1231) 포함 시 차단!
+            if (/(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])/.test(compact)) return 'contains_date';
+            if (/(?:^|[^\d])\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[^\d]|$)/.test(compact)) return 'contains_date';
+            if (/(?:^|[^\d])(?:19\d\d|20[0-3]\d)(?:[^\d]|$)/.test(compact)) return 'contains_date';
+            if (/(?:^|[^\d])(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[^\d]|$)/.test(compact)) return 'contains_date';
+            if (/^\d{4,}$/.test(compact) && ('01234567890'.includes(compact) || '9876543210'.includes(compact))) return 'contains_weak_word';
             const weakSubstrings = [
-                '엄마', '아빠', '어머니', '아버지', '부모', '할머니', '할아버지', '선생님', '학교', '생일',
+                '엄마', '아빠', '어머니', '아버지', '부모', '할머니', '할아버지', '선생님', '학교', '생일', '기념일',
                 '비밀번호', '비밀단어', '사랑해', '우리집', '키즈', '어린이', '가족',
                 '1234', '0000', '1111', '2222', '9999', 'abcd', 'qwer', 'qwerty', 'asdf',
                 'password', 'passcode', 'admin', 'kids', 'mama', 'papa', 'mommy', 'daddy',
-                'mother', 'father', 'parent', 'teacher', 'school', 'birthday', 'family', 'secret',
-                'ママ', 'パパ', 'おかあさん', 'おとうさん', 'せんせい', 'がっこう', 'たんじょうび', 'パスワード', 'かぞく'
+                'mother', 'father', 'parent', 'teacher', 'school', 'birthday', 'anniversary', 'family', 'secret',
+                'ママ', 'パパ', 'おかあさん', 'おとうさん', 'せんせい', 'がっこう', 'たんじょうび', '記念日', 'パスワード', 'かぞく'
             ];
-            if (weakSubstrings.some(w => compact.includes(w))) return true;
-            // 짧은 영문 취약어 조합 차단 (예: mom123, dad01, momdad, test12)
-            if (/(?:^|[^a-z])(mom|dad|pass|test)(?:[^a-z]|$)/i.test(norm) || /^(?:mom|dad|pass|test){2,}$/i.test(compact)) return true;
-            return false;
+            if (weakSubstrings.some(w => compact.includes(w))) return 'contains_weak_word';
+            if (/(?:^|[^a-z])(mom|dad|pass|test)(?:[^a-z]|$)/i.test(norm) || /^(?:mom|dad|pass|test){2,}$/i.test(compact)) return 'contains_weak_word';
+            return '';
         }
+        function isWeakRecoverySecret(secret, pin) {
+            return Boolean(getWeakRecoverySecretReason(secret, pin));
+        }
+        window.getWeakRecoverySecretReason = getWeakRecoverySecretReason;
         window.isWeakRecoverySecret = isWeakRecoverySecret;
 
         // 항목 8: 계산 폴백 완전 제거 — 보호자 복구 비밀 단어 + 확인 문구 인증만 허용!
@@ -3235,14 +3296,20 @@
                     return;
                 }
                 const recSecretRaw = String((recSetupInput && recSetupInput.value) || '').trim();
-                if (recSecretRaw.length < 4) {
-                    err.innerText = kui.errRecSecretRequired;
-                    if (recSetupInput) recSetupInput.focus();
-                    return;
-                }
-                if (isWeakRecoverySecret(recSecretRaw, pin)) {
-                    err.innerText = kui.errRecSecretWeak;
-                    if (recSetupInput) { recSetupInput.value = ''; recSetupInput.focus(); }
+                const weakReason = getWeakRecoverySecretReason(recSecretRaw, pin);
+                if (weakReason) {
+                    const reasonMsgMap = {
+                        too_short: kui.errRecSecretRequired,
+                        matches_pin: kui.errRecReasonPin || kui.errRecSecretWeak,
+                        repeated: kui.errRecReasonRepeat || kui.errRecSecretWeak,
+                        contains_date: kui.errRecReasonDate || kui.errRecSecretWeak,
+                        contains_weak_word: kui.errRecReasonWord || kui.errRecSecretWeak
+                    };
+                    const msg = reasonMsgMap[weakReason] || kui.errRecSecretWeak;
+                    err.innerText = msg;
+                    showAppToast(msg, true);
+                    if (err.scrollIntoView) err.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (recSetupInput) { recSetupInput.focus(); if (recSetupInput.select) recSetupInput.select(); }
                     return;
                 }
                 clearKidsPinLockState();
@@ -4283,9 +4350,10 @@
         }
         window.cleanArticleDescription = cleanArticleDescription;
 
-        function smartTruncate(text, maxLen = 175) {
+        function smartTruncate(text, maxLen = 175, isTitle = false) {
             let s = stripSummaryBoilerplate(text)
                 .replace(/\.{3,}/g, '…')
+                .replace(/\.{2}$/g, '…')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
             if (!s) return '';
@@ -4294,22 +4362,24 @@
                 let c = String(rawCut || '').trim();
                 const isNonSpacedCjk = (/[\u3040-\u30ff\u4e00-\u9fff]/.test(c) && !/[가-힣]/.test(c) && (c.match(/\s/g) || []).length < 3);
                 if (isNonSpacedCjk) {
-                    const puncIdx = Math.max(c.lastIndexOf('。'), c.lastIndexOf('、'), c.lastIndexOf('，'), c.lastIndexOf('；'));
-                    if (puncIdx > c.length * 0.55) c = c.slice(0, puncIdx);
+                    const puncIdx = Math.max(c.lastIndexOf('。'), c.lastIndexOf('、'), c.lastIndexOf('，'), c.lastIndexOf('；'), c.lastIndexOf(' '));
+                    if (puncIdx > c.length * 0.5) c = c.slice(0, puncIdx);
                 } else {
                     const lastSpace = c.lastIndexOf(' ');
-                    if (lastSpace > c.length * 0.52) c = c.slice(0, lastSpace);
+                    if (lastSpace > c.length * 0.48) c = c.slice(0, lastSpace);
                 }
-                c = c
-                    .replace(/[,;:\-–—(\[{'"‘“「『\s]+$/g, '')
-                    .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|로|와|과|은|는|가|도|a|an|the|of|to|in|for|on|with|and|or|by|at|from|as|into|that|this|is|are|was|were|de|do|da|em|na|no|et|du|la|le|les|des|und|der|die|das)$/gi, '')
-                    .replace(/[,;:\-–—.…\s]+$/g, '')
-                    .trim();
+                for (let pass = 0; pass < 2; pass++) {
+                    c = c
+                        .replace(/[,;:\-–—(\[{'"‘“「『\s]+$/g, '')
+                        .replace(/\s+[A-Za-zÀ-ÖØ-öø-ÿ]$/g, '')
+                        .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|로|와|과|은|는|가|도|a|an|the|of|to|in|for|on|with|and|or|by|at|from|as|into|that|this|is|are|was|were|will|would|could|should|has|have|had|be|been|continue|continues|continued|de|do|da|dos|das|em|na|no|nos|nas|para|com|por|et|du|la|le|les|des|pour|avec|sur|dans|und|der|die|das|den|dem|des|ein|eine|mit|von|zu|für|auf|im|am|an)$/gi, '')
+                        .replace(/[,;:\-–—.…\s]+$/g, '')
+                        .trim();
+                }
                 return c ? (c + '…') : '';
             };
 
             if (s.length <= maxLen) {
-                // 항목 3: 원문 피드가 문장·단어 중간에서 잘려 온 경우(마침표·종결어미 없이 끝남) 반드시 단어 경계 + '…' 정리!
                 if (s.endsWith('…')) {
                     const body = s.slice(0, -1).trim();
                     const endsClean = /[.!?。]$/.test(body);
@@ -4318,13 +4388,16 @@
                 if (/[,;:\-–—(\[{'"‘“]$/.test(s)) {
                     return finalizeClipped(s);
                 }
-                if (s.length >= 28 && !/[.!?。…]$/.test(s)) {
+                // 항목 2: 제목(isTitle=true)은 마침표가 원래 없으므로 정상 헤드라인의 마지막 단어를 자르지 않음!
+                if (isTitle) return s;
+
+                // 요약(isTitle=false): 원문 피드가 문장·단어 중간에서 잘려 온 경우(마침표·종결어미 없이 끝남) 반드시 단어 경계 + '…' 정리!
+                if (s.length >= 18 && !/[.!?。…]$/.test(s)) {
                     const hasKo = /[가-힣]/.test(s);
-                    // '캐나다/다음/중요' 같은 명사 오인 방지 — 실제 한국어 종결어미만 완결 문장으로 인정!
                     const koProperEnd = /(?:습니다|입니다|됩니다|합니다|있습니다|없습니다|했다|됐다|한다|된다|있다|없다|이다|였다|갔다|왔다|봤다|냈다|줬다|받았다|밝혔다|전했다|보도했다|말했다|예정이다|것이다|나타났다|알려졌다|지적했다|강조했다|설명했다|발표했다|결정했다|우려했다|전망이다|평가했다|해요|돼요|있어요|없어요|이에요|예요|네요|군요)[)"'”’」』]?$/.test(s);
                     const hasJaZh = /[\u3040-\u30ff\u4e00-\u9fff]/.test(s) && !hasKo;
                     const jaZhEnd = /(?:ます|です|した|ない|いる|ある|れる|られる|った|だ)[)"'”’」』]?$/.test(s);
-                    if ((hasKo && !koProperEnd) || (hasJaZh && !jaZhEnd) || (!hasKo && !hasJaZh && /[A-Za-z0-9)"'”’]$/.test(s))) {
+                    if ((hasKo && !koProperEnd) || (hasJaZh && !jaZhEnd) || (!hasKo && !hasJaZh && /[A-Za-zÀ-ÖØ-öø-ÿ0-9)"'”’]$/.test(s))) {
                         return finalizeClipped(s);
                     }
                 }
@@ -4332,14 +4405,19 @@
             }
 
             const cut = s.slice(0, maxLen);
-            // 1순위: 온전한 문장 끝(마침표·물음표·느낌표·다.·요.·。)에서 자르기
-            const endMatches = [...cut.matchAll(/(?:[.!?。]|다\.|요\.)(?=\s|$)/g)];
-            if (endMatches.length > 0) {
-                const last = endMatches[endMatches.length - 1];
-                const idx = last.index + last[0].length;
-                if (idx >= maxLen * 0.45) return cut.slice(0, idx).trim();
+            // 1순위: 온전한 문장 끝(약어 Mr./U.S./Dr. 제외)에서 자르기
+            if (!isTitle) {
+                const endMatches = [...cut.matchAll(/(?:[.!?。]|다\.|요\.)(?=\s|$)/g)];
+                for (let mIdx = endMatches.length - 1; mIdx >= 0; mIdx--) {
+                    const m = endMatches[mIdx];
+                    const idx = m.index + m[0].length;
+                    if (idx < maxLen * 0.45) break;
+                    const prefix = cut.slice(Math.max(0, m.index - 8), m.index + 1);
+                    if (/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Sen|Rep|Gov|No|Inc|Ltd|vs|U\.S|U\.K)\.$/i.test(prefix)) continue;
+                    return cut.slice(0, idx).trim();
+                }
             }
-            // 2순위: 단어 중간 절단 금지 — 공백 경계(또는 CJK 구두점) + 끝 조사/전치사 제거 + 말줄임표 '…'
+            // 2순위: 단어 중간 절단 금지 — 공백 경계(또는 CJK 구두점) + 끝 조사/전치사/한글자 잔재 제거 + 말줄임표 '…'
             return finalizeClipped(cut);
         }
         window.smartTruncate = smartTruncate;
@@ -5428,7 +5506,7 @@
             };
             const chunks = await Promise.all(specs.map(async (sp) => {
                 try {
-                    const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(sp.url)}`);
+                    const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(sp.url)}`, 4500);
                     if (!res.ok) return [];
                     const data = await res.json();
                     if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
@@ -5648,29 +5726,31 @@
                 preDiversified.forEach((a, idx) => {
                     if (!isArticleSameLanguage({ title: a.title, description: '', language: a.language }, currentTargetLang)) {
                         toTransIdx.push(idx);
-                        toTransTexts.push(smartTruncate(a.title, 180));
+                        toTransTexts.push(smartTruncate(a.title, 180, true));
                     }
                 });
                 if (toTransTexts.length > 0) {
                     try {
                         const trOut = await translateBatch(toTransTexts, currentTargetLang, 'auto');
                         if (seq !== activeSearchSeq || unifiedSearchInput.value.trim() !== query) return;
-                        await Promise.all(toTransIdx.map(async (newsIdx, k) => {
+                        toTransIdx.forEach((newsIdx, k) => {
                             const orig = preDiversified[newsIdx].title;
-                            let tr = trOut[k] || '';
-                            if (!isActuallyTranslated(orig, tr, currentTargetLang)) {
-                                tr = await translateWithGtx(smartTruncate(orig, 180), currentTargetLang);
-                            }
+                            const tr = trOut[k] || '';
                             if (isActuallyTranslated(orig, tr, currentTargetLang)) {
-                                preDiversified[newsIdx]._displayTitle = postProcessTranslation(tr, orig, currentTargetLang, preDiversified[newsIdx]._resolvedCode);
+                                preDiversified[newsIdx]._displayTitle = smartTruncate(postProcessTranslation(tr, orig, currentTargetLang, preDiversified[newsIdx]._resolvedCode), 180, true);
                             }
-                        }));
+                        });
                     } catch (e) {}
                 }
-                // 항목 7b: 번역 후 2차 동일 사건 중복 제거 + 다국가(국가당 최대 2건) 라운드로빈 최종 5건 확정!
+                // 항목 5a & 7b: 번역 후 2차 동일 사건 중복 제거 + 다국가(국가당 최대 2건) 선별 후 최신순(시간순) 정렬!
                 const cleanNews = primaryEntry
                     ? preDiversified.filter((it, idx, arr) => !arr.slice(0, idx).some(p => areTitlesNearDuplicate(p._displayTitle || p.title, it._displayTitle || it.title))).slice(0, 5)
                     : diversifySearchNews(preDiversified, 5, 2);
+                cleanNews.sort((a, b) => {
+                    const da = parsePubDate(a.pubDate);
+                    const db = parsePubDate(b.pubDate);
+                    return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+                });
 
                 renderUnifiedDropdown(combinedGeo, cleanNews, { loadingNews: false, keywordSuggestions: buildKeywordSuggestions(query) });
             } catch (err) {
@@ -5763,8 +5843,140 @@
             }
         });
 
-        // 항목 2 & 8e: 3D 지구본 네이티브 WebGL GeoJSON 레이어(hotspots-src)로 전환 ->
-        // 좌표 오프셋 0px + 지구본 반대편 자동 완전 가림(베링해/북해/흐린 라벨 원천 해결!)
+        // 항목 3: 3D 지구본 네이티브 WebGL 고해상도 캔버스 핫이슈 배지 + 정밀 반구 가시성 필터
+        // -> 5개국 핫이슈 마커가 지도 위에서 선명하게 구분되고, 지구본 반대편·가장자리 점/라벨은 100% 숨김!
+        let allHotspotFeatures = [];
+        let allSmallCountryFeatures = [];
+        let globeVisibilityRaf = null;
+
+        function computeHemisphereDot(centerLng, centerLat, targetLng, targetLat) {
+            const toRad = Math.PI / 180;
+            const lat1 = centerLat * toRad;
+            const lat2 = targetLat * toRad;
+            const dLng = (targetLng - centerLng) * toRad;
+            return Math.sin(lat1) * Math.sin(lat2) + Math.cos(lat1) * Math.cos(lat2) * Math.cos(dLng);
+        }
+        window.computeHemisphereDot = computeHemisphereDot;
+
+        function createHotspotBadgeImageData(rankNum, labelText, isKids) {
+            const scale = 2;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+            const fontSpec = `800 ${12 * scale}px Inter, "Noto Sans KR", "Hiragino Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.font = fontSpec;
+            const badgeRank = `#${rankNum}`;
+            const rankWidth = ctx.measureText(badgeRank).width;
+            const labelWidth = ctx.measureText(labelText).width;
+            const padX = 10 * scale;
+            const gap = 6 * scale;
+            const pillH = 26 * scale;
+            const ptrH = 7 * scale;
+            const margin = 4 * scale;
+            const rankPillW = Math.max(22 * scale, rankWidth + 10 * scale);
+            const pillW = Math.ceil(padX + rankPillW + gap + labelWidth + padX);
+            canvas.width = pillW + margin * 2;
+            canvas.height = pillH + ptrH + margin * 2;
+
+            ctx.font = fontSpec;
+            ctx.textBaseline = 'middle';
+            const x0 = margin;
+            const y0 = margin;
+            const r = pillH / 2;
+
+            // 부드러운 그림자
+            ctx.save();
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.45)';
+            ctx.shadowBlur = 6 * scale;
+            ctx.shadowOffsetY = 2 * scale;
+
+            // 메인 알약 배경 + 하단 삼각 포인터
+            const fillColor = isKids ? '#059669' : '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(x0 + r, y0);
+            ctx.lineTo(x0 + pillW - r, y0);
+            ctx.arcTo(x0 + pillW, y0, x0 + pillW, y0 + r, r);
+            ctx.arcTo(x0 + pillW, y0 + pillH, x0 + pillW - r, y0 + pillH, r);
+            ctx.lineTo(x0 + pillW / 2 + 6 * scale, y0 + pillH);
+            ctx.lineTo(x0 + pillW / 2, y0 + pillH + ptrH);
+            ctx.lineTo(x0 + pillW / 2 - 6 * scale, y0 + pillH);
+            ctx.lineTo(x0 + r, y0 + pillH);
+            ctx.arcTo(x0, y0 + pillH, x0, y0 + r, r);
+            ctx.arcTo(x0, y0, x0 + r, y0, r);
+            ctx.closePath();
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+            ctx.restore();
+
+            // 선명한 흰색 테두리
+            ctx.lineWidth = 2.2 * scale;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // 순위 배지 (#1 ~ #5)
+            const rx = x0 + padX - 2 * scale;
+            const ry = y0 + 4 * scale;
+            const rh = pillH - 8 * scale;
+            const rr = rh / 2;
+            ctx.beginPath();
+            ctx.moveTo(rx + rr, ry);
+            ctx.lineTo(rx + rankPillW - rr, ry);
+            ctx.arcTo(rx + rankPillW, ry, rx + rankPillW, ry + rr, rr);
+            ctx.arcTo(rx + rankPillW, ry + rh, rx + rankPillW - rr, ry + rh, rr);
+            ctx.lineTo(rx + rr, ry + rh);
+            ctx.arcTo(rx, ry + rh, rx, ry + rr, rr);
+            ctx.arcTo(rx, ry, rx + rr, ry, rr);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.fillStyle = fillColor;
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeRank, rx + rankPillW / 2, y0 + pillH / 2 + 0.5 * scale);
+
+            // 국가명 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.fillText(labelText, rx + rankPillW + gap, y0 + pillH / 2 + 0.5 * scale);
+
+            return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
+        }
+
+        function syncVisibleGlobeFeatures() {
+            if (!map) return;
+            const center = map.getCenter();
+            const zoom = map.getZoom();
+            // 항목 3: 지구본 투영 지평선(cos ≈ 0.26)보다 안쪽(0.34)만 노출 -> 뒷면·가장자리 점/라벨 완전 차단!
+            const minDot = zoom >= 3.8 ? 0.16 : 0.34;
+
+            const hsSrc = map.getSource('hotspots-src');
+            if (hsSrc) {
+                const visibleHs = allHotspotFeatures.filter(f => {
+                    const [lng, lat] = f.geometry.coordinates;
+                    return computeHemisphereDot(center.lng, center.lat, lng, lat) >= minDot;
+                });
+                hsSrc.setData({ type: 'FeatureCollection', features: visibleHs });
+                window._visibleHotspotCodes = visibleHs.map(f => f.properties.code);
+            }
+
+            const smallSrc = map.getSource('small-countries-src');
+            if (smallSrc && allSmallCountryFeatures.length > 0) {
+                const visibleSmall = allSmallCountryFeatures.filter(f => {
+                    const [lng, lat] = f.geometry.coordinates;
+                    return computeHemisphereDot(center.lng, center.lat, lng, lat) >= minDot;
+                });
+                smallSrc.setData({ type: 'FeatureCollection', features: visibleSmall });
+            }
+        }
+
+        function scheduleGlobeVisibilitySync() {
+            if (globeVisibilityRaf) return;
+            globeVisibilityRaf = requestAnimationFrame(() => {
+                globeVisibilityRaf = null;
+                syncVisibleGlobeFeatures();
+            });
+        }
+
         function hideHotspotHoverCard() {
             const card = document.getElementById('hotspot-hover-card');
             if (card) card.classList.remove('show');
@@ -5804,7 +6016,7 @@
                 if (!isNaN(dt.getTime())) updLabel = formatUnifiedDateTime(dt);
             }
 
-            const features = sourceItems.map((hs, idx) => {
+            allHotspotFeatures = sourceItems.map((hs, idx) => {
                 const cc = (hs.code || '').toUpperCase();
                 const entry = cc ? getCountryEntry(cc) : null;
                 const lng = (entry && typeof entry.capLng === 'number') ? entry.capLng : Number(hs.lng);
@@ -5815,6 +6027,16 @@
                 const cardTitle = hs._translatedTitle || hs.title || '';
                 const cardMeta = isKids ? ui.kidsTop5Meta : (updLabel ? `${ui.top5UpdatedPrefix} ${updLabel}` : ui.top5Meta);
                 const cardCta = isKids ? ui.kidsHotspotClickHint : ui.hotspotClickHint;
+
+                // 2x Retina 캔버스 배지 이미지 등록 (한글/일본어/영문 선명 렌더링 + 눈에 띄는 레드/에메랄드 필!)
+                const badgeIcon = `hs-badge-${isKids ? 'k' : 's'}-${idx + 1}-${currentTargetLang}-${cc}`;
+                try {
+                    const imgData = createHotspotBadgeImageData(idx + 1, locName, isKids);
+                    if (imgData) {
+                        if (map.hasImage(badgeIcon)) map.removeImage(badgeIcon);
+                        map.addImage(badgeIcon, imgData, { pixelRatio: 2 });
+                    }
+                } catch (e) {}
 
                 window.hotspotElements.push({
                     code: cc, name: locName, lat, lng,
@@ -5830,16 +6052,15 @@
                     geometry: { type: 'Point', coordinates: [lng, lat] },
                     properties: {
                         code: cc, lat, lng, isKids,
-                        color: isKids ? '#10b981' : '#ef4444',
+                        rank: idx + 1,
+                        badgeIcon,
+                        color: isKids ? '#059669' : '#dc2626',
                         pillText, cardHead, cardTitle, cardMeta, cardCta
                     }
                 };
             });
 
-            const hsSrc = map.getSource('hotspots-src');
-            if (hsSrc) {
-                hsSrc.setData({ type: 'FeatureCollection', features });
-            }
+            syncVisibleGlobeFeatures();
         }
 
         // ==========================================================================
@@ -5870,16 +6091,16 @@
                 'paint': { 'line-color': 'rgba(147, 197, 253, 0.92)', 'line-width': 2.2 }, 'filter': ['==', 'name', '']
             });
 
-            // P1: 작은 나라/도시국가(싱가포르, 홍콩, 몰타, 몰디브 등) 전용 클릭 핀 레이어
+            // P1: 작은 나라/도시국가(싱가포르, 홍콩, 몰타, 몰디브 등) 전용 클릭 핀 레이어 (전면 반구 필터 적용!)
             if (typeof localNewsData !== 'undefined') {
-                const smallFeatures = SMALL_COUNTRY_PIN_CODES
+                allSmallCountryFeatures = SMALL_COUNTRY_PIN_CODES
                     .filter(cc => localNewsData[cc] && typeof localNewsData[cc].capLat === 'number')
                     .map(cc => ({
                         type: 'Feature',
                         geometry: { type: 'Point', coordinates: [localNewsData[cc].capLng, localNewsData[cc].capLat] },
                         properties: { code: cc, label: `${countryCodeToFlag(cc)} ${getLocalizedCountryName(cc, localNewsData[cc].enName)}` }
                     }));
-                map.addSource('small-countries-src', { type: 'geojson', data: { type: 'FeatureCollection', features: smallFeatures } });
+                map.addSource('small-countries-src', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
                 map.addLayer({
                     id: 'small-countries-pins', type: 'circle', source: 'small-countries-src',
                     paint: {
@@ -5915,23 +6136,23 @@
                 });
             }
 
-            // 항목 2 & 8e: 3D 지구본 네이티브 WebGL 핫이슈 레이어 (정확한 좌표 고정 + 반대편 자동 가림!)
+            // 항목 3: 3D 지구본 네이티브 WebGL 핫이슈 레이어 (글로우 점 + 2x Retina 캔버스 배지 + 뒷면 완전 숨김!)
             map.addSource('hotspots-src', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
             map.addLayer({
                 id: 'hotspots-halo', type: 'circle', source: 'hotspots-src',
                 paint: {
-                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 13, 4, 17, 7, 20],
+                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 16, 4, 21, 7, 24],
                     'circle-color': ['get', 'color'],
-                    'circle-opacity': 0.28,
+                    'circle-opacity': 0.34,
                     'circle-pitch-alignment': 'viewport'
                 }
             });
             map.addLayer({
                 id: 'hotspots-dots', type: 'circle', source: 'hotspots-src',
                 paint: {
-                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 7, 4, 9, 7, 11],
+                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 7.5, 4, 9.5, 7, 11.5],
                     'circle-color': ['get', 'color'],
-                    'circle-stroke-width': 2.5,
+                    'circle-stroke-width': 2.6,
                     'circle-stroke-color': '#ffffff',
                     'circle-pitch-alignment': 'viewport'
                 }
@@ -5939,18 +6160,12 @@
             map.addLayer({
                 id: 'hotspots-labels', type: 'symbol', source: 'hotspots-src',
                 layout: {
-                    'text-field': ['get', 'pillText'],
-                    'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11.5, 4, 13],
-                    'text-offset': [0, -1.55],
-                    'text-anchor': 'bottom',
-                    'text-allow-overlap': true,
-                    'text-ignore-placement': true
-                },
-                paint: {
-                    'text-color': '#ffffff',
-                    'text-halo-color': 'rgba(15, 23, 42, 0.92)',
-                    'text-halo-width': 2.2,
-                    'text-halo-blur': 0.5
+                    'icon-image': ['get', 'badgeIcon'],
+                    'icon-anchor': 'bottom',
+                    'icon-offset': [0, -10],
+                    'icon-allow-overlap': true,
+                    'icon-ignore-placement': true,
+                    'symbol-z-order': 'source'
                 }
             });
             ['hotspots-dots', 'hotspots-labels'].forEach(layerId => {
@@ -5987,21 +6202,28 @@
                     }
                 });
             });
+            map.on('move', scheduleGlobeVisibilitySync);
+            map.on('zoom', scheduleGlobeVisibilitySync);
+            map.on('rotate', scheduleGlobeVisibilitySync);
             map.on('dragstart', hideHotspotHoverCard);
             map.on('zoomstart', hideHotspotHoverCard);
+            syncVisibleGlobeFeatures();
 
-            // 항목 1 & 6: 단일 권위 스냅샷(hotspots.json) 고정 — 5분 캐시버스터로 Actions 갱신 즉시 반영!
+            // 항목 1 & 6: 단일 권위 스냅샷(hotspots.json) 고정 — 5분 캐시버스터 + ?debugStale=1 낡음 경고 검증 지원!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
                 const cacheBucket = Math.floor(Date.now() / 300000);
-                fetch(`hotspots.json?v=20261219a&t=${cacheBucket}`)
+                fetch(`hotspots.json?v=20261219b&t=${cacheBucket}`)
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
                         const rawItems = Array.isArray(raw) ? raw : (raw.items || []);
                         const cleanItems = rawItems.filter(hs => hs && hs.title && !PROMO_NOISE_REGEX.test(hs.title));
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const debugStale = urlParams.get('debugStale') === '1';
+                        const rawUpdatedAt = (!Array.isArray(raw) && raw.updatedAt) ? raw.updatedAt : '';
                         hotspotsPayload = {
-                            updatedAt: (!Array.isArray(raw) && raw.updatedAt) ? raw.updatedAt : '',
+                            updatedAt: debugStale ? new Date(Date.now() - 7.5 * 3600 * 1000).toISOString() : rawUpdatedAt,
                             scheduleHours: (!Array.isArray(raw) && raw.scheduleHours) ? raw.scheduleHours : 6,
                             criteria: (!Array.isArray(raw) && raw.criteria) ? raw.criteria : '',
                             items: cleanItems.slice(0, 5)
@@ -6375,6 +6597,20 @@
         };
         const PURE_POLITICS_REGEX = /(\bparliament\b|\bsenate\b|\bcongress\b|\belection\b|\bpresident\b|\bprime\s*minister\b|\bminister\b|\bgovernment\b|\bbudget\b|\btariff\b|\btax\b|\bbundestag\b|대통령|국회|여당|야당|총선|대선|장관|정당|외교|정상회담|특검|국무회의|首相|国会|自民|衆院|参院|gouvernement|macron|lula|bundesregierung)/i;
 
+        // 항목 4: 2012년 아베 회고 칼럼·연재물·과거 회고 기사 판별 (최신 속보와 명확 분리!)
+        function isRetrospectiveArticle(article) {
+            const title = String((article && article.title) || '');
+            const desc = String((article && article.description) || '');
+            const combined = `${title} ${desc}`;
+            if (/[①②③④⑤⑥⑦⑧⑨⑩]|への道[①-⑩]|知られざる歴史|その舞台裏|舞台裏に迫る|100年の|50年の|連載/.test(combined)) return true;
+            if (/^\s*(?:19\d{2}|200\d|201\d)\s*[년年]/.test(desc.trim())) return true;
+            if (/\b(?:19\d{2}|200\d|201\d)\s*[년年]/.test(title)) return true;
+            if (/\b(?:on\s+this\s+day|years?\s+ago\s+today|from\s+the\s+archive|retrospective|looking\s+back\s+at\s+(?:19|200|201)\d)\b/i.test(combined)) return true;
+            if (/(?:회고|당시|년\s*전\s*오늘|아카이브)/.test(title)) return true;
+            return false;
+        }
+        window.isRetrospectiveArticle = isRetrospectiveArticle;
+
         function scoreArticle(article, countryCode, entry, isIsolated) {
             const title = String(article.title || '');
             const desc = String(article.description || '');
@@ -6382,19 +6618,21 @@
             const cats = Array.isArray(article.category) ? article.category.map(c => String(c).toLowerCase()) : [];
 
             const { ageHours } = formatArticleDateAndRelative(article.pubDate);
-            // 항목 5: 종합 뉴스는 최근 72시간(3일) 이내 기사 우선·노출 기준 통일 (중국 CGTN 등 4~5일 지난 구기사 혼입 차단!)
+            // 항목 4 & 5: 종합 뉴스는 최근 72시간 이내 기사 허용, 18시간 이내 최신 보도 최우선 + 회고/연재 칼럼 강하게 후순위!
             const hasActiveRss = Boolean(entry && entry.rssFeeds && entry.rssFeeds[currentCategory] && entry.rssFeeds[currentCategory].length > 0);
             const maxAgeHours = currentCategory === 'general' ? (hasActiveRss ? 72 : 24 * 7) : (24 * 14);
             if (ageHours > maxAgeHours) return -999;
 
             let score = 0;
-            if (ageHours <= 3) score += 52;
-            else if (ageHours <= 6) score += 44;
-            else if (ageHours <= 12) score += 34;
-            else if (ageHours <= 24) score += 24;
-            else if (ageHours <= 48) score += 10;
-            else if (ageHours <= 72) score -= 4;
-            else score -= 28;
+            if (isRetrospectiveArticle(article)) score -= 65;
+            if (ageHours <= 3) score += 56;
+            else if (ageHours <= 6) score += 48;
+            else if (ageHours <= 12) score += 38;
+            else if (ageHours <= 18) score += 28;
+            else if (ageHours <= 24) score += 6;
+            else if (ageHours <= 48) score -= 8;
+            else if (ageHours <= 72) score -= 20;
+            else score -= 36;
 
             const countries = Array.isArray(article.country) ? article.country.filter(c => c && c.toLowerCase() !== 'world') : [];
             if (!isIsolated && countries.length > 2) return -999;
@@ -6515,7 +6753,7 @@
             const requests = feeds.map(async (feed) => {
                 try {
                     const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-                    const res = await fetch(url);
+                    const res = await fetchWithTimeout(url, 4500);
                     if (!res.ok) return [];
                     const data = await res.json();
                     if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
@@ -6559,10 +6797,12 @@
             if (currentCategory === 'technology') categoryParam = '&category=technology,science';
 
             const queryLatest = async (params) => {
-                const res = await fetch(`https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}${params}&removeduplicate=1`);
-                if (!res.ok) return [];
-                const data = await res.json();
-                return (data && Array.isArray(data.results)) ? data.results : [];
+                try {
+                    const res = await fetchWithTimeout(`https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}${params}&removeduplicate=1`, 4500);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    return (data && Array.isArray(data.results)) ? data.results : [];
+                } catch (e) { return []; }
             };
 
             try {
@@ -6661,7 +6901,7 @@
 
         async function fetchLatestOfficialUpload(playlistId, countryCode = '', entry = null) {
             const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails,snippet&playlistId=${encodeURIComponent(playlistId)}&maxResults=16&key=${YOUTUBE_API_KEY}`;
-            const plRes = await fetch(plUrl);
+            const plRes = await fetchWithTimeout(plUrl, 4500);
             if (!plRes.ok) return null;
             const plData = await plRes.json();
             if (!plData.items || plData.items.length === 0) return null;
@@ -6868,15 +7108,15 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (항목 2·4: 버전 관리 캐시 v4 + 구버전 자동 무효화 + 3단계 폴백!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v4';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v5';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         let transCacheSaveTimer = null;
 
         (function hydrateTranslationCache() {
             try {
-                // 항목 4: 교정 규칙 버전 갱신 시 옛 캐시(v1/v2/v3) 자동 삭제해 고착된 오역(예: '영국 노동당') 원천 무효화!
-                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3'].forEach(oldKey => {
+                // 항목 1·4: 교정·절단 규칙 버전 갱신 시 옛 캐시(v1~v4) 자동 삭제해 고착된 오역·잘린 제목 원천 무효화!
+                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4'].forEach(oldKey => {
                     try { localStorage.removeItem(oldKey); } catch (e) {}
                 });
                 const raw = JSON.parse(localStorage.getItem(WMI_TRANS_CACHE_KEY) || '{}');
@@ -6910,14 +7150,24 @@
             scheduleTranslationCacheSave();
         }
 
+        async function fetchWithTimeout(url, timeoutMs = 4500, options = {}) {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+            try {
+                return await fetch(url, ctrl ? { ...options, signal: ctrl.signal } : options);
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
         async function runWithConcurrency(items, limit, workerFn) {
             const queue = [...items];
             const runners = Array.from({ length: Math.min(limit, queue.length) }, async (_, workerIdx) => {
-                if (workerIdx > 0) await new Promise(r => setTimeout(r, workerIdx * 75));
+                if (workerIdx > 0) await new Promise(r => setTimeout(r, workerIdx * 45));
                 while (queue.length > 0) {
                     const item = queue.shift();
                     await workerFn(item);
-                    if (queue.length > 0) await new Promise(r => setTimeout(r, 65));
+                    if (queue.length > 0) await new Promise(r => setTimeout(r, 35));
                 }
             });
             await Promise.all(runners);
@@ -6928,7 +7178,7 @@
             if (!raw) return '';
             try {
                 const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(raw.slice(0, 900))}`;
-                const res = await fetch(url);
+                const res = await fetchWithTimeout(url, 3800);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 if (Array.isArray(data) && Array.isArray(data[0])) {
@@ -6936,8 +7186,8 @@
                     if (joined && isActuallyTranslated(raw, joined, targetLang)) return joined;
                 }
             } catch (e) {
-                if (attempt < 2) {
-                    await new Promise(r => setTimeout(r, 320 * (attempt + 1) + Math.floor(Math.random() * 180)));
+                if (attempt < 1) {
+                    await new Promise(r => setTimeout(r, 240 + Math.floor(Math.random() * 140)));
                     return translateWithGtx(raw, targetLang, attempt + 1);
                 }
             }
@@ -7001,7 +7251,7 @@
             if (src.split('-')[0] === mmTarget.split('-')[0]) return text;
             try {
                 const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${encodeURIComponent(src + '|' + mmTarget)}`;
-                const res = await fetch(url);
+                const res = await fetchWithTimeout(url, 3800);
                 if (!res.ok) return text;
                 const data = await res.json();
                 const out = data && data.responseStatus === 200 && data.responseData && data.responseData.translatedText;
@@ -7028,13 +7278,13 @@
             }
             if (pending.length === 0) return results;
 
-            // 1차: Google Translate dict-chrome-ex 배치 API (CORS=* 지원, 안전 청크 4개 이하)
+            // 항목 1 & 5c: 1~2회 병렬 배치 호출(최대 10건/2400자)로 429 폭주 차단 + 로딩 시간 대폭 단축!
             const chunks = [];
             let current = [];
             let currentLen = 0;
             for (const item of pending) {
                 const encLen = encodeURIComponent(item.text).length + 3;
-                if (current.length > 0 && (currentLen + encLen > 1100 || current.length >= 4)) {
+                if (current.length > 0 && (currentLen + encLen > 2400 || current.length >= 10)) {
                     chunks.push(current);
                     current = [];
                     currentLen = 0;
@@ -7045,11 +7295,11 @@
             if (current.length > 0) chunks.push(current);
 
             const failedAfterTier1 = [];
-            for (const chunk of chunks) {
+            await runWithConcurrency(chunks, 2, async (chunk) => {
                 try {
                     const qParams = chunk.map(it => `q=${encodeURIComponent(it.text)}`).join('&');
                     const url = `https://translate.googleapis.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${encodeURIComponent(targetLang)}&${qParams}`;
-                    const res = await fetch(url);
+                    const res = await fetchWithTimeout(url, 4500);
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     const data = await res.json();
                     let translatedArr = [];
@@ -7074,12 +7324,12 @@
                 } catch (e) {
                     failedAfterTier1.push(...chunk);
                 }
-            }
+            });
 
-            // 2차 폴백: Google Translate gtx 개별 엔드포인트 (동시성 2 스로틀링 + 최대 2회 재시도)
+            // 2차 폴백: Google Translate gtx (타임아웃 3.8초, 동시성 3, 최대 1회 재시도로 폭주 방지!)
             const failedAfterTier2 = [];
             if (failedAfterTier1.length > 0) {
-                await runWithConcurrency(failedAfterTier1, 2, async (item) => {
+                await runWithConcurrency(failedAfterTier1, 3, async (item) => {
                     const out = await translateWithGtx(item.text, targetLang);
                     if (out && isActuallyTranslated(item.text, out, targetLang)) {
                         results[item.idx] = out;
@@ -7090,9 +7340,9 @@
                 });
             }
 
-            // 3차 폴백: MyMemory API (동시성 2 스로틀링)
+            // 3차 폴백: MyMemory API (타임아웃 3.8초, 동시성 3)
             if (failedAfterTier2.length > 0) {
-                await runWithConcurrency(failedAfterTier2, 2, async (item) => {
+                await runWithConcurrency(failedAfterTier2, 3, async (item) => {
                     const out = await translateWithMyMemory(item.text, targetLang, srcHint);
                     if (isActuallyTranslated(item.text, out, targetLang)) {
                         results[item.idx] = out;
@@ -7216,13 +7466,13 @@
                 const sourceMode = textNewsResult.sourceMode || 'collected_api';
 
                 const prepared = rawArticles.map((raw) => {
-                    const origTitle = decodeHtmlEntities(String(raw.title || '').trim());
+                    const origTitle = normalizeEllipsis(decodeHtmlEntities(String(raw.title || '').trim()));
                     const origDesc = cleanArticleDescription(raw.description || '', origTitle);
                     const sameLang = isArticleSameLanguage(raw, currentTargetLang);
                     return {
                         raw, origTitle, origDesc, sameLang,
-                        titleSrc: smartTruncate(origTitle, 200),
-                        descSrc: smartTruncate(origDesc, 320)
+                        titleSrc: smartTruncate(origTitle, 200, true),
+                        descSrc: smartTruncate(origDesc, 300, false)
                     };
                 });
 
@@ -7235,7 +7485,7 @@
                     const vidSameLang = isArticleSameLanguage({ title: cleanVidTitle, description: '' }, currentTargetLang);
                     if (!vidSameLang) {
                         videoTitleSlot = batchStrings.length;
-                        batchStrings.push(smartTruncate(cleanVidTitle, 180));
+                        batchStrings.push(smartTruncate(cleanVidTitle, 180, true));
                         batchSlots.push({ idx: -1, field: 'videoTitle' });
                     }
                 }
@@ -7256,10 +7506,7 @@
                 if (reqId !== currentRequestId) return;
 
                 if (videoTitleSlot >= 0 && videoData && videoData.videoTitle) {
-                    let trVid = translatedOutputs[videoTitleSlot] || '';
-                    if (!isActuallyTranslated(videoData.videoTitle, trVid, currentTargetLang)) {
-                        trVid = await translateWithGtx(videoData.videoTitle, currentTargetLang);
-                    }
+                    const trVid = translatedOutputs[videoTitleSlot] || '';
                     if (isActuallyTranslated(videoData.videoTitle, trVid, currentTargetLang)) {
                         videoData.translatedVideoTitle = normalizeEllipsis(postProcessTranslation(trVid, videoData.videoTitle, currentTargetLang, countryCode));
                     }
@@ -7271,31 +7518,6 @@
                     if (slot.field === 'title') transTitleMap[slot.idx] = translatedOutputs[k] || '';
                     else if (slot.field === 'desc') transDescMap[slot.idx] = translatedOutputs[k] || '';
                 });
-
-                // 항목 2: 제목 또는 요약이 미번역된 항목은 스로틀된 gtx + MyMemory로 1회 추가 보강 (패널 전체 원문 노출 & 영어 요약 혼입 원천 방지!)
-                const retryTasks = [];
-                prepared.forEach((p, idx) => {
-                    if (p.sameLang) return;
-                    if (!isActuallyTranslated(p.origTitle, transTitleMap[idx] || '', currentTargetLang)) {
-                        retryTasks.push({ idx, field: 'title', src: p.titleSrc, orig: p.origTitle, hint: p.raw.language || localLangCode });
-                    }
-                    if (p.descSrc && !isActuallyTranslated(p.origDesc, transDescMap[idx] || '', currentTargetLang)) {
-                        retryTasks.push({ idx, field: 'desc', src: p.descSrc, orig: p.origDesc, hint: p.raw.language || localLangCode });
-                    }
-                });
-                if (retryTasks.length > 0) {
-                    await runWithConcurrency(retryTasks, 2, async (task) => {
-                        let out = await translateWithGtx(task.src, currentTargetLang);
-                        if (!isActuallyTranslated(task.orig, out, currentTargetLang)) {
-                            out = await translateWithMyMemory(task.src, currentTargetLang, task.hint);
-                        }
-                        if (isActuallyTranslated(task.orig, out, currentTargetLang)) {
-                            if (task.field === 'title') transTitleMap[task.idx] = out;
-                            else transDescMap[task.idx] = out;
-                        }
-                    });
-                }
-                if (reqId !== currentRequestId) return;
 
                 const processedArticles = prepared.map((p, idx) => {
                     let finalTitle = p.origTitle;
@@ -7310,22 +7532,23 @@
                         const descTranslated = p.descSrc ? isActuallyTranslated(p.origDesc, tDesc, currentTargetLang) : true;
 
                         if (titleTranslated && descTranslated) {
-                            finalTitle = normalizeEllipsis(postProcessTranslation(tTitle, p.origTitle, currentTargetLang, countryCode));
-                            finalDesc = p.descSrc ? postProcessTranslation(tDesc, p.origDesc, currentTargetLang, countryCode) : '';
+                            finalTitle = smartTruncate(postProcessTranslation(tTitle, p.origTitle, currentTargetLang, countryCode), 180, true);
+                            finalDesc = p.descSrc ? smartTruncate(postProcessTranslation(tDesc, p.origDesc, currentTargetLang, countryCode), 175, false) : '';
                             wasTranslated = true;
                         } else if (titleTranslated && p.descSrc && !descTranslated) {
-                            // 항목 2: 요약 번역이 끝내 실패한 경우 '자동 번역됨' 배지를 붙이지 않고 원문 요약임을 명시!
-                            finalTitle = normalizeEllipsis(postProcessTranslation(tTitle, p.origTitle, currentTargetLang, countryCode));
+                            // 항목 1: 요약 번역이 실패한 경우 '자동 번역됨' 배지를 붙이지 않고 원문 요약임을 명시!
+                            finalTitle = smartTruncate(postProcessTranslation(tTitle, p.origTitle, currentTargetLang, countryCode), 180, true);
                             finalDesc = '';
                             wasTranslated = false;
                             descUntranslated = true;
                         } else {
-                            finalTitle = normalizeEllipsis(p.origTitle);
-                            finalDesc = p.origDesc;
+                            finalTitle = smartTruncate(p.origTitle, 180, true);
+                            finalDesc = p.origDesc ? smartTruncate(p.origDesc, 175, false) : '';
                             wasTranslated = false;
                         }
                     } else {
-                        finalTitle = normalizeEllipsis(p.origTitle);
+                        finalTitle = smartTruncate(p.origTitle, 180, true);
+                        finalDesc = p.origDesc ? smartTruncate(p.origDesc, 175, false) : '';
                     }
 
                     return {
@@ -7333,8 +7556,10 @@
                         description: finalDesc,
                         originalTitle: p.origTitle,
                         originalDescription: p.origDesc,
+                        sameLang: p.sameLang,
                         wasTranslated,
                         descUntranslated,
+                        isRetrospective: isRetrospectiveArticle(p.raw),
                         isRss: Boolean(p.raw._fromRss),
                         link: p.raw.link,
                         pubDate: p.raw.pubDate,
@@ -7717,8 +7942,8 @@
                     freshEl.style.display = 'inline-flex';
                 }
 
-                const cardsHtml = articles.map((art, idx) => {
-                    const { dateStr: rawDateStr, relStr: rawRelStr } = formatArticleDateAndRelative(art.pubDate);
+                const renderArticleCard = (art, idx, isSecondary = false) => {
+                    const { dateStr: rawDateStr, relStr: rawRelStr, ageHours } = formatArticleDateAndRelative(art.pubDate);
                     const precision = art.isRss ? detectTimestampPrecision(art.pubDate) : 'collected';
                     let timeKindTag = ui.collTimeTag;
                     let displayDateStr = rawDateStr;
@@ -7735,19 +7960,25 @@
                             timeKindTag = ui.pubTimeTag;
                         }
                     }
-                    const descText = art.description ? smartTruncate(art.description, 175) : '';
-                    const origDescText = art.originalDescription ? smartTruncate(art.originalDescription, 175) : '';
+                    const descText = art.description ? smartTruncate(art.description, 175, false) : '';
+                    const origDescText = art.originalDescription ? smartTruncate(art.originalDescription, 175, false) : '';
                     const safeLink = sanitizeUrl(art.link);
                     const origBoxId = `article-orig-${idx}`;
+                    const showUntranslatedPill = !art.sameLang && !art.wasTranslated;
+                    const oldOrRetroPill = art.isRetrospective
+                        ? `<span class="article-old-pill">${escapeHtml(ui.retroBadge || '🕰️ 회고 기사')}</span>`
+                        : (ageHours > 18 ? `<span class="article-old-pill">${escapeHtml(ui.olderBadge || '📅 이전 보도')}</span>` : '');
 
                     return `
-                    <article class="article-box${idx === 0 ? ' lead-article' : ''}">
+                    <article class="article-box${!isSecondary && idx === 0 ? ' lead-article' : ''}">
                         <div class="article-meta-row">
                             <div class="article-source-meta">
                                 <span class="article-source-name">${escapeHtml(art.sourceDisplay)}</span>
                                 ${displayDateStr ? `<span class="article-date-str">· ${escapeHtml(timeKindTag)} ${escapeHtml(displayDateStr)}</span>` : ''}
                                 ${displayRelStr ? `<span class="article-rel-badge">${escapeHtml(displayRelStr)}</span>` : ''}
+                                ${oldOrRetroPill}
                                 ${art.wasTranslated ? `<span class="article-trans-pill">${escapeHtml(ui.translated)}</span>` : ''}
+                                ${showUntranslatedPill ? `<span class="article-orig-pill">${escapeHtml(ui.untranslatedBadge || '🌐 원문')}</span>` : ''}
                             </div>
                             ${art.wasTranslated ? `<button class="toggle-btn" type="button" onclick="toggleOriginalText(this, '${origBoxId}')">${escapeHtml(ui.toggleOriginal)}</button>` : ''}
                         </div>
@@ -7756,7 +7987,7 @@
                             ? `<div class="article-desc">${escapeHtml(descText)}</div>`
                             : (art.descUntranslated && origDescText
                                 ? `<div class="article-desc desc-empty-fallback">${escapeHtml(ui.origSummaryPrefix || 'Original:')} ${escapeHtml(origDescText)}</div>`
-                                : `<div class="article-desc desc-empty-fallback">${escapeHtml(ui.emptyDescFallback || '')}</div>`)
+                                : '')
                         }
                         ${art.wasTranslated ? `
                         <div class="article-original" id="${origBoxId}">
@@ -7767,9 +7998,25 @@
                             <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="article-link">${escapeHtml(ui.readMore)}</a>
                         </div>
                     </article>`;
-                }).join('');
+                };
 
-                textContainer.innerHTML = `<div class="articles-list">${cardsHtml}</div>`;
+                // 항목 4: 18시간 이내 최신 뉴스와 18시간 초과·회고 기사를 명확히 분리!
+                const freshList = [];
+                const olderList = [];
+                articles.forEach((art, idx) => {
+                    const { ageHours } = formatArticleDateAndRelative(art.pubDate);
+                    if (art.isRetrospective || ageHours > 18) olderList.push({ art, idx });
+                    else freshList.push({ art, idx });
+                });
+
+                let listHtml = freshList.map(({ art, idx }) => renderArticleCard(art, idx, false)).join('');
+                if (olderList.length > 0) {
+                    if (freshList.length > 0) {
+                        listHtml += `<div class="articles-section-divider">${escapeHtml(ui.olderSectionLabel || '📅 이전·회고 보도')}</div>`;
+                    }
+                    listHtml += olderList.map(({ art, idx }) => renderArticleCard(art, idx, freshList.length > 0)).join('');
+                }
+                textContainer.innerHTML = `<div class="articles-list">${listHtml}</div>`;
             } else {
                 // P0 항목 3: 현지 기사가 없을 때 무관한 인접 지역 기사 대신 나라 정보 카드로 대체!
                 textIndicator.style.display = 'none';
@@ -7816,7 +8063,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261219a';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261219b';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
