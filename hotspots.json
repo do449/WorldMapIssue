@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T16:40:00Z",
+  "updatedAt": "2026-12-19T04:00:39Z",
   "criteria": "Top global headline coverage frequency (updated every 6h via GitHub Actions; press-release wires, newsletters, and promos excluded)",
   "items": [
     {
@@ -7,45 +7,48 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "How Trump’s Immigration Policies Slowed U.S. Population Growth",
-      "titleKo": "트럼프 행정부 이민 정책, 미국 인구 증가세 둔화 영향 분석",
-      "titleJa": "トランプ政権の移民政策、米国の人口増加鈍化に与えた影響を分析"
+      "title": "A promise to America is a promise to veterans",
+      "titleKo": "미국에 대한 약속은 퇴역군인에 대한 약속입니다",
+      "titleJa": "アメリカとの約束は退役軍人への約束である",
+      "mentions": 6
     },
     {
+      "name": "영국",
+      "code": "GB",
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "title": "Careless van driver admits causing crash which left another motorist with a ‘serious injury’",
+      "titleKo": "부주의한 밴 운전자가 충돌을 일으켜 다른 운전자에게 '심각한 부상'을 입혔다고 인정",
+      "titleJa": "不注意なバンの運転手が衝突を起こし、別の運転手に「重傷」を負わせたことを認めた",
+      "mentions": 3
+    },
+    {
+      "name": "아일랜드",
+      "code": "IE",
+      "lat": 52.865196,
+      "lng": -7.9794599,
+      "title": "Argentine MP tears up Union Jack and calls Margaret Thatcher ‘war criminal’ in fiery Falklands debate",
+      "titleKo": "아르헨티나 국회의원은 포클랜드 논쟁에서 유니언 잭을 찢어버리고 마가렛 대처를 '전범'이라고 불렀습니다.",
+      "titleJa": "アルゼンチン国会議員、フォークランドの激しい討論でユニオンジャックを破り、マーガレット・サッチャーを「戦犯」と呼ぶ",
+      "mentions": 1
+    },
+    {
+      "lng": 139.6503,
+      "lat": 35.6762,
       "name": "일본",
       "code": "JP",
-      "lat": 35.6762,
-      "lng": 139.6503,
-      "title": "Japan ruling bloc finalizes tax reform plan affecting household budgets",
-      "titleKo": "일본 여당 연립, 가계 부담·세제 개편 대강 최종 확정",
-      "titleJa": "自民・維新、税制改正大綱を決定…家計への影響は"
+      "title": "Japan Top National Headlines",
+      "titleKo": "일본 주요 국내 뉴스 헤드라인",
+      "titleJa": "日本主要ニュースヘッドライン"
     },
     {
-      "name": "대한민국",
-      "code": "KR",
-      "lat": 37.5665,
-      "lng": 126.978,
-      "title": "South Korean President arrives in U.S. for fourth summit with Trump at Mar-a-Lago",
-      "titleKo": "이 대통령 미국 도착…마러라고서 트럼프 대통령과 네 번째 정상회담",
-      "titleJa": "韓国大統領が米国到着、マール・ア・ラーゴでトランプ氏と4回目の首脳会談へ"
-    },
-    {
-      "name": "프랑스",
-      "code": "FR",
-      "lat": 48.8566,
-      "lng": 2.3522,
-      "title": "France 2027 Election: LFI pledges €2.3 billion investment to solve Guadeloupe water crisis",
-      "titleKo": "프랑스 2027 대선 구도: 굴복하지 않는 프랑스, 과들루프 물 위기 해결에 23억 유로 공약",
-      "titleJa": "フランス2027年大統領選：不服従のフランス、グアドループの水危機解消に23億ユーロ公約"
-    },
-    {
+      "lng": 77.209,
+      "lat": 28.6139,
       "name": "인도",
       "code": "IN",
-      "lat": 28.6139,
-      "lng": 77.209,
-      "title": "Protesting students in Jharkhand released from police detention after 24 hours, vow to continue stir",
-      "titleKo": "인도 자르칸드 시위 학생들 24시간 만에 석방…요구 관철까지 시위 지속 예고",
-      "titleJa": "インド・ジャールカンド州の抗議学生ら24時間後に釈放、抗議継続を表明"
+      "title": "India Top National Headlines",
+      "titleKo": "인도 주요 국내 뉴스 헤드라인",
+      "titleJa": "インド主要ニュースヘッドライン"
     }
   ]
 }
