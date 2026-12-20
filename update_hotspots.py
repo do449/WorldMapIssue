@@ -160,7 +160,77 @@ def post_process_ko(translated, orig, country_code=""):
     out = out.replace("네츠조", "날조")
     out = re.sub(r"\bBas-Rhin\b", "바랭", out, flags=re.I)
     out = re.sub(r"\bRoad\s+Rage\b", "보복 운전", out, flags=re.I)
+    out = re.sub(r"(?:베|벡)\s*chtel|\bBechtel\b", "벡텔", out, flags=re.I)
+    # 중국: WAICO(WTO 오기 교정) 및 FM(외교부장/외교부)
+    if re.search(r"세계인공지능협력기구|waico", orig_l + " " + out, flags=re.I):
+        out = re.sub(r"세계인공지능협력기구\s*\(\s*(?:WTO|Waico|waico|WAICO)\s*\)", "세계인공지능협력기구(WAICO)", out)
+        out = re.sub(r"\bWaico\b", "WAICO", out)
+    if country_code == "CN" or re.search(r"\b(wang\s*yi|foreign\s+minister|foreign\s+ministry|waico|g20|shanghai|beijing|chinese\s+fm)\b", orig_l) or re.search(r"중국\s*FM|왕이|외교부|WAICO|G20|정상회담", out):
+        out = re.sub(r"중국\s*FM\b", "중국 외교부장", out)
+        out = re.sub(r"[:：]\s*FM\b", " · 외교부", out)
+        out = re.sub(r"(?<![A-Za-z])FM(?![A-Za-z])", "외교부장", out)
+    # 미국: 루비오 국무장관, Killing
+    if "rubio" in orig_l or "루비오" in out:
+        out = re.sub(r"(마르코\s*)?루비오(?:\s*\(Marco\s+Rubio\))?\s*총리는", r"\1루비오 국무장관은", out)
+        out = re.sub(r"(마르코\s*)?루비오(?:\s*\(Marco\s+Rubio\))?\s*총리가", r"\1루비오 국무장관이", out)
+        out = re.sub(r"(마르코\s*)?루비오(?:\s*\(Marco\s+Rubio\))?\s*총리를", r"\1루비오 국무장관을", out)
+        out = re.sub(r"(마르코\s*)?루비오(?:\s*\(Marco\s+Rubio\))?\s*총리", r"\1루비오 국무장관", out)
+    out = re.sub(r"보복\s*운전\s*Killing", "보복 운전 살인 사건", out, flags=re.I)
+    out = re.sub(r"\bKilling\b", "살인 사건", out)
+    # 인도: 광산 구조팀, CPI 주 서기장, 비노이 비스와암 통일, CM/DSP/FIR/Modi
+    if re.search(r"\b(mine\s*rescue|miners?|mining|coal\s*mine|mine\s*explosion)\b", orig_l) or re.search(r"광산|광부|지뢰\s*구조", out):
+        out = re.sub(r"지뢰\s*구조\s*팀", "광산 구조팀", out)
+        out = re.sub(r"지뢰\s*구조", "광산 구조", out)
+        out = re.sub(r"지뢰\s*폭발", "광산 폭발", out)
+    out = re.sub(r"CPI\s*국무장관", "인도공산당(CPI) 주 서기장", out)
+    out = re.sub(r"(?<![A-Za-z])Binoy\s+Viswam(?![A-Za-z])|비노이\s*비스왐|비노이\s*비스와암", "비노이 비스와암", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Modi(?![A-Za-z])", "모디", out)
+    if country_code == "IN" or re.search(r"\b(india|indian|modi|bengal|bihar|delhi|kerala|patna|sonia\s+gandhi|adhikari|viswam|cpi)\b", orig_l) or re.search(r"인도|모디|서벵골|비하르|델리|소니아\s*간디|아디카리|비노이\s*비스와암", out):
+        out = re.sub(r"(?<![A-Za-z])CM\s+아디카리(?:\(Adhikari\))?", "아디카리 주총리", out)
+        out = re.sub(r"(?<![A-Za-z])CM(?![A-Za-z])", "주총리", out)
+        out = re.sub(r"은퇴한\s*DSP", "퇴직 경찰 경정", out)
+        out = re.sub(r"(?<![A-Za-z])DSP(?![A-Za-z])", "경찰 경정", out)
+        out = re.sub(r"(?<![A-Za-z])FIR(?![A-Za-z])", "경찰 고발장", out)
+        out = re.sub(r"(?<![A-Za-z])Adhikari(?![A-Za-z])", "아디카리", out)
+    # 브라질: 여성혐오 처벌 법안, 하원에서 계류 중인
+    if country_code == "BR" or re.search(r"\b(câmara|camara|misoginia|misogyny|congresso|pl\s+da|brasil|brazil|lula)\b", orig_l) or re.search(r"Misogyny\s*PL|회의소에서\s*정체된", out):
+        out = re.sub(r"회의소에서\s*정체된\s*Misogyny\s*PL", "하원에서 계류 중인 여성혐오 처벌 법안", out, flags=re.I)
+        out = re.sub(r"Misogyny\s*PL", "여성혐오 처벌 법안", out, flags=re.I)
+        out = re.sub(r"(?<![A-Za-z])Misogyny(?![A-Za-z])", "여성혐오", out, flags=re.I)
+        out = re.sub(r"회의소에서\s*정체된", "하원에서 계류 중인", out)
+        out = re.sub(r"회의소에서", "하원에서", out)
+    # 이집트: 주가(정부 오역), 마드불리, 앤디 번햄, Youm7 꼬리 제거
+    out = re.sub(r"(?:^|\s)출처\s*[:：]\s*(?:Al-Youm\s+Al-Sabaa|Youm7|일곱\s*번째\s*날)[\s\S]*$", "", out, flags=re.I)
+    if country_code == "EG" or re.search(r"مدبول|الدولة|مصر|القاهرة|madbouly|egypt|cairo", orig or "", flags=re.I) or re.search(r"마드불리|Madbouly|이집트\s*파운드", out):
+        out = re.sub(r"모스타파\s*마드불리\s*\(\s*Mostafa\s+Madbouly\s*\)", "모스타파 마드불리", out, flags=re.I)
+        out = re.sub(r"(?:총리인\s*)?(?<![A-Za-z])Mostafa\s+Madbouly(?:\s*박사)?(?![A-Za-z])", "모스타파 마드불리 총리", out, flags=re.I)
+        out = re.sub(r"(?<![A-Za-z])Madbouly(?![A-Za-z])", "마드불리", out, flags=re.I)
+        out = out.replace("모스타파 마드불리 총리 총리", "모스타파 마드불리 총리")
+        out = re.sub(r"(^|[\s\"‘“(])주가(?=\s)", r"\1정부가", out)
+        out = re.sub(r"주정부(는|가|의|을|를|에)", r"정부\1", out)
+        out = out.replace("주에서는", "정부는")
+    out = re.sub(r"앤디\s*(?:버넘|번햄)\s*\(\s*Andy\s+Burnham\s*\)", "앤디 번햄", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Andy\s+Burnham(?![A-Za-z])", "앤디 번햄", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Burnham(?![A-Za-z])", "번햄", out, flags=re.I)
+    # 호주: 크리켓 인명 및 99점 아웃 오역
+    if country_code == "AU" or re.search(r"\b(inglis|travis\s+head|adelaide\s+oval|cricket|ashes|century|wicket|dismissed\s+for\s+\d+)\b", orig_l) or re.search(r"Inglis|Travis|애들레이드|잉글리스|99번의\s*이유로\s*해고", out):
+        out = re.sub(r"(?<![A-Za-z])Josh\s+Inglis(?![A-Za-z])", "조시 잉글리스", out, flags=re.I)
+        out = out.replace("조쉬 잉글리스", "조시 잉글리스")
+        out = re.sub(r"(?<![A-Za-z])Inglis(?![A-Za-z])", "잉글리스", out, flags=re.I)
+        out = re.sub(r"(?<![A-Za-z])Travis\s+Head(?![A-Za-z])", "트래비스 헤드", out, flags=re.I)
+        out = re.sub(r"(?<![A-Za-z])(?:Travis|Trav)(?![A-Za-z])", "트래비스", out)
+        out = re.sub(r"(?<![A-Za-z])Head(?![A-Za-z])", "헤드", out)
+        out = re.sub(r"(?<![A-Za-z])Adelaide\s+Oval(?![A-Za-z])", "애들레이드 오벌", out, flags=re.I)
+        out = re.sub(r"(\d+)번의\s*이유로\s*해고당했습니다", r"\1점으로 아웃됐습니다", out)
+        out = re.sub(r"(\d+)번의\s*이유로\s*해고(?:됐습니다|되었습니다|당했다|됐다|되었다|됨)?", r"\1점으로 아웃", out)
+        out = re.sub(r"100년도\s*채\s*되지\s*않아", "센추리(100점)에 1점 모자라 아쉽게 아웃돼", out)
+        out = re.sub(r"테스트\s*수세기", "테스트 매치 센추리(100득점)", out)
+        out = re.sub(r"애들레이드\s*톤", "애들레이드 센추리(100득점)", out)
+        out = re.sub(r"빠른\s*히트(?=:|\s|$)", "경기 핵심 요약", out)
+    # WordPress 'The post ...' 꼬리 제거
+    out = re.sub(r"\bThe\s+post\s+[\s\S]*?(?:appeared\s+first\s+on[^.]*\.?|$)", " ", out, flags=re.I)
     out = re.sub(r"([가-힣])(이|가|도|은|는|만)(있|없)(습|었|는|을|어|다|게)", r"\1\2 \3\4", out)
+    out = re.sub(r"\s{2,}", " ", out).strip()
     return out
 
 
