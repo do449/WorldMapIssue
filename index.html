@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261220c"></script>
-    <script src="kids_data.js?v=20261220c"></script>
+    <script src="scripts.js?v=20261220d"></script>
+    <script src="kids_data.js?v=20261220d"></script>
     
     <style>
         /* ==========================================================================
@@ -5450,13 +5450,24 @@
             const seen = new Set();
             const matchedTopics = [];
             const getTopicLabel = (topic) => currentTargetLang === 'ko' ? topic.ko : (currentTargetLang === 'ja' ? topic.ja : topic.en);
+            const topicKeyMatches = (k, qStr) => {
+                if (k === qStr) return true;
+                if (/^[a-z0-9\s-]+$/i.test(k)) {
+                    // 영문 키(ai, ev 등)는 단어 경계 일치 또는 3자 이상 접두사 자동완성만 허용 ('waico'.includes('ai') 오매칭 차단!)
+                    const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    if (new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(qStr)) return true;
+                    return qStr.length >= 3 && k.startsWith(qStr);
+                }
+                return (k.length >= 2 && qStr.includes(k)) || (qStr.length >= 2 && k.startsWith(qStr));
+            };
             for (const topic of SEARCH_TOPIC_SUGGESTIONS) {
                 const label = getTopicLabel(topic);
-                if (topic.keys.some(k => k.includes(q) || q.includes(k)) || label.toLowerCase().includes(q)) {
+                const exactTopicHit = topic.keys.some(k => k === q) || label.toLowerCase() === q;
+                if (topic.keys.some(k => topicKeyMatches(k, q)) || (q.length >= 2 && label.toLowerCase().startsWith(q))) {
                     if (!seen.has(topic.en)) {
                         seen.add(topic.en);
                         matchedTopics.push(topic);
-                        out.push({ label, searchTerm: topic.en, rawQuery: label });
+                        out.push({ label, searchTerm: topic.en, rawQuery: label, isExact: exactTopicHit });
                     }
                 }
                 if (out.length >= 4) break;
@@ -5985,9 +5996,9 @@
                         if (ndRes && Array.isArray(ndRes.results)) newsCandidates.push(...ndRes.results);
                     }
                 } else {
-                    // 키워드(예: '반도체', '올림픽', 'AI', 'climate') 검색: 사전 매칭 또는 영문 번역 + 실시간 검색 RSS & NewsData 병행(429 안전!)
+                    // 키워드 검색: 정확히 주제 사전에 일치할 때만(예: '반도체'->'semiconductor') 치환하고, WAICO·TSMC 같은 고유명사는 원문 그대로 검색!
                     let searchTerm = query;
-                    const matchedTopic = buildKeywordSuggestions(query)[0];
+                    const matchedTopic = buildKeywordSuggestions(query).find(s => s.isExact);
                     if (matchedTopic && matchedTopic.searchTerm) {
                         searchTerm = matchedTopic.searchTerm;
                     } else if (!/^[a-z0-9\s.'-]+$/i.test(query)) {
@@ -6640,7 +6651,7 @@
             // 항목 1 & 5: 단일 권위 스냅샷(hotspots.json) 고정 — cache: no-store로 제목/생성시각 불일치 원천 차단!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch(`hotspots.json?v=20261220c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+                fetch(`hotspots.json?v=20261220d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -7639,7 +7650,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261220c`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261220d`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 const koDict = data && data.ko && typeof data.ko === 'object' ? data.ko : {};
@@ -8688,7 +8699,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220c';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220d';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
