@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T14:28:50Z",
+  "updatedAt": "2026-12-19T23:00:20Z",
   "scheduleHours": 6,
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
@@ -8,50 +8,50 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Supreme Court Memo on Dobbs Leak Inquiry Shows Battle With Justice Dept.",
-      "titleKo": "미 대법원 ‘돕스(Dobbs) 판결’ 유출 조사 메모 공개…법무부와의 갈등 드러나",
-      "titleJa": "ドブスの漏洩調査に関する最高裁判所のメモは司法省との攻防を示している",
-      "pubDate": "2026-12-19T13:31:33Z"
+      "title": "Judge Orders Trump Administration to Restore Over $1 Billion in Federal Grants",
+      "titleKo": "판사, 트럼프 행정부에 10억 달러 이상의 연방 보조금 복원 명령",
+      "titleJa": "判事、トランプ政権に連邦補助金10億ドル超の返還を命令",
+      "pubDate": "2026-12-19T22:55:38Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "Fire in residential area in Suginami Ward, Tokyo, 1 person unconscious \"Multiple buildings are burnt\"",
-      "titleKo": "도쿄 스기나미구 주택가에서 화재 1인 의식 불명 “건물 복수 타고 있다”",
-      "titleJa": "東京 杉並区 住宅街で火事 1人意識不明“建物複数焼けている”",
-      "pubDate": "2026-12-19T13:52:11Z"
+      "title": "Government to create policy package for decommissioning Fukushima Daiichi nuclear power plant to develop local economy",
+      "titleKo": "후쿠시마 제일 원전 폐로를 현지 경제 발전에 정책 패키지 작성에 정부",
+      "titleJa": "福島第一原発廃炉を地元経済発展に 政策パッケージ作成へ 政府",
+      "pubDate": "2026-12-19T22:27:08Z"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "[Korea-US Summit] President Lee “Supports the role of peacemaker for peace on the Korean Peninsula”",
-      "titleKo": "[한미정상회담] 李대통령 \"한반도 평화 위한 피스메이커 역할 뒷받침\"",
-      "titleJa": "[韓米首脳会談]李大統領「朝鮮半島の平和のためのピースメーカーの役割を支持する」",
-      "pubDate": "2026-12-19T13:52:28Z"
+      "title": "Get back the money stolen through 'gaslighting'… Possibility of civil law revision early next year",
+      "titleKo": "'가스라이팅'으로 뜯긴 돈 돌려받는다…내년초 민법 개정 가능성",
+      "titleJa": "'ガスライティング'で取り除かれたお金を返す…来年初めの民法改正の可能性",
+      "pubDate": "2026-12-19T22:00:02Z"
     },
     {
       "name": "프랑스",
       "code": "FR",
       "lat": 48.8566,
       "lng": 2.3522,
-      "title": "BHV, historic department store, placed in liquidation: 650 jobs threatened",
-      "titleKo": "역사적인 백화점 BHV 청산: 650개의 일자리 위협",
-      "titleJa": "歴史ある百貨店BHV、清算へ：650人の雇用が脅かされる",
-      "pubDate": "2026-12-19T14:06:53Z"
+      "title": "“A little joy in all this misfortune we have had”: Christmas brings balm to the heart in Pomas, four months after the passage of a devastating tornado",
+      "titleKo": "“우리가 겪은 이 모든 불행에 대한 작은 기쁨”: 파괴적인 토네이도가 지나간 지 4개월 후, 크리스마스는 포마스의 마음에 위안을 가져다줍니다",
+      "titleJa": "「私たちが経験したすべての不幸の中で、小さな喜びを感じています」: 壊滅的な竜巻通過から 4 か月後、ポマスの心に安らぎをもたらすクリスマス",
+      "pubDate": "2026-12-19T21:41:02Z"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "PM Modi’s swadeshi rhetoric hypocritical, says Binoy Viswam",
-      "titleKo": "인도 야당 비노이 비스와암 “모디 총리의 스와데시(국산 애용) 발언은 위선적”",
-      "titleJa": "モディ首相のスワデシュ語のレトリックは偽善的だとビノイ・ヴィスワム氏は言う",
-      "pubDate": "2026-12-19T14:21:37Z"
+      "title": "West Bengal's draft voter list puts electorate at 6.85 crore; South 24 Parganas has most electors",
+      "titleKo": "West Bengal의 유권자 목록 초안에는 유권자가 68억 5천만 명에 달합니다. South 24 Parganas에 가장 많은 유권자가 있습니다.",
+      "titleJa": "西ベンガル州の有権者名簿草案によれば、有権者数は68億5000万人となっている。南24パルガナスに最も多くの選挙人がいる",
+      "pubDate": "2026-12-19T22:01:45Z"
     }
   ]
 }
