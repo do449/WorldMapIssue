@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T12:34:49Z",
+  "updatedAt": "2026-12-20T13:35:47Z",
   "scheduleHours": 6,
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 3–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
@@ -8,27 +8,27 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Lost Grants, Changed Rules: Cancer Research Has Been Disrupted Under Trump",
-      "titleKo": "보조금 상실, 규칙 변경: 트럼프 하에서 암 연구가 중단되었습니다",
-      "titleJa": "助成金の喪失、ルールの変更：トランプ政権下でがん研究は中断された",
-      "pubDate": "2026-12-20T12:26:37Z"
+      "title": "As the U.S. Condemns Atrocities in Sudan, It Prepares to Deport Sudanese Immigrants",
+      "titleKo": "미국이 수단의 잔혹행위를 규탄하면서 수단 이민자들을 추방할 준비를 하고 있다.",
+      "titleJa": "米国がスーダンの残虐行為を非難する中、スーダン移民の強制送還を準備",
+      "pubDate": "2026-12-20T13:12:15Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "First snow in central Tokyo; snow may also fall on the flatlands of southern Kanto; be careful of increasing traffic impact",
-      "titleKo": "도쿄 도심에서 첫 눈 간토 남부 평지에서도 적설이나 교통 영향의 확대에 주의",
-      "titleJa": "東京都心で初雪 関東南部平地でも積雪か 交通影響の拡大に注意",
-      "pubDate": "2026-12-20T12:12:04Z"
+      "title": "Saga prefecture gubernatorial election 2026 exit poll results",
+      "titleKo": "사가현 지사 선거 2026 출구 조사의 결과는",
+      "titleJa": "佐賀県知事選挙 2026 出口調査の結果は",
+      "pubDate": "2026-12-20T12:58:59Z"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "Party and government \"Prepare a win-win plan to extend retirement age… Relocate public institutions, listen sufficiently to opinions\" (comprehensive)",
+      "title": "Party and government \"Prepare a win-win plan to extend retirement age… Relocate public institutions, sufficiently listen to opinions\" (comprehensive)",
       "titleKo": "당정 \"정년연장 상생책 마련…공공기관 이전, 충분히 의견 청취\"(종합)",
       "titleJa": "党政「定年延長共生策の準備…公共機関移転、十分意見を聞く」（総合）",
       "pubDate": "2026-12-20T11:29:59Z"
@@ -38,20 +38,20 @@
       "code": "FR",
       "lat": 48.8566,
       "lng": 2.3522,
-      "title": "A man shot dead and two others injured near a deal point in Lille",
-      "titleKo": "릴의 한 거래 지점 근처에서 한 남자가 총에 맞아 숨지고 두 명이 부상당했습니다.",
-      "titleJa": "リールの取引ポイント付近で男性が射殺され、2人が負傷",
-      "pubDate": "2026-12-20T12:17:30Z"
+      "title": "How to protect the coasts from bad weather?",
+      "titleKo": "악천후로부터 해안을 보호하는 방법은 무엇입니까?",
+      "titleJa": "悪天候から海岸を守るにはどうすればよいでしょうか？",
+      "pubDate": "2026-12-20T13:19:03Z"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "13 cybercriminals arrested in Jharkhand’s Deoghar",
-      "titleKo": "자르칸드 데오가르에서 사이버범죄자 13명 체포",
-      "titleJa": "ジャールカンド州デーオガルでサイバー犯罪者13人を逮捕",
-      "pubDate": "2026-12-20T12:23:32Z"
+      "title": "West Bengal mine explosion LIVE: Compensation to be disbursed through DMs, says minister; 35 of 42 bodies brought to surface",
+      "titleKo": "서벵골 광산 폭발 라이브: 보상은 DM을 통해 지급될 것이라고 장관은 말했습니다. 시신 42구 중 35구 표면으로 인양",
+      "titleJa": "West Bengal mine explosion LIVE: Compensation to be disbursed through DMs, says minister; 42体の遺体のうち35体が地上に引き上げられた",
+      "pubDate": "2026-12-20T13:32:37Z"
     }
   ]
 }

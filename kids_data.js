@@ -471,18 +471,22 @@
     // 6. 키즈 모드 전용 세계 탐험 5선 (성인 5선과 완전 분리!)
     const KIDS_WORLD_TOP5 = {
         elem: [
-            { code: 'US', lat: 38.9072, lng: -77.0369, ko: '화성 탐사선, 신기한 줄무늬 바위 발견!', en: 'Mars Rover Spots Striped Rock!', ja: '火星探査車が珍しいしま模様の岩を発見！' },
-            { code: 'AU', lat: -35.2809, lng: 149.1300, ko: '코알라를 위해 유칼립투스 1만 그루 심기', en: '10,000 Trees Planted for Koalas', ja: 'コアラのためにユーカリ1万本を植樹' },
-            { code: 'JP', lat: 35.6762, lng: 139.6503, ko: '홋카이도 눈밭에 돌아온 두루미 가족', en: 'Cranes Return to Snowy Hokkaido', ja: '北海道の湿原にタンチョウが帰ってきた' },
-            { code: 'SG', lat: 1.3521, lng: 103.8198, ko: '도시 강변에 사는 수달 가족 보호 표지판', en: 'Friendly Signs Protect City Otters', ja: '街の川辺のカワウソを守る案内板' },
-            { code: 'EG', lat: 30.0444, lng: 31.2357, ko: '카이로 박물관 어린이 상형문자 체험관', en: 'Kids Hieroglyphics Workshop in Cairo', ja: 'カイロ博物館のヒエログリフ体験' }
+            { articleId: 'ke-us-1', code: 'US', lat: 38.9072, lng: -77.0369, ko: '화성 탐사선, 신기한 줄무늬 바위 발견!', en: 'Mars Rover Spots Striped Rock!', ja: '火星探査車が珍しいしま模様の岩を発見！' },
+            { articleId: 'ke-au-1', code: 'AU', lat: -35.2809, lng: 149.1300, ko: '코알라를 위해 유칼립투스 1만 그루 심기', en: '10,000 Trees Planted for Koalas', ja: 'コアラのためにユーカリ1万本を植樹' },
+            { articleId: 'ke-jp-1', code: 'JP', lat: 35.6762, lng: 139.6503, ko: '홋카이도 눈밭에 돌아온 두루미 가족', en: 'Cranes Return to Snowy Hokkaido', ja: '北海道の湿原にタンチョウが帰ってきた' },
+            { articleId: 'ke-sg-1', code: 'SG', lat: 1.3521, lng: 103.8198, ko: '도시 강변에 사는 수달 가족 보호 표지판', en: 'Friendly Signs Protect City Otters', ja: '街の川辺のカワウソを守る案内板' },
+            { articleId: 'ke-eg-1', code: 'EG', lat: 30.0444, lng: 31.2357, ko: '카이로 박물관 어린이 상형문자 체험관', en: 'Kids Hieroglyphics Workshop in Cairo', ja: 'カイロ博物館のヒエログリフ体験' },
+            { articleId: 'ke-fr-1', code: 'FR', lat: 48.8566, lng: 2.3522, ko: '파리 어린이 과학·예술 체험 축제 열려', en: 'Paris Hosts Kids Science & Art Festival', ja: 'パリで子ども科学・アート体験祭りを開催' },
+            { articleId: 'ke-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '서울 도심 겨울 철새 관찰 어린이 교실', en: 'Seoul Kids Winter Bird-Watching Class', ja: 'ソウル都心で冬の渡り鳥観察教室' }
         ],
         middle: [
-            { code: 'US', lat: 38.9072, lng: -77.0369, ko: 'NASA 퍼서비어런스, 화성 고대 호수 암석 분석', en: 'NASA Rover Studies Ancient Mars Lake Rock', ja: 'NASA探査車、火星の古代湖の岩石を分析' },
-            { code: 'KE', lat: -1.2921, lng: 36.8219, ko: '케냐, 지열·풍력 청정 재생에너지 80% 선도', en: 'Kenya Powers 80%+ with Clean Renewables', ja: 'ケニア、再生可能エネルギー電力8割超' },
-            { code: 'BR', lat: -15.7975, lng: -47.8919, ko: '인공위성으로 아마존 생물다양성 실시간 보전', en: 'Satellites Guard Amazon Biodiversity', ja: '衛星データでアマゾンの生物多様性を保護' },
-            { code: 'GB', lat: 51.5074, lng: -0.1278, ko: '영국 웨일스, 플라스틱 물티슈 판매 금지 시행', en: 'Wales Bans Plastic Wet Wipes for Rivers', ja: '英国ウェールズ、プラ入りウェットティッシュ禁止' },
-            { code: 'IN', lat: 28.6139, lng: 77.2090, ko: '인도 ISRO, 학생 참여형 초소형 위성 교육 확대', en: 'India Expands Student CubeSat Program', ja: 'インドISRO、学生参加型の小型衛星教育を拡大' }
+            { articleId: 'km-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '한국 차세대 위성·친환경 에너지 청소년 과학 프로젝트', en: 'Korea Youth Satellite & Clean Energy Lab', ja: '韓国の次世代衛星・クリーンエネルギー青少年実験' },
+            { articleId: 'km-ke-1', code: 'KE', lat: -1.2921, lng: 36.8219, ko: '케냐, 지열·풍력 청정 재생에너지 80% 선도', en: 'Kenya Powers 80%+ with Clean Renewables', ja: 'ケニア、再生可能エネルギー電力8割超' },
+            { articleId: 'km-br-1', code: 'BR', lat: -15.7975, lng: -47.8919, ko: '인공위성으로 아마존 생물다양성 실시간 보전', en: 'Satellites Guard Amazon Biodiversity', ja: '衛星データでアマゾンの生物多様性を保護' },
+            { articleId: 'km-gb-1', code: 'GB', lat: 51.5074, lng: -0.1278, ko: '영국 웨일스, 플라스틱 물티슈 판매 금지 시행', en: 'Wales Bans Plastic Wet Wipes for Rivers', ja: '英国ウェールズ、プラ入りウェットティッシュ禁止' },
+            { articleId: 'km-in-1', code: 'IN', lat: 28.6139, lng: 77.2090, ko: '인도 ISRO, 학생 참여형 초소형 위성 교육 확대', en: 'India Expands Student CubeSat Program', ja: 'インドISRO、学生参加型の小型衛星教育を拡大' },
+            { articleId: 'km-de-1', code: 'DE', lat: 52.5200, lng: 13.4050, ko: '독일 청소년 태양광·수소 에너지 실험 교실 확대', en: 'Germany Expands Youth Solar & Hydrogen Labs', ja: 'ドイツで青少年向け太陽光・水素実験教室を拡大' },
+            { articleId: 'km-us-1', code: 'US', lat: 38.9072, lng: -77.0369, ko: 'NASA 퍼서비어런스, 화성 고대 호수 암석 분석', en: 'NASA Rover Studies Ancient Mars Lake Rock', ja: 'NASA探査車、火星の古代湖の岩石を分析' }
         ]
     };
 
@@ -1032,12 +1036,18 @@
     function getKidsTop5(tier, targetLang) {
         const t = tier === 'middle' ? 'middle' : 'elem';
         const langKey = (targetLang === 'ko' || targetLang === 'ja') ? targetLang : 'en';
-        return (KIDS_WORLD_TOP5[t] || KIDS_WORLD_TOP5.elem).map(item => ({
-            code: item.code,
-            lat: item.lat,
-            lng: item.lng,
-            title: item[langKey] || item.en
-        }));
+        const reported = getReportedIds();
+        // 항목 6 & 8c: 초등·중등 5선 완전 분리 + 신고된 기사는 키즈 5선에서도 즉시 제외하고 다음 검수 기사로 대체!
+        return (KIDS_WORLD_TOP5[t] || KIDS_WORLD_TOP5.elem)
+            .filter(item => !item.articleId || !reported.has(item.articleId))
+            .slice(0, 5)
+            .map(item => ({
+                articleId: item.articleId || '',
+                code: item.code,
+                lat: item.lat,
+                lng: item.lng,
+                title: item[langKey] || item.en
+            }));
     }
 
     function getKidsWordsForCountry(entry) {
@@ -1106,8 +1116,8 @@
             reviewLabel: `최종 편집 검수일: ${KIDS_REVIEW_DATE}`,
             allowedTitle: '✅ 허용 주제 (화이트리스트)',
             allowedBody: '스포츠 · 문화 · 과학 · 우주 · 동물 · 환경 · 세계 축제 · 지리 학습',
-            blockedTitle: '🚫 원천 차단 주제 (분류 단계 제외)',
-            blockedBody: '전쟁 · 폭력 · 범죄 · 사건/사고 · 정치 갈등 · 성인/자극적 보도 · 쇼핑/광고 · 채팅/기분 투표 · 외부 링크',
+            blockedTitle: '🚫 원천 차단 주제 및 외부 링크 차단',
+            blockedBody: '전쟁 · 폭력 · 범죄 · 사건/사고 · 정치 갈등 · 성인/자극적 보도 · 쇼핑/광고 · 채팅/기분 투표 · 기사/유튜브 및 지도 하단 Mapbox·OpenStreetMap 외부 링크 전면 차단 (저작권 표기는 클릭 불가 텍스트로만 유지)',
             sourcesTitle: '📚 검수 출처 및 연령 분리',
             sourcesBody: '초등(8~12세)과 중등(13~15세)은 화면 숨김이 아닌 데이터 단계에서 완전히 분리된 검수 기사·화이트리스트 RSS(TIME for Kids, NASA, BBC Science)·퀴즈 풀을 사용합니다. 안전 기사가 없는 국가는 나라 학습 카드로 대체됩니다.'
         },
@@ -1116,8 +1126,8 @@
             reviewLabel: `Last Editorial Review: ${KIDS_REVIEW_DATE}`,
             allowedTitle: '✅ Whitelisted Topics Only',
             allowedBody: 'Sports · Culture · Science & Space · Animals · Environment · World Festivals · Geography',
-            blockedTitle: '🚫 Excluded at Classification Stage',
-            blockedBody: 'War · Violence · Crime · Political Conflict · Adult/Graphic News · Ads · Chat/Reactions · External Links',
+            blockedTitle: '🚫 Excluded Topics & External Links',
+            blockedBody: 'War · Violence · Crime · Political Conflict · Adult/Graphic News · Ads · Chat/Reactions · Article, YouTube, and bottom Mapbox/OpenStreetMap attribution external links are fully disabled (non-clickable copyright text only)',
             sourcesTitle: '📚 Vetted Sources & Data-Layer Age Tiers',
             sourcesBody: 'Elementary (8–12) and Middle (13–15) tiers run on completely separate datasets, whitelisted RSS feeds (TIME for Kids, NASA, BBC Science), glossaries, and quizzes. Countries without vetted stories show an educational Country Learning Card.'
         },
@@ -1126,8 +1136,8 @@
             reviewLabel: `最終検収日: ${KIDS_REVIEW_DATE}`,
             allowedTitle: '✅ 許可テーマ（ホワイトリスト）',
             allowedBody: 'スポーツ・文化・科学・宇宙・動物・環境・世界の祭り・地理学習',
-            blockedTitle: '🚫 分類段階で除外するテーマ',
-            blockedBody: '戦争・暴力・犯罪・政治対立・成人向けニュース・広告・チャット/反応・外部リンク',
+            blockedTitle: '🚫 分類段階で除外するテーマ・外部リンク遮断',
+            blockedBody: '戦争・暴力・犯罪・政治対立・成人向けニュース・広告・チャット/反応・記事/YouTubeおよび地図下部のMapbox・OpenStreetMap外部リンクを完全遮断（著作権表記は非クリックテキストのみ表示）',
             sourcesTitle: '📚 検収ソースと年齢別データ分離',
             sourcesBody: '小学生（8〜12歳）と中学生（13〜15歳）は画面非表示ではなくデータ段階で完全分離された記事・ホワイトリストRSS・クイズを使用します。安全記事がない国は「国学習カード」で表示します。'
         }

@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261220f"></script>
-    <script src="kids_data.js?v=20261220f"></script>
+    <script src="scripts.js?v=20261220g"></script>
+    <script src="kids_data.js?v=20261220g"></script>
     
     <style>
         /* ==========================================================================
@@ -537,8 +537,9 @@
             background: var(--surface-modal);
             border-radius: 16px;
             box-shadow: var(--shadow-modal);
-            z-index: 400; max-height: min(74vh, 560px); overflow-y: auto;
-            padding-bottom: 10px;
+            z-index: 400; max-height: min(calc(100vh - 120px), 640px); overflow-y: auto;
+            padding-bottom: 20px;
+            scroll-padding-bottom: 20px;
             border: 1.5px solid var(--border-strong);
         }
         .search-kw-chips-row {
@@ -568,7 +569,7 @@
             border-bottom: 1px solid var(--border-subtle);
             transition: background 0.15s;
         }
-        .unified-result-item:last-child { border-bottom: none; }
+        .unified-result-item:last-child { border-bottom: none; padding-bottom: 16px; }
         .unified-result-item:hover, .unified-result-item.kbd-active { background: var(--accent-soft); }
         .ur-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); line-height: 1.38; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
         .ur-orig-badge { flex-shrink: 0; font-size: 10px; padding: 1px 6px; vertical-align: middle; }
@@ -936,10 +937,26 @@
         .tier-card .tc-name { font-size: 14px; font-weight: 900; color: var(--text-primary); display: block; }
         .tier-card .tc-desc { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; display: block; }
         .pin-input {
-            width: 100%; text-align: center; letter-spacing: 12px; font-size: 24px; font-weight: 900;
+            width: 100%; text-align: center; letter-spacing: 10px; font-size: 24px; font-weight: 900;
             padding: 12px; border-radius: 14px; border: 2px solid var(--border-strong);
             background: var(--surface-elevated); color: var(--text-primary); outline: none; font-family: var(--font-sans);
         }
+        #kgr-pin-input {
+            text-align: center; letter-spacing: 10px; font-weight: 900;
+        }
+        .quiz-opt-btn.selected-reason {
+            border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+        }
+        .kids-report-confirm-box {
+            display: none; background: var(--amber-soft); border: 1.5px solid var(--amber-border);
+            border-radius: 12px; padding: 11px 12px; margin-bottom: 12px;
+        }
+        .kids-report-confirm-box.show { display: block; }
+        .krc-msg {
+            font-size: 12px; font-weight: 800; color: var(--text-primary); line-height: 1.5; margin-bottom: 10px;
+        }
+        .krc-btns { display: flex; gap: 8px; }
+        .krc-btns .cc-btn { flex: 1; padding: 8px 10px; font-size: 12.5px; }
         .pin-input:focus { border-color: #10b981; }
         .pin-field-label {
             display: block; font-size: 12px; font-weight: 800; color: var(--text-secondary);
@@ -1448,7 +1465,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag">v2026.12.20-r5</span>
+                    <span class="brand-ver-tag">v2026.12.20-r6</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -1506,12 +1523,12 @@
                     <div class="mb-sub" id="mobile-brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</div>
                 </div>
             </div>
-            <span id="mobile-deploy-ver" title="Build version">v2026.12.20-r5</span>
+            <span id="mobile-deploy-ver" title="Build version">v2026.12.20-r6</span>
         </div>
 
         <div id="ui-controls">
             <div id="unified-search-container">
-                <input type="text" id="unified-search-input" placeholder="나라, 뉴스, 사건 검색... (예: 일본, 싱가포르)" autocomplete="off" />
+                <input type="text" id="unified-search-input" placeholder="나라, 뉴스, 사건 검색… (예: 일본, 싱가포르)" autocomplete="off" />
                 <button id="unified-search-clear" type="button" aria-label="Clear">✕</button>
                 <button id="unified-search-btn" type="button" aria-label="Search">🔍</button>
                 <div id="unified-search-dropdown" class="slim-scroll" style="display: none;">
@@ -1666,10 +1683,17 @@
             <p class="kd-sub" id="kids-report-article-preview"></p>
             <div class="kids-report-scope-note" id="kids-report-scope-note"></div>
             <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-                <button type="button" class="quiz-opt-btn" id="kr-opt-1" onclick="submitKidsArticleReport('violence_or_scary')">⚠️ 폭력적이거나 무서운 내용이 있어요</button>
-                <button type="button" class="quiz-opt-btn" id="kr-opt-2" onclick="submitKidsArticleReport('politics_or_conflict')">🏛️ 정치 갈등·성인 이슈가 포함되어 있어요</button>
-                <button type="button" class="quiz-opt-btn" id="kr-opt-3" onclick="submitKidsArticleReport('too_difficult')">📖 연령에 비해 내용이 너무 어려워요</button>
-                <button type="button" class="quiz-opt-btn" id="kr-opt-4" onclick="submitKidsArticleReport('other')">📝 기타 부적절한 내용이에요</button>
+                <button type="button" class="quiz-opt-btn" id="kr-opt-1" onclick="selectKidsReportReason('violence_or_scary', this)">⚠️ 폭력적이거나 무서운 내용이 있어요</button>
+                <button type="button" class="quiz-opt-btn" id="kr-opt-2" onclick="selectKidsReportReason('politics_or_conflict', this)">🏛️ 정치 갈등·성인 이슈가 포함되어 있어요</button>
+                <button type="button" class="quiz-opt-btn" id="kr-opt-3" onclick="selectKidsReportReason('too_difficult', this)">📖 연령에 비해 내용이 너무 어려워요</button>
+                <button type="button" class="quiz-opt-btn" id="kr-opt-4" onclick="selectKidsReportReason('other', this)">📝 기타 부적절한 내용이에요</button>
+            </div>
+            <div class="kids-report-confirm-box" id="kr-confirm-box" role="alertdialog" aria-live="polite">
+                <div class="krc-msg" id="kr-confirm-msg"></div>
+                <div class="krc-btns">
+                    <button type="button" class="cc-btn cancel" id="kr-confirm-cancel" onclick="cancelKidsReportConfirm()">취소</button>
+                    <button type="button" class="cc-btn primary" id="kr-confirm-submit" onclick="confirmKidsArticleReport()">숨기고 신고 접수</button>
+                </div>
             </div>
             <div class="kids-report-policy" id="kids-report-policy-note"></div>
             <div class="kids-guardian-report-box" id="kids-guardian-report-box">
@@ -1731,7 +1755,7 @@
         <div id="news-fallback-notice" class="red-notice-box"></div>
 
         <div id="loading-skeleton">
-            <p id="loading-msg">🌍 현지 주요 언론사의 최신 뉴스를 선별하고 있습니다...</p>
+            <p id="loading-msg">🌍 현지 주요 언론사의 최신 뉴스를 선별하고 있습니다…</p>
             <div class="skeleton-grid">
                 <div class="sk-block" style="width:180px; height:26px; border-radius:999px;"></div>
                 <div class="sk-block" style="width:100%; aspect-ratio:16/9;"></div>
@@ -1925,7 +1949,7 @@
                 searchBtnAria: '검색',
                 dockToggleAria: '패널 접기/펼치기',
                 langLabel: '🌐 언어',
-                loading: '🌍 현지 주요 언론사의 최신 뉴스를 선별하고 있습니다...',
+                loading: '🌍 현지 주요 언론사의 최신 뉴스를 선별하고 있습니다…',
                 error: '데이터를 불러오는 중 오류가 발생했습니다. 다시 시도해 주세요.',
                 videoTitle: '📺 해당 국가 주요 뉴스 방송 유튜브 채널',
                 textTitle: '📰 해당 국가 주요 언론사 홈페이지',
@@ -1968,14 +1992,14 @@
                 dateOnlyBadge: '🗓️ 시각 미상(등록일)',
                 sortNewestLabel: '최신순',
                 olderSectionLabel: '📅 이전·시각 미상(등록일)·회고 보도',
-                searchPlaceholder: '나라, 뉴스, 사건 검색... (예: 일본, 싱가포르)',
+                searchPlaceholder: '나라, 뉴스, 사건 검색… (예: 일본, 싱가포르)',
                 kidsSearchPlaceholder: '탐험할 나라 이름을 검색해 보세요! (예: 호주, 이집트)',
-                searching: '🔍 검색 중...',
+                searching: '🔍 검색 중…',
                 searchGeoGroup: '🌍 지역/나라',
                 searchNewsGroup: '📰 관련 뉴스',
                 noSearchResults: '검색 결과가 없습니다.',
                 searchError: '검색 중 오류가 발생했습니다.',
-                moving: '이동 중...',
+                moving: '이동 중…',
                 confirmMoveGeo: '[{name}] 뉴스로 이동할까요?',
                 confirmMoveNews: '[{name}]의 뉴스로 이동할까요?',
                 confirmOkBtn: '✈️ 뉴스 보기',
@@ -1992,14 +2016,17 @@
                 hotspotLabel: '🔥 오늘의 핫이슈',
                 kidsHotspotLabel: '🌟 키즈 세계 탐험',
                 hotspotClickHint: '클릭하여 뉴스 보기 →',
+                hotspotAnchorNote: '📍 국가 대표 위치 핀 · 실제 사건지는 기사 본문 기준',
                 kidsHotspotClickHint: '클릭해서 탐험하기 →',
                 top5TabWorld: '🔥 오늘의 세계 5선',
                 kidsTop5Tab: '🌟 키즈 탐험 5선',
                 top5TabFav: '⭐ 즐겨찾기',
                 mobileTop5Btn: '🔥 오늘의 5선',
                 mobileFavBtn: '⭐ 즐겨찾기',
-                top5Meta: '선정 기준: 글로벌 주요 보도 상위 5개국 (보도자료·뉴스레터 제외 · 6시간 주기 자동 갱신)',
+                top5Meta: '선정 기준: 글로벌 주요 보도 상위 5개국 (6시간 주기 · 핀 위치는 국가 중심 기준)',
                 kidsTop5Meta: '🛡️ 키즈 화이트리스트 검수 완료 · 최종 검수일: 2026-12-18',
+                kidsTop5MetaElem: '🎒 초등(8~12세) 키즈 탐험 5선 · 화이트리스트 검수 완료 (2026-12-18)',
+                kidsTop5MetaMid: '📘 중등(13~15세) 키즈 탐험 5선 · 화이트리스트 검수 완료 (2026-12-18)',
                 top5UpdatedPrefix: '생성 시각:',
                 top5StaleWarning: '⚠️ 핫이슈 자동 갱신 주기(6시간)를 초과했습니다 ({h}시간 전 생성). 각 나라를 클릭하면 최신 기사를 볼 수 있습니다.',
                 favEmpty: '아직 즐겨찾기한 나라가 없습니다.\n나라 패널 상단의 ☆ 버튼을 눌러 추가해 보세요!',
@@ -2027,7 +2054,7 @@
                 searchBtnAria: 'Search',
                 dockToggleAria: 'Toggle panel',
                 langLabel: '🌐 Lang',
-                loading: '🌍 Selecting latest verified domestic headlines...',
+                loading: '🌍 Selecting latest verified domestic headlines…',
                 error: 'An error occurred while fetching data. Please try again.',
                 videoTitle: '📺 Major Local News YouTube Channels',
                 textTitle: '📰 Major Local News Websites',
@@ -2070,14 +2097,14 @@
                 dateOnlyBadge: '🗓️ Date Only',
                 sortNewestLabel: 'Newest first',
                 olderSectionLabel: '📅 Earlier, Date-Only & Retrospective Coverage',
-                searchPlaceholder: 'Search country, news, or topic...',
+                searchPlaceholder: 'Search country, news, or topic…',
                 kidsSearchPlaceholder: 'Search any country to explore! (e.g. Australia, Egypt)',
-                searching: '🔍 Searching...',
+                searching: '🔍 Searching…',
                 searchGeoGroup: '🌍 Countries / Regions',
                 searchNewsGroup: '📰 Related News',
                 noSearchResults: 'No results found.',
                 searchError: 'An error occurred while searching.',
-                moving: 'Moving...',
+                moving: 'Moving…',
                 confirmMoveGeo: 'Open news for {name}?',
                 confirmMoveNews: 'Move to {name} for this story?',
                 confirmOkBtn: '✈️ Open News',
@@ -2094,14 +2121,17 @@
                 hotspotLabel: '🔥 Hot Issue',
                 kidsHotspotLabel: '🌟 Kids Explorer',
                 hotspotClickHint: 'Click to view news →',
+                hotspotAnchorNote: '📍 Country center pin · incident site may differ',
                 kidsHotspotClickHint: 'Click to explore →',
                 top5TabWorld: '🔥 World Top 5',
                 kidsTop5Tab: '🌟 Kids Top 5',
                 top5TabFav: '⭐ Favorites',
                 mobileTop5Btn: '🔥 Top 5',
                 mobileFavBtn: '⭐ Favorites',
-                top5Meta: 'Criteria: Top 5 global coverage (PR wires & newsletters excluded · updated every 6h)',
+                top5Meta: 'Criteria: Top 5 global coverage (every 6h · pins mark country centers)',
                 kidsTop5Meta: '🛡️ Kids Whitelist Verified · Reviewed: 2026-12-18',
+                kidsTop5MetaElem: '🎒 Elementary (8–12) Kids Top 5 · Whitelist Verified (2026-12-18)',
+                kidsTop5MetaMid: '📘 Middle (13–15) Kids Top 5 · Whitelist Verified (2026-12-18)',
                 top5UpdatedPrefix: 'Generated:',
                 top5StaleWarning: '⚠️ Snapshot exceeded the 6-hour refresh cycle ({h}h ago). Click any country for live articles.',
                 favEmpty: 'No favorite countries yet.\nTap ☆ in any country panel to save it here!',
@@ -2129,7 +2159,7 @@
                 searchBtnAria: '検索',
                 dockToggleAria: 'パネル切替',
                 langLabel: '🌐 言語',
-                loading: '🌍 現地主要メディアの最新ニュースを厳選しています...',
+                loading: '🌍 現地主要メディアの最新ニュースを厳選しています…',
                 error: 'データの取得中にエラーが発生しました。もう一度お試しください。',
                 videoTitle: '📺 該当国の主要ニュース放送YouTubeチャンネル',
                 textTitle: '📰 該当国の主要メディアホームページ',
@@ -2172,14 +2202,14 @@
                 dateOnlyBadge: '🗓️ 時刻不明(登録日)',
                 sortNewestLabel: '新着順',
                 olderSectionLabel: '📅 以前・時刻不明(登録日)・回顧報道',
-                searchPlaceholder: '国・ニュース・出来事を検索...',
+                searchPlaceholder: '国・ニュース・出来事を検索…',
                 kidsSearchPlaceholder: '探検したい国の名前を検索！（例：オーストラリア）',
-                searching: '🔍 検索中...',
+                searching: '🔍 検索中…',
                 searchGeoGroup: '🌍 国・地域',
                 searchNewsGroup: '📰 関連ニュース',
                 noSearchResults: '検索結果がありません。',
                 searchError: '検索中にエラーが発生しました。',
-                moving: '移動中...',
+                moving: '移動中…',
                 confirmMoveGeo: '{name}のニュースへ移動しますか？',
                 confirmMoveNews: '{name}のニュースへ移動しますか？',
                 confirmOkBtn: '✈️ ニュースを見る',
@@ -2196,14 +2226,17 @@
                 hotspotLabel: '🔥 今日のホットイシュー',
                 kidsHotspotLabel: '🌟 キッズ世界探検',
                 hotspotClickHint: 'クリックしてニュースを見る →',
+                hotspotAnchorNote: '📍 国代表位置ピン · 記事の発生地とは異なる場合があります',
                 kidsHotspotClickHint: 'クリックして探検 →',
                 top5TabWorld: '🔥 世界のトップ5',
                 kidsTop5Tab: '🌟 キッズ探検5選',
                 top5TabFav: '⭐ お気に入り',
                 mobileTop5Btn: '🔥 トップ5',
                 mobileFavBtn: '⭐ お気に入り',
-                top5Meta: '選定基準: 世界主要報道上位5か国（プレスリリース・メルマガ除外・6時間毎自動更新）',
+                top5Meta: '選定基準: 世界主要報道上位5か国（6時間毎更新・ピンは国代表位置）',
                 kidsTop5Meta: '🛡️ キッズホワイトリスト検収済み・検収日: 2026-12-18',
+                kidsTop5MetaElem: '🎒 小学生(8〜12歳)キッズ5選・検収済み (2026-12-18)',
+                kidsTop5MetaMid: '📘 中学生(13〜15歳)キッズ5選・検収済み (2026-12-18)',
                 top5UpdatedPrefix: '作成日時:',
                 top5StaleWarning: '⚠️ 自動更新周期（6時間）を超過しています（{h}時間前に作成）。最新記事は各国をクリックしてください。',
                 favEmpty: 'お気に入りの国がまだありません。\n国パネル上部の☆ボタンで追加できます。',
@@ -2231,7 +2264,7 @@
                 searchBtnAria: '搜索',
                 dockToggleAria: '展开/收起面板',
                 langLabel: '🌐 语言',
-                loading: '🌍 正在筛选当地主流媒体最新新闻...',
+                loading: '🌍 正在筛选当地主流媒体最新新闻…',
                 error: '获取数据时发生错误，请重试。',
                 videoTitle: '📺 该国主要新闻广播YouTube频道',
                 textTitle: '📰 该国主要媒体主页',
@@ -2274,14 +2307,14 @@
                 dateOnlyBadge: '🗓️ 仅提供日期',
                 sortNewestLabel: '按最新排序',
                 olderSectionLabel: '📅 较早、仅日期及回顾报道',
-                searchPlaceholder: '搜索国家、新闻或事件...',
+                searchPlaceholder: '搜索国家、新闻或事件…',
                 kidsSearchPlaceholder: '搜索想要探索的国家名称！',
-                searching: '🔍 正在搜索...',
+                searching: '🔍 正在搜索…',
                 searchGeoGroup: '🌍 国家/地区',
                 searchNewsGroup: '📰 相关新闻',
                 noSearchResults: '未找到相关结果。',
                 searchError: '搜索时发生错误。',
-                moving: '正在跳转...',
+                moving: '正在跳转…',
                 confirmMoveGeo: '是否前往查看 {name} 的新闻？',
                 confirmMoveNews: '是否前往查看 {name} 的新闻？',
                 confirmOkBtn: '✈️ 查看新闻',
@@ -2333,7 +2366,7 @@
                 searchBtnAria: 'Buscar',
                 dockToggleAria: 'Mostrar/ocultar panel',
                 langLabel: '🌐 Idioma',
-                loading: '🌍 Seleccionando titulares locales verificados...',
+                loading: '🌍 Seleccionando titulares locales verificados…',
                 error: 'Ocurrió un error al obtener los datos. Inténtalo de nuevo.',
                 videoTitle: '📺 Principales canales de noticias en YouTube',
                 textTitle: '📰 Principales sitios de noticias locales',
@@ -2376,14 +2409,14 @@
                 dateOnlyBadge: '🗓️ Solo fecha',
                 sortNewestLabel: 'Más recientes',
                 olderSectionLabel: '📅 Cobertura anterior, sin hora o retrospectiva',
-                searchPlaceholder: 'Buscar país, noticias o temas...',
+                searchPlaceholder: 'Buscar país, noticias o temas…',
                 kidsSearchPlaceholder: 'Busca cualquier país para explorar',
-                searching: '🔍 Buscando...',
+                searching: '🔍 Buscando…',
                 searchGeoGroup: '🌍 Países / Regiones',
                 searchNewsGroup: '📰 Noticias relacionadas',
                 noSearchResults: 'No se encontraron resultados.',
                 searchError: 'Ocurrió un error durante la búsqueda.',
-                moving: 'Moviendo...',
+                moving: 'Moviendo…',
                 confirmMoveGeo: '¿Abrir las noticias de {name}?',
                 confirmMoveNews: '¿Ir a las noticias de {name}?',
                 confirmOkBtn: '✈️ Ver noticias',
@@ -2457,7 +2490,7 @@
                 errRecSecretWeak: 'PIN과 달라야 하며, 날짜 숫자(예: 0101, 20251225)·가족 호칭·단순 문자열이 포함된 단어는 사용할 수 없습니다.',
                 errRecReasonPin: '❌ 설정한 4자리 PIN과 같거나 PIN 숫자가 포함된 비밀 단어는 사용할 수 없습니다.',
                 errRecReasonRepeat: '❌ 같은 문자나 짧은 패턴이 반복되는 비밀 단어는 사용할 수 없습니다.',
-                errRecReasonDate: '❌ 날짜·연도 숫자(예: 0101, 20251225, 2024)가 포함된 비밀 단어는 추측하기 쉬워 사용할 수 없습니다.',
+                errRecReasonDate: '❌ 날짜·연도 표현(예: 0101, 12월25일, 20251225, 2024)이 포함된 비밀 단어는 추측하기 쉬워 사용할 수 없습니다.',
                 errRecReasonWord: '❌ 가족 호칭·기념일·단순 문자열(예: 엄마아빠, 생일, 1234)이 포함된 비밀 단어는 사용할 수 없습니다.',
                 forgotBtn: '🔑 PIN을 잊으셨나요? 보호자 비밀 단어로 복구',
                 recTitle: '🛡️ 보호자·교사 PIN 복구 인증',
@@ -2499,7 +2532,9 @@
                 reportOpt2: '🏛️ 정치 갈등·성인 이슈가 포함되어 있어요',
                 reportOpt3: '📖 연령에 비해 내용이 너무 어려워요',
                 reportOpt4: '📝 기타 부적절한 내용이에요',
-                reportScopeNote: 'ℹ️ 어린이가 불편한 기사를 즉시 숨길 수 있도록 신고 접수(화면 즉시 숨김)는 PIN 없이 동작하며, 외부 제보 주소(GitHub) 확인만 보호자·교사 PIN 인증이 필요합니다.',
+                reportScopeNote: 'ℹ️ 사유를 선택하면 먼저 확인 안내창이 표시되며, 확인을 눌러야 현재 기기에서 기사가 즉시 숨겨지고 익명 검수 신고가 접수됩니다. 외부 제보 주소(GitHub) 확인만 보호자·교사 PIN 인증이 필요합니다.',
+                reportConfirmMsg: '이 기사를 지금 사용 중인 기기에서 즉시 숨기고, 검수용 익명 신고 기록을 접수할까요? (취소하면 아무 기록도 남지 않습니다)',
+                reportConfirmBtn: '숨기고 신고 접수',
                 reportPolicy: '⏱️ 처리 안내: 신고 즉시 현재 기기에서 기사가 숨김 처리되며, 앱 내 신고 DB(Firestore)에 실시간 기록되어 영업일 기준 24~48시간 이내에 검수·반영됩니다.',
                 trackerGateBtn: '🛡️ 보호자·교사 PIN 인증 후 공식 제보 주소 보기',
                 trackerPinLabel: '설정해 둔 보호자·교사 4자리 PIN을 입력해 주세요',
@@ -2545,7 +2580,7 @@
                 errRecSecretWeak: 'Must differ from your PIN and cannot contain dates (e.g. 0101, 20251225), family titles, or trivial sequences.',
                 errRecReasonPin: '❌ Recovery secret cannot match or contain your 4-digit PIN.',
                 errRecReasonRepeat: '❌ Recovery secret cannot consist of repeated characters or patterns.',
-                errRecReasonDate: '❌ Recovery secret cannot contain date or year digits (e.g. 0101, 20251225, 2024).',
+                errRecReasonDate: '❌ Recovery secret cannot contain date or year expressions (e.g. 0101, Dec 25, 20251225, 2024).',
                 errRecReasonWord: '❌ Recovery secret cannot contain family titles, anniversary/birthday words, or sequences like 1234/abcd.',
                 forgotBtn: '🔑 Forgot PIN? Recover with guardian secret',
                 recTitle: '🛡️ Parent / Teacher PIN Recovery',
@@ -2587,7 +2622,9 @@
                 reportOpt2: '🏛️ Includes politics, conflict, or adult issues',
                 reportOpt3: '📖 Too difficult for this age tier',
                 reportOpt4: '📝 Other concern',
-                reportScopeNote: 'ℹ️ Reporting hides the article immediately on this device without a PIN so children can flag uncomfortable content right away; only viewing the external GitHub tracker URL requires the parent/teacher PIN.',
+                reportScopeNote: 'ℹ️ Choosing a reason opens a confirmation prompt first; only after you confirm is the article hidden on this device and logged as an anonymous review report. Viewing the external GitHub URL requires the guardian PIN.',
+                reportConfirmMsg: 'Hide this article immediately on this device and submit an anonymous review report? (Canceling leaves no record.)',
+                reportConfirmBtn: 'Hide & Submit Report',
                 reportPolicy: '⏱️ Review SLA: Hidden immediately on this device and logged live to our in-app report queue (Firestore) for editorial review within 24–48 business hours.',
                 trackerGateBtn: '🛡️ Guardian PIN Check: View Official Tracker URL',
                 trackerPinLabel: 'Enter your 4-digit parent/teacher PIN to reveal the URL',
@@ -2633,7 +2670,7 @@
                 errRecSecretWeak: 'PINと異なる語にし、日付数字（例：0101、20251225）・家族の呼び名・単純な文字列を含む語は避けてください。',
                 errRecReasonPin: '❌ 設定した4桁PINと同じ、またはPIN数字を含む秘密の言葉は使えません。',
                 errRecReasonRepeat: '❌ 同じ文字やパターンの繰り返しは使えません。',
-                errRecReasonDate: '❌ 日付・西暦数字（例：0101、20251225、2024）を含む秘密の言葉は推測されやすいため使えません。',
+                errRecReasonDate: '❌ 日付・西暦表現（例：0101、12月25日、20251225、2024）を含む秘密の言葉は推測されやすいため使えません。',
                 errRecReasonWord: '❌ 家族の呼び名・記念日・単純な文字列（ママ、パパ、1234等）を含む言葉は使えません。',
                 forgotBtn: '🔑 PINを忘れましたか？秘密の言葉で復旧',
                 recTitle: '🛡️ 保護者・先生PIN復旧認証',
@@ -2675,7 +2712,9 @@
                 reportOpt2: '🏛️ 政治対立や大人向けの話題が含まれる',
                 reportOpt3: '📖 年齢に対して内容が難しすぎる',
                 reportOpt4: '📝 その他の問題がある',
-                reportScopeNote: 'ℹ️ お子様が不快な記事をすぐ非表示にできるよう、報告受付（即時非表示）はPIN不要で動作し、外部窓口URL（GitHub）の表示のみ保護者・先生PINが必要です。',
+                reportScopeNote: 'ℹ️ 理由を選ぶと確認メッセージが表示され、確定後にこの端末から非表示となり編集チームへ匿名報告が記録されます。外部窓口URL（GitHub）の表示のみ保護者・先生PINが必要です。',
+                reportConfirmMsg: 'この記事をこの端末からすぐに非表示にし、編集確認用の匿名報告を送信しますか？（キャンセルすると記録されません）',
+                reportConfirmBtn: '非表示にして報告',
                 reportPolicy: '⏱️ 対応目安：報告後すぐにこの端末から非表示になり、アプリ内報告DB（Firestore）へ記録され24〜48営業時間以内に編集チームが確認します。',
                 trackerGateBtn: '🛡️ 保護者・先生PIN認証後に公式窓口URLを表示',
                 trackerPinLabel: '設定済みの保護者・先生用4桁PINを入力してください',
@@ -2773,7 +2812,7 @@
                 mapboxLinkObserver = new MutationObserver(() => {
                     if (isKidsModeActive()) enforceKidsMapboxLinkGuard(true);
                 });
-                mapboxLinkObserver.observe(mapEl, { childList: true, subtree: true });
+                mapboxLinkObserver.observe(mapEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
             } else if (!isKids && mapboxLinkObserver) {
                 mapboxLinkObserver.disconnect();
                 mapboxLinkObserver = null;
@@ -3026,7 +3065,16 @@
             if (searchInput) searchInput.placeholder = on ? ui.kidsSearchPlaceholder : ui.searchPlaceholder;
 
             const top5Tab = document.getElementById('top5-tab-world');
-            if (top5Tab) top5Tab.innerText = on ? ui.kidsTop5Tab : ui.top5TabWorld;
+            if (top5Tab) {
+                if (on) {
+                    const tierTab = kidsState.tier === 'middle'
+                        ? (currentTargetLang === 'ko' ? '📘 중등 탐험 5선' : currentTargetLang === 'ja' ? '📘 中学生5選' : '📘 Middle Top 5')
+                        : (currentTargetLang === 'ko' ? '🎒 초등 탐험 5선' : currentTargetLang === 'ja' ? '🎒 小学生5選' : '🎒 Elem Top 5');
+                    top5Tab.innerText = tierTab;
+                } else {
+                    top5Tab.innerText = ui.top5TabWorld;
+                }
+            }
 
             // 항목 1 & 20: 키즈 모드에서는 성인 영상·커뮤니티 DOM 물리 제거 + 진행 중 성인 요청 무효화!
             currentRequestId++;
@@ -3050,6 +3098,7 @@
             enforceKidsMapboxLinkGuard(on);
             renderDockList();
             rebuildMapMarkers();
+            updateBuildDeployBadge();
 
             // 모달이 열려 있으면 현재 모드 데이터 계층으로 즉시 재로드
             const modal = document.getElementById('news-modal');
@@ -3379,7 +3428,6 @@
                     };
                     const msg = reasonMsgMap[weakReason] || kui.errRecSecretWeak;
                     err.innerText = msg;
-                    showAppToast(msg, true);
                     if (err.scrollIntoView) err.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     if (recSetupInput) { recSetupInput.focus(); if (recSetupInput.select) recSetupInput.select(); }
                     return;
@@ -3553,10 +3601,47 @@
             document.getElementById('kids-policy-overlay').classList.add('show');
         }
 
-        // 키즈 부적절 기사 신고 (항목 10 & 22: 처리 기간 24~48시간 + 보호자 PIN 인증 후 GitHub 제보 주소 복사!)
+        // 키즈 부적절 기사 신고 (항목 6 & 10: 선택 후 확인창으로 기기 숨김·익명 신고 명시 + 취소 가능 + 키즈 5선 즉시 갱신!)
+        let pendingReportReason = '';
+        function resetKidsReportConfirmUI() {
+            pendingReportReason = '';
+            const box = document.getElementById('kr-confirm-box');
+            if (box) box.classList.remove('show');
+            ['kr-opt-1', 'kr-opt-2', 'kr-opt-3', 'kr-opt-4'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) b.classList.remove('selected-reason');
+            });
+        }
+        function selectKidsReportReason(reason, btnEl) {
+            if (!pendingReportTarget) return;
+            const kui = getKidsUi();
+            pendingReportReason = reason;
+            ['kr-opt-1', 'kr-opt-2', 'kr-opt-3', 'kr-opt-4'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) b.classList.toggle('selected-reason', b === btnEl);
+            });
+            const box = document.getElementById('kr-confirm-box');
+            const msgEl = document.getElementById('kr-confirm-msg');
+            const cancelBtn = document.getElementById('kr-confirm-cancel');
+            const submitBtn = document.getElementById('kr-confirm-submit');
+            if (msgEl) msgEl.innerText = kui.reportConfirmMsg || '이 기사를 현재 기기에서 숨기고 익명 신고를 접수할까요?';
+            if (cancelBtn) cancelBtn.innerText = kui.cancelBtn;
+            if (submitBtn) submitBtn.innerText = kui.reportConfirmBtn || '숨기고 신고 접수';
+            if (box) {
+                box.classList.add('show');
+                if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        function cancelKidsReportConfirm() {
+            resetKidsReportConfirmUI();
+        }
+        window.selectKidsReportReason = selectKidsReportReason;
+        window.cancelKidsReportConfirm = cancelKidsReportConfirm;
+
         function openKidsReportModal(articleId, articleTitle, countryCode) {
             const kui = getKidsUi();
             pendingReportTarget = { articleId, articleTitle, countryCode };
+            resetKidsReportConfirmUI();
             resetAllSecretFieldMasks();
             document.getElementById('kids-report-title').innerText = kui.reportTitle;
             document.getElementById('kids-report-article-preview').innerText = kui.reportTarget.replace('{title}', articleTitle);
@@ -3654,6 +3739,12 @@
                 done();
             }
         }
+        async function confirmKidsArticleReport() {
+            if (!pendingReportTarget || !pendingReportReason) return;
+            return submitKidsArticleReport(pendingReportReason);
+        }
+        window.confirmKidsArticleReport = confirmKidsArticleReport;
+
         async function submitKidsArticleReport(reason) {
             if (!pendingReportTarget) return;
             const kui = getKidsUi();
@@ -3668,8 +3759,13 @@
                     reason
                 });
             }
+            resetKidsReportConfirmUI();
             closeKidsOverlays();
             showAppToast(kui.reportDone);
+            // 항목 6: 키즈 5선 기사 신고 시 5선 목록과 지구본 마커에서도 즉시 제외·갱신!
+            renderDockList();
+            rebuildMapMarkers();
+            updateBuildDeployBadge();
             if (currentOpenLocation) {
                 newsCache = {};
                 fetchAndShowNews(currentOpenLocation.lat, currentOpenLocation.lng, currentOpenLocation.locationInfo);
@@ -3818,7 +3914,7 @@
                 showAppToast(toastText);
             }
         }
-        const WMI_BUILD_VERSION = 'v2026.12.20-r5';
+        const WMI_BUILD_VERSION = 'v2026.12.20-r6';
         window.__WMI_BUILD_INFO = {
             version: WMI_BUILD_VERSION,
             hotspotsUpdatedAt: '',
@@ -3837,19 +3933,40 @@
                 const dt = new Date(latestIso);
                 if (!isNaN(dt.getTime())) timeText = formatUnifiedDateTime(dt);
             }
-            const engMap = {
-                'gemini-llm': 'LLM(Gemini)',
-                'gemini-cache': 'LLM(Gemini)',
-                'hybrid': 'LLM+폴백',
-                'google-fallback': 'Google폴백',
-                'cached': '캐시'
+            const engMaps = {
+                ko: {
+                    'gemini-llm': 'LLM(Gemini)',
+                    'gemini-cache': 'LLM(Gemini)',
+                    'hybrid': 'LLM+폴백',
+                    'google-fallback': 'Google폴백',
+                    'cached': '캐시'
+                },
+                ja: {
+                    'gemini-llm': 'LLM(Gemini)',
+                    'gemini-cache': 'LLM(Gemini)',
+                    'hybrid': 'LLM+フォールバック',
+                    'google-fallback': 'Googleフォールバック',
+                    'cached': 'キャッシュ'
+                },
+                en: {
+                    'gemini-llm': 'LLM (Gemini)',
+                    'gemini-cache': 'LLM (Gemini)',
+                    'hybrid': 'LLM + fallback',
+                    'google-fallback': 'Google fallback',
+                    'cached': 'Cached'
+                }
             };
+            const engMap = engMaps[currentTargetLang] || engMaps.en;
             const engLabel = engMap[info.translationsEngine] || '';
             if (tsEl) {
                 const parts = [];
-                if (timeText) parts.push(`${currentTargetLang === 'ko' ? '데이터' : 'Data'} ${timeText}`);
+                if (timeText) {
+                    const dataPrefix = currentTargetLang === 'ko' ? '데이터' : (currentTargetLang === 'ja' ? 'データ' : 'Data');
+                    parts.push(`${dataPrefix} ${timeText}`);
+                }
                 if (engLabel && !isKidsModeActive()) parts.push(engLabel);
-                tsEl.innerText = parts.length > 0 ? parts.join(' · ') : (currentTargetLang === 'ko' ? '데이터 동기화 중…' : 'Syncing…');
+                const syncingTxt = currentTargetLang === 'ko' ? '데이터 동기화 중…' : (currentTargetLang === 'ja' ? 'データ同期中…' : 'Syncing…');
+                tsEl.innerText = parts.length > 0 ? parts.join(' · ') : syncingTxt;
             }
             if (mobEl) {
                 mobEl.innerText = WMI_BUILD_VERSION;
@@ -3969,7 +4086,9 @@
                 container.querySelectorAll('.top5-item').forEach(el => {
                     el.addEventListener('click', () => openCountryByCode(el.getAttribute('data-cc')));
                 });
-                metaEl.innerText = ui.kidsTop5Meta;
+                metaEl.innerText = kidsState.tier === 'middle'
+                    ? (ui.kidsTop5MetaMid || ui.kidsTop5Meta)
+                    : (ui.kidsTop5MetaElem || ui.kidsTop5Meta);
                 return;
             }
 
@@ -4458,9 +4577,14 @@
             return false;
         }
 
-        // 항목 3: 제목·요약 말줄임 기호("..." -> "…") 전역 통일
+        // 항목 3 & 4: 제목·요약 말줄임 기호("..." -> "…") 전역 통일 + 완결 문장 뒤 불필요한 "…" 제거
         function normalizeEllipsis(str) {
-            return String(str || '').replace(/\.{3,}/g, '…').replace(/\.{2}$/g, '…').replace(/…{2,}/g, '…').trim();
+            return String(str || '')
+                .replace(/\.{3,}/g, '…')
+                .replace(/\.{2}$/g, '…')
+                .replace(/…{2,}/g, '…')
+                .replace(/([.!?。])\s*…$/g, '$1')
+                .trim();
         }
 
         // 항목 2 & 3: 플레이스홀더("None"/"없음")·G1/통신사 머리 사진 크레딧·바이라인·"더 읽기" 잔재 완전 제거
@@ -4488,6 +4612,7 @@
                 .replace(/(?:^|\s*[—–\-|·•]\s*|\s+)(?:read\s+more|continue\s+reading|more\s+on\s+this\s+story|see\s+full\s+story|view\s+full\s+article|click\s+here\s+to\s+read[^.]*|subscribe\s+to\s+read[^.]*|sign\s+up\s+for\s+[^.]*|full\s+story\s+here|leia\s+mais|saiba\s+mais|weiterlesen|mehr\s+zum\s+thema|lire\s+la\s+suite|en\s+savoir\s+plus|더\s*읽기|더보기|자세히\s*보기|기사\s*원문(?:\s*보기)?|계속\s*읽기|전문\s*보기|続きを読む|詳細を見る|記事全文を読む)(?:\s*\([^)]*\)?)?\s*(?:[.…→➔»>]+)?\s*$/gi, '')
                 .replace(/\s*(?:출처|Source|Fuente|Crédito|Foto|Bild|Credit|©|Copyright)\s*[:：]?\s*[^.]{2,65}$/i, '')
                 .replace(/\s*[|\-–—]\s*(?:BBC\s*News|The\s*Guardian|Reuters|AP\s*News|The\s*New\s*York\s*Times|CNN|France\s*24|DW|Tagesschau|Der\s*Spiegel|Die\s*Zeit|Le\s*Monde|Le\s*Figaro|Folha\s*de\s*S\.Paulo|G1|SCMP|NHK|연합뉴스|조선일보|SBS\s*뉴스)\s*$/i, '')
+                .replace(/\s*[<>]+\s*$/g, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
             return normalizeEllipsis(s);
@@ -4560,15 +4685,17 @@
                     if (lastSpace > c.length * 0.35) c = c.slice(0, lastSpace);
                 }
                 c = stripDanglingOpenQuote(c);
-                for (let pass = 0; pass < 2; pass++) {
+                for (let pass = 0; pass < 3; pass++) {
                     c = c
                         .replace(/[,;:\-–—(\[{'"‘“「『\s]+$/g, '')
                         .replace(/\s+[A-Za-zÀ-ÖØ-öø-ÿ]$/g, '')
-                        .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|로|와|과|은|는|가|도|후|때|a|an|the|of|to|in|for|on|with|and|or|by|at|from|as|into|that|this|is|are|was|were|will|would|could|should|has|have|had|be|been|continue|continues|continued|de|do|da|dos|das|em|na|no|nos|nas|para|com|por|et|du|la|le|les|des|pour|avec|sur|dans|und|der|die|das|den|dem|des|ein|eine|mit|von|zu|für|auf|im|am|an)$/gi, '')
+                        .replace(/\s+(?:및|등|또|또는|그러나|하지만|위해|위한|대한|따라|관련|하며|하고|이며|그|이|한|의|을|를|에|에서|으로|로|와|과|은|는|가|도|에게|까지|부터|후|때|a|an|the|of|to|in|for|on|with|and|or|by|at|from|as|into|that|this|which|while|where|when|because|although|after|before|under|over|between|through|about|against|during|is|are|was|were|will|would|could|should|has|have|had|be|been|continue|continues|continued|de|do|da|dos|das|em|na|no|nos|nas|para|com|por|et|du|la|le|les|des|pour|avec|sur|dans|und|der|die|das|den|dem|des|ein|eine|mit|von|zu|für|auf|im|am|an)$/gi, '')
                         .replace(/[,;:\-–—.…\s]+$/g, '')
                         .trim();
                 }
-                return c ? (c + '…') : '';
+                if (!c) return '';
+                if (/[.!?。]$/.test(c)) return c;
+                return c + '…';
             };
 
             if (s.length <= maxLen) {
@@ -4579,8 +4706,9 @@
                         if (completeSent) return completeSent;
                     }
                     const endsClean = /[.!?。]$/.test(body);
+                    if (endsClean) return body;
                     const looksDangling = /[,;:\-–—(\[{'"‘“]$/.test(body) || /\s[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(body);
-                    if (endsClean || !looksDangling) return body ? (body + '…') : '';
+                    if (!looksDangling) return body ? (body + '…') : '';
                     return finalizeClipped(body);
                 }
                 if (/[,;:\-–—(\[{'"‘“]$/.test(s)) {
@@ -4890,13 +5018,40 @@
                 out = out.replace(/(?<![A-Za-z])(?:Travis|Trav)(?![A-Za-z])/g, '트래비스');
                 out = out.replace(/(?<![A-Za-z])Head(?![A-Za-z])/g, '헤드');
                 out = out.replace(/(?<![A-Za-z])Adelaide\s+Oval(?![A-Za-z])/gi, '애들레이드 오벌');
+                out = out.replace(/애들레이드\s*흙/g, '애들레이드 구장');
                 out = out.replace(/(\d+)번의\s*이유로\s*해고당했습니다/g, '$1점으로 아웃됐습니다');
                 out = out.replace(/(\d+)번의\s*이유로\s*해고(?:됐습니다|되었습니다|당했다|됐다|되었다|됨)?/g, '$1점으로 아웃');
                 out = out.replace(/100년도\s*채\s*되지\s*않아/g, '센추리(100점)에 1점 모자라 아쉽게 아웃돼');
                 out = out.replace(/테스트\s*수세기/g, '테스트 매치 센추리(100득점)');
                 out = out.replace(/애들레이드\s*톤/g, '애들레이드 센추리(100득점)');
                 out = out.replace(/빠른\s*히트(?=:|\s|$)/g, '경기 핵심 요약');
+                out = out.replace(/(?<![A-Za-z])Black\s+Caps(?![A-Za-z])/gi, '블랙캡스');
+                out = out.replace(/(?<![A-Za-z])Alex\s+Carey(?![A-Za-z])/gi, '알렉스 캐리');
+                out = out.replace(/(?<![A-Za-z])Mitchell\s+Starc(?![A-Za-z])/gi, '미첼 스타크');
             }
+
+            // 항목 3 (2026-12-20): 직역 오역("목걸이 로터리", "애들레이드 흙"), 미음역 인명(Bilger, David Lisnard 등), 혼용 표기(간토/관동, 쉐빈 엘쿰) 통일!
+            out = out.replace(/목걸이\s*로터리/g, '네클리스 로터리');
+            out = out.replace(/애들레이드\s*흙/g, '애들레이드 구장');
+            out = out.replace(/쉐빈\s*엘[-\s]?(?:콤|쿰)/g, '쉐빈 엘쿰');
+            if (String(countryCode || '').toUpperCase() === 'JP' || /関東|kanto|도쿄|일본|기온|날씨|강우|지진|지방/i.test(origLower + ' ' + out)) {
+                out = out.replace(/관동(?=(?:지방|지역|권|고신|평야|남부|북부|\s|은|는|이|가|의|에|에서|과|와))/g, '간토');
+            }
+            const round8TranslitMap = [
+                [/(?<![A-Za-z])David\s+Lisnard(?![A-Za-z])|데이비드\s*리스나르/gi, '다비드 리스나르'],
+                [/(?<![A-Za-z])Steffen\s+Bilger(?![A-Za-z])/gi, '슈테펜 빌거'],
+                [/(?<![A-Za-z])Bilger(?![A-Za-z])/gi, '빌거'],
+                [/(?<![A-Za-z])Tim\s+Kl[üu]ssendorf(?![A-Za-z])/gi, '팀 클뤼센도르프'],
+                [/(?<![A-Za-z])Kl[üu]ssendorf(?![A-Za-z])/gi, '클뤼센도르프'],
+                [/(?<![A-Za-z])Jordan\s+Bardella(?![A-Za-z])/gi, '조르당 바르델라'],
+                [/(?<![A-Za-z])Breitscheidplatz(?![A-Za-z])/gi, '브라이트샤이트 광장'],
+                [/(?<![A-Za-z])Sven\s+Schulze(?![A-Za-z])/gi, '스벤 슐체'],
+                [/(?<![A-Za-z])Susan\s+Sziborra-Seidlitz(?![A-Za-z])/gi, '수잔 치보라-자이들리츠'],
+                [/(?<![A-Za-z])Liam\s+Paro(?![A-Za-z])/gi, '리암 파로'],
+                [/(?<![A-Za-z])Devin\s+Haney(?![A-Za-z])/gi, '데빈 헤이니'],
+                [/(?<![A-Za-z])Dezi\s+Freeman(?![A-Za-z])/gi, '데지 프리먼']
+            ];
+            for (const [rx, rep] of round8TranslitMap) out = out.replace(rx, rep);
 
             // 항목 2: 정치 청문회·의회 추궁(grill/slam/question/追及) -> '구타' 오역 교정
             if ((/\b(grill(s|ed|ing)?|question(s|ed)?|press(es|ed)?|quiz(zed)?|slam(s|med)?|lash(es|ed)?|rebuke|hammer(s|ed)?|blast(s|ed)?)\b/i.test(origLower) || /追及|厳しく問う/.test(String(original || ''))) &&
@@ -5266,7 +5421,16 @@
             document.getElementById('mchip-entertainment').innerText = ui.catEntertainment;
             document.getElementById('mchip-technology').innerText = ui.catTechnology;
             document.getElementById('modal-trans-badge').innerText = ui.translated;
-            document.getElementById('top5-tab-world').innerText = isKidsModeActive() ? ui.kidsTop5Tab : ui.top5TabWorld;
+            const worldTabEl = document.getElementById('top5-tab-world');
+            if (worldTabEl) {
+                if (isKidsModeActive()) {
+                    worldTabEl.innerText = kidsState.tier === 'middle'
+                        ? (currentTargetLang === 'ko' ? '📘 중등 탐험 5선' : currentTargetLang === 'ja' ? '📘 中学生5選' : '📘 Middle Top 5')
+                        : (currentTargetLang === 'ko' ? '🎒 초등 탐험 5선' : currentTargetLang === 'ja' ? '🎒 小学生5選' : '🎒 Elem Top 5');
+                } else {
+                    worldTabEl.innerText = ui.top5TabWorld;
+                }
+            }
             document.getElementById('top5-tab-fav').innerText = ui.top5TabFav;
             document.getElementById('mobile-top5-btn').innerText = ui.mobileTop5Btn;
             const kidsBtn = document.getElementById('kids-mode-btn');
@@ -5298,6 +5462,7 @@
             }
             renderDockList();
             rebuildMapMarkers();
+            updateBuildDeployBadge();
 
             if (window.updateCommunityLanguage) {
                 window.updateCommunityLanguage(currentTargetLang);
@@ -5691,17 +5856,18 @@
                 }
                 return;
             }
-            // 실시간 자동완성: 국가 DB + 추천 키워드 0ms 즉시 표시 + 2자 이상 관련 뉴스 자동 검색!
+            // 실시간 자동완성: 국가 DB + 추천 키워드 + 사전번역 기사 색인 0ms 즉시 표시 + 2자 이상 관련 뉴스 자동 검색!
             const instantGeo = buildLocalGeoResults(q);
             const instantKw = buildKeywordSuggestions(q);
+            const instantLocalNews = searchLocalTranslatedIndex(q);
             if (isKidsModeActive()) {
                 setDropdownOpen(true);
                 renderUnifiedDropdown(instantGeo, [], { loadingNews: false });
                 return;
             }
-            if (instantGeo.length > 0 || instantKw.length > 0 || q.length >= 2) {
+            if (instantGeo.length > 0 || instantKw.length > 0 || instantLocalNews.length > 0 || q.length >= 2) {
                 setDropdownOpen(true);
-                renderUnifiedDropdown(instantGeo, [], { loadingNews: q.length >= 2, keywordSuggestions: instantKw });
+                renderUnifiedDropdown(instantGeo, instantLocalNews, { loadingNews: q.length >= 2 && instantLocalNews.length === 0, keywordSuggestions: instantKw });
             }
             if (q.length >= 2) {
                 searchDebounceTimer = setTimeout(() => {
@@ -5797,9 +5963,142 @@
             });
         }
 
+        // 항목 1: 번역된 제목·음역 인명 검색 별칭 사전 + 로컬 사전번역 색인 검색
+        const TRANSLITERATION_SEARCH_ALIASES = {
+            '비노이 비스와암': 'Binoy Viswam', '비스와암': 'Binoy Viswam', '비스왐': 'Binoy Viswam',
+            '다비드 리스나르': 'David Lisnard', '데이비드 리스나르': 'David Lisnard', '리스나르': 'David Lisnard',
+            '빌거': 'Bilger', '슈테펜 빌거': 'Steffen Bilger', '클뤼센도르프': 'Klüssendorf',
+            '조르당 바르델라': 'Jordan Bardella', '바르델라': 'Bardella',
+            '스벤 슐체': 'Sven Schulze', '젠슨 황': 'Jensen Huang',
+            '다카이치': 'Takaichi', '다카이치 사나에': 'Sanae Takaichi',
+            '모디': 'Modi', '마드불리': 'Madbouly', '모스타파 마드불리': 'Mostafa Madbouly',
+            '번햄': 'Burnham', '앤디 번햄': 'Andy Burnham', '재키 량': 'Jacky Liang',
+            '잉글리스': 'Inglis', '조시 잉글리스': 'Josh Inglis', '트래비스 헤드': 'Travis Head',
+            '루비오': 'Rubio', '마르코 루비오': 'Marco Rubio', '아디카리': 'Adhikari',
+            '벡텔': 'Bechtel', '룰라': 'Lula', '앨버니지': 'Albanese', '스타머': 'Starmer',
+            '마크롱': 'Macron', '메르츠': 'Merz', '세계인공지능협력기구': 'WAICO',
+            '독일 대안당': 'AfD', '독일 연방상원': 'Bundesrat', '네클리스 로터리': 'Necklace',
+            '브라이트샤이트 광장': 'Breitscheidplatz', '블랙캡스': 'Black Caps',
+            '리암 파로': 'Liam Paro', '데빈 헤이니': 'Devin Haney', '데지 프리먼': 'Dezi Freeman'
+        };
+        function resolveTransliteratedSearchTerm(rawQuery) {
+            const q = String(rawQuery || '').trim();
+            if (!q) return '';
+            const qLower = q.toLowerCase();
+            if (TRANSLITERATION_SEARCH_ALIASES[qLower]) return TRANSLITERATION_SEARCH_ALIASES[qLower];
+            for (const [alias, canonical] of Object.entries(TRANSLITERATION_SEARCH_ALIASES)) {
+                if (qLower.includes(alias) || (qLower.length >= 2 && alias.includes(qLower))) {
+                    return canonical;
+                }
+            }
+            return '';
+        }
+        function searchLocalTranslatedIndex(rawQuery, enTerm = '') {
+            if (isKidsModeActive()) return [];
+            const q = String(rawQuery || '').trim().toLowerCase();
+            const qCompact = q.replace(/\s+/g, '');
+            const en = String(enTerm || resolveTransliteratedSearchTerm(rawQuery) || '').trim().toLowerCase();
+            if (q.length < 2 && en.length < 2) return [];
+
+            const tokens = q.split(/\s+/).filter(w => w.length >= 2);
+            const enTokens = en ? en.split(/\s+/).filter(w => w.length >= 2) : [];
+            const matchesText = (txt) => {
+                const low = String(txt || '').toLowerCase();
+                if (!low) return false;
+                if (q.length >= 2 && (low.includes(q) || (qCompact.length >= 2 && low.replace(/\s+/g, '').includes(qCompact)))) return true;
+                if (tokens.length >= 2 && tokens.every(tok => low.includes(tok))) return true;
+                if (en.length >= 2 && low.includes(en)) return true;
+                if (enTokens.length >= 2 && enTokens.every(tok => low.includes(tok))) return true;
+                return false;
+            };
+
+            const results = [];
+            const seen = new Set();
+            const pushHit = (item) => {
+                const key = normalizeTransKey(item.title || item._displayTitle || '');
+                if (!key || seen.has(key)) return;
+                seen.add(key);
+                results.push(item);
+            };
+
+            // 1) 오늘의 세계 5선 핫이슈 (번역 + 원문)
+            for (const hs of (hotspotsPayload.items || [])) {
+                const hay = `${hs._translatedTitle || ''} ${hs.title || ''}`;
+                if (matchesText(hay)) {
+                    const disp = currentTargetLang === 'ko' ? (hs._translatedTitle || hs.title) : hs.title;
+                    pushHit({
+                        title: hs.title || disp,
+                        _displayTitle: disp,
+                        description: '',
+                        link: hs.link || '',
+                        pubDate: hs.pubDate || hotspotsPayload.updatedAt || '',
+                        source_name: hs.source || 'World Top 5',
+                        language: currentTargetLang === 'ko' ? 'korean' : 'english',
+                        _resolvedCode: (hs.code || '').toUpperCase(),
+                        _fromLocalTranslatedIndex: true,
+                        _sameLang: currentTargetLang === 'ko' && /[가-힣]/.test(disp),
+                        _wasTranslated: currentTargetLang === 'ko' && /[가-힣]/.test(disp),
+                        _untranslated: false
+                    });
+                }
+            }
+
+            // 2) news_translations.json 사전번역 검색 색인 (국가·매체·발행시각·원문·한국어 번역 통합!)
+            for (const rec of (pretranslatedSearchIndex || [])) {
+                if (!rec) continue;
+                const koTitle = rec.t ? postProcessTranslation(rec.t, rec.o || '', 'ko', rec.cc || '') : '';
+                const hay = `${koTitle} ${rec.t || ''} ${rec.o || ''}`;
+                if (matchesText(hay)) {
+                    const disp = currentTargetLang === 'ko' ? (koTitle || rec.o) : (rec.o || koTitle);
+                    pushHit({
+                        title: rec.o || disp,
+                        _displayTitle: disp,
+                        description: '',
+                        link: '',
+                        pubDate: rec.d || window.__WMI_BUILD_INFO.translationsUpdatedAt || '',
+                        source_name: rec.s || 'Local News',
+                        language: currentTargetLang === 'ko' ? 'korean' : 'english',
+                        _resolvedCode: String(rec.cc || '').toUpperCase(),
+                        _fromLocalTranslatedIndex: true,
+                        _sameLang: currentTargetLang === 'ko' && /[가-힣]/.test(disp),
+                        _wasTranslated: currentTargetLang === 'ko' && /[가-힣]/.test(disp),
+                        _untranslated: false
+                    });
+                }
+            }
+
+            // 3) 현재 세션에 이미 로드·번역된 국가 패널 캐시(newsCache)
+            for (const [ck, cached] of Object.entries(newsCache || {})) {
+                const ccMatch = ck.match(/^std_([A-Z]{2})_/);
+                const cc = ccMatch ? ccMatch[1] : '';
+                for (const art of ((cached && cached.articles) || [])) {
+                    const hay = `${art.title || ''} ${art.originalTitle || ''}`;
+                    if (matchesText(hay)) {
+                        pushHit({
+                            title: art.originalTitle || art.title,
+                            _displayTitle: art.title || art.originalTitle,
+                            description: art.description || '',
+                            link: art.link || '',
+                            pubDate: art.pubDate || '',
+                            source_name: art.sourceDisplay || 'Local News',
+                            language: currentTargetLang === 'ko' ? 'korean' : 'english',
+                            _resolvedCode: cc,
+                            _fromLocalTranslatedIndex: true,
+                            _sameLang: Boolean(art.sameLang || art.wasTranslated),
+                            _wasTranslated: Boolean(art.wasTranslated),
+                            _untranslated: false
+                        });
+                    }
+                }
+            }
+            return results.slice(0, 6);
+        }
+        window.searchLocalTranslatedIndex = searchLocalTranslatedIndex;
+
         function isSearchArticleRelevant(article, query, localGeoResults, enTerm = '') {
-            if (!article || !article.title || (!article._fromSearchRss && isDeniedArticle(article))) return false;
-            const hayRaw = `${article.title || ''} ${article.description || ''}`;
+            if (!article || !article.title || (!article._fromSearchRss && !article._fromLocalTranslatedIndex && isDeniedArticle(article))) return false;
+            if (article._fromLocalTranslatedIndex) return true;
+            const hayRaw = `${article._displayTitle || ''} ${article.title || ''} ${article.description || ''}`;
             const hay = hayRaw.toLowerCase();
             const qLower = String(query || '').trim().toLowerCase();
             const enLower = String(enTerm || '').trim().toLowerCase();
@@ -6020,8 +6319,10 @@
             }
 
             const instantKw = buildKeywordSuggestions(query);
-            if (localGeoResults.length > 0 || instantKw.length > 0) {
-                renderUnifiedDropdown(localGeoResults, [], { loadingNews: true, keywordSuggestions: instantKw });
+            const canonicalAlias = resolveTransliteratedSearchTerm(query);
+            const instantLocalNews = searchLocalTranslatedIndex(query, canonicalAlias);
+            if (localGeoResults.length > 0 || instantKw.length > 0 || instantLocalNews.length > 0) {
+                renderUnifiedDropdown(localGeoResults, instantLocalNews, { loadingNews: instantLocalNews.length === 0, keywordSuggestions: instantKw });
             } else if (!isAuto) {
                 unifiedSearchResults.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--text-muted); font-weight: 700; font-size: 13px;">${escapeHtml(ui.searching)}</div>`;
                 unifiedSearchItems = [];
@@ -6058,10 +6359,12 @@
                         if (ndRes && Array.isArray(ndRes.results)) newsCandidates.push(...ndRes.results);
                     }
                 } else {
-                    // 키워드 검색: 정확히 주제 사전에 일치할 때만(예: '반도체'->'semiconductor') 치환하고, WAICO·TSMC 같은 고유명사는 원문 그대로 검색!
+                    // 키워드 검색: 음역 인명 사전('비노이 비스와암'->'Binoy Viswam') 및 주제 사전 우선 적용, WAICO·TSMC 같은 고유명사는 원문 유지!
                     let searchTerm = query;
                     const matchedTopic = buildKeywordSuggestions(query).find(s => s.isExact);
-                    if (matchedTopic && matchedTopic.searchTerm) {
+                    if (canonicalAlias) {
+                        searchTerm = canonicalAlias;
+                    } else if (matchedTopic && matchedTopic.searchTerm) {
                         searchTerm = matchedTopic.searchTerm;
                     } else if (!/^[a-z0-9\s.'-]+$/i.test(query)) {
                         const enTranslated = await translateText(query, 'en', 'auto').catch(() => query);
@@ -6076,7 +6379,7 @@
                     const ndList = (newsData && Array.isArray(newsData.results))
                         ? newsData.results.map(a => ({ ...a, _searchTermEn: searchTerm }))
                         : [];
-                    newsCandidates = [...rssSearchItems, ...ndList];
+                    newsCandidates = [...instantLocalNews, ...rssSearchItems, ...ndList];
                     if (newsCandidates.length < 2) {
                         const broadUrl = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(searchTerm)}&removeduplicate=1`;
                         const broadData = await fetch(broadUrl).then(r => r.json()).catch(() => ({ results: [] }));
@@ -6090,6 +6393,7 @@
                 const combinedGeo = [];
                 const seenGeoCodes = new Set();
                 localGeoResults.forEach(item => { seenGeoCodes.add(item.code); combinedGeo.push(item); });
+                const UNINHABITED_GEO_NOISE = new Set(['HM', 'BV', 'TF', 'GS', 'UM', 'IO', 'CC', 'CX', 'NF']);
                 if (geoDataFinal && geoDataFinal.features && geoDataFinal.features.length > 0) {
                     geoDataFinal.features.forEach(f => {
                         if (combinedGeo.length >= 4) return;
@@ -6098,7 +6402,9 @@
                         const entry = getCountryEntry(extracted.code);
                         const locTitle = getLocalizedCountryName(extracted.code, f.text || extracted.name);
                         const matchHay = `${f.text || ''} ${f.matching_text || ''} ${locTitle} ${entry ? entry.enName + ' ' + entry.countryName : ''}`.toLowerCase();
-                        if (localGeoResults.length > 0 && !matchHay.includes(qLower)) return;
+                        // 항목 1: 인명/사건 검색 시 Mapbox 퍼지 매칭으로 차드(TD)·허드섬(HM) 등 무관한 나라가 섞이는 현상 원천 차단!
+                        if (!matchHay.includes(qLower)) return;
+                        if (UNINHABITED_GEO_NOISE.has(extracted.code) && qLower.length < 3) return;
                         seenGeoCodes.add(extracted.code);
                         const cap = getLocalizedCapitalSync(entry);
                         combinedGeo.push({
@@ -6119,11 +6425,12 @@
                     const skipRelForCountryFeed = Boolean(primaryEntry && a._fromRss && !a._fromSearchRss);
                     if (!skipRelForCountryFeed && !isSearchArticleRelevant(a, query, localGeoResults, effectiveEn)) continue;
                     const t = normalizeEllipsis(decodeHtmlEntities(stripHtml(a.title || '')));
-                    if (!t || PROMO_NOISE_REGEX.test(t) || (!a._fromSearchRss && isDeniedArticle(a))) continue;
-                    if (keptNewsTitles.some(prev => areTitlesNearDuplicate(prev, t))) continue;
-                    keptNewsTitles.push(t);
+                    if (!t || PROMO_NOISE_REGEX.test(t) || (!a._fromSearchRss && !a._fromLocalTranslatedIndex && isDeniedArticle(a))) continue;
+                    const cmpTitle = a._displayTitle || t;
+                    if (keptNewsTitles.some(prev => areTitlesNearDuplicate(prev, cmpTitle) || areTitlesNearDuplicate(prev, t))) continue;
+                    keptNewsTitles.push(cmpTitle);
                     const resolvedCc = a._resolvedCode || resolveSearchArticleCountryCode(a, combinedGeo);
-                    cleanPool.push({ ...a, title: t, _displayTitle: t, _resolvedCode: resolvedCc });
+                    cleanPool.push({ ...a, title: t, _displayTitle: a._displayTitle || t, _resolvedCode: resolvedCc });
                     if (cleanPool.length >= 10) break;
                 }
                 const preDiversified = (!primaryEntry && cleanPool.length > 5)
@@ -6134,6 +6441,12 @@
                 const toTransIdx = [];
                 const toTransTexts = [];
                 preDiversified.forEach((a, idx) => {
+                    if (a._fromLocalTranslatedIndex && a._displayTitle && !textLooksUntranslated(a._displayTitle, currentTargetLang)) {
+                        a._sameLang = true;
+                        a._wasTranslated = true;
+                        a._untranslated = false;
+                        return;
+                    }
                     const sameLang = isArticleSameLanguage({ title: a.title, description: '', language: a.language }, currentTargetLang);
                     a._sameLang = sameLang;
                     a._wasTranslated = false;
@@ -6275,10 +6588,10 @@
         let lastVisibleHsKey = '';
         let lastVisibleSmallKey = '';
 
-        // 해안·국경 인접 수도 대신 저배율 지구본에서도 각 나라 영토 한가운데에 정확히 찍히는 내륙 중심 앵커 좌표
+        // 해안·국경 인접 수도 대신 저배율 지구본에서도 각 나라 육지 한가운데에 정확히 찍히는 내륙 중심 앵커 좌표
         const COUNTRY_MARKER_ANCHORS = {
             US: [-77.0369, 38.9072],
-            JP: [139.0000, 36.4500],
+            JP: [137.3000, 36.2500],
             KR: [127.7500, 36.9500],
             FR: [2.4000, 46.6000],
             IN: [79.0882, 22.2587],
@@ -6418,8 +6731,8 @@
             if (!map) return;
             const center = map.getCenter();
             const zoom = map.getZoom();
-            // 항목 1: 지구본 회전 시 반대편·가장자리 바다 잔상 원천 차단 (저배율 dot >= 0.62, 뷰포트 안전 마진 병행!)
-            const minDot = zoom >= 4.0 ? 0.24 : (zoom >= 2.8 ? 0.48 : 0.62);
+            // 항목 2: Mapbox 지구본 전면 가시 지평선(프랑스 지명 등 dot ≈ 0.134)과 배지 표시 기준 통일 + 반대편·극단 가장자리(dot < 0.11) 엄격 숨김!
+            const minDot = zoom >= 4.0 ? 0.08 : 0.11;
 
             const hsSrc = map.getSource('hotspots-src');
             if (hsSrc) {
@@ -6517,7 +6830,8 @@
                 const pillText = `${isKids ? '🌟' : '🔥'} #${idx + 1} ${locName}`;
                 const cardHead = `${isKids ? ui.kidsHotspotLabel : ui.hotspotLabel} #${idx + 1} · ${locName}`;
                 const cardTitle = hs._translatedTitle || hs.title || '';
-                const cardMeta = isKids ? ui.kidsTop5Meta : (updLabel ? `${ui.top5UpdatedPrefix} ${updLabel}` : ui.top5Meta);
+                const anchorNote = ui.hotspotAnchorNote ? ` · ${ui.hotspotAnchorNote}` : '';
+                const cardMeta = isKids ? ui.kidsTop5Meta : ((updLabel ? `${ui.top5UpdatedPrefix} ${updLabel}` : ui.top5Meta) + anchorNote);
                 const cardCta = isKids ? ui.kidsHotspotClickHint : ui.hotspotClickHint;
 
                 // 인접국(#2 일본 / #3 대한민국 등 경도 24°·위도 14° 이내) 자동 감지 -> 서쪽은 왼쪽 배치, 동쪽은 오른쪽 배치!
@@ -6707,6 +7021,10 @@
                 isMapPointerDragging = false;
                 clearCountryHoverState();
                 syncVisibleGlobeFeatures();
+                if (isKidsModeActive()) enforceKidsMapboxLinkGuard(true);
+            });
+            map.on('idle', () => {
+                if (isKidsModeActive()) enforceKidsMapboxLinkGuard(true);
             });
             map.on('dragstart', () => { isMapPointerDragging = true; clearCountryHoverState(); });
             map.on('drag', clearCountryHoverState);
@@ -6725,7 +7043,7 @@
             // 항목 1 & 5: 단일 권위 스냅샷(hotspots.json) 고정 — cache: no-store로 제목/생성시각 불일치 원천 차단!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch(`hotspots.json?v=20261220f&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+                fetch(`hotspots.json?v=20261220g&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -7261,8 +7579,8 @@
             if (entry && entry.ndDomains && entry.ndDomains.includes(sid)) score += 18;
 
             const cleanDescForScore = cleanArticleDescription(desc, title);
-            if (!cleanDescForScore) score -= 12;
-            else if (cleanDescForScore.length >= 25) score += 14;
+            if (!cleanDescForScore) score -= 28;
+            else if (cleanDescForScore.length >= 25) score += 18;
 
             if (!isIsolated && !(entry && (entry.allowHosts || entry.ndDomains)) && !topic.isDomesticTopic) {
                 score -= 35;
@@ -7308,11 +7626,11 @@
                 picked.push(item.art);
                 if (picked.length >= 5) break;
             }
-            if (picked.length < 3) {
+            if (picked.length < 5) {
                 for (const item of deduped) {
                     if (!picked.includes(item.art)) {
                         picked.push(item.art);
-                        if (picked.length >= 4) break;
+                        if (picked.length >= 5) break;
                     }
                 }
             }
@@ -7694,11 +8012,12 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v8';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v9';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
         const pretranslatedKoPrefixMap = {};
+        let pretranslatedSearchIndex = [];
         let transCacheSaveTimer = null;
 
         function normalizeTransKey(text) {
@@ -7726,7 +8045,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261220f`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261220g`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -7734,6 +8053,7 @@
                     window.__WMI_BUILD_INFO.translationsEngine = data.engine || '';
                     window.__WMI_BUILD_INFO.translationsModel = data.model || '';
                     window.__WMI_BUILD_INFO.translationsCount = Number(data.count) || 0;
+                    if (Array.isArray(data.searchIndex)) pretranslatedSearchIndex = data.searchIndex;
                     if (typeof updateBuildDeployBadge === 'function') updateBuildDeployBadge();
                 }
                 const koDict = data && data.ko && typeof data.ko === 'object' ? data.ko : {};
@@ -7751,7 +8071,7 @@
 
         (function hydrateTranslationCache() {
             try {
-                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6', 'wmi_trans_cache_v7'].forEach(oldKey => {
+                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6', 'wmi_trans_cache_v7', 'wmi_trans_cache_v8'].forEach(oldKey => {
                     try { localStorage.removeItem(oldKey); } catch (e) {}
                 });
                 const raw = JSON.parse(localStorage.getItem(WMI_TRANS_CACHE_KEY) || '{}');
@@ -8250,6 +8570,15 @@
                             finalDesc = p.origDesc ? smartTruncate(p.origDesc, 175, false) : '';
                         }
 
+                        // 항목 5: 번역 후 제목과 요약이 동일하거나 제목을 그대로 반복하는 경우(일본 NHK/Asahi 등) 중복 요약 제거!
+                        if (finalDesc && finalTitle) {
+                            const normT = normalizeTransKey(finalTitle);
+                            const normD = normalizeTransKey(finalDesc);
+                            if (normT && normD && (normT === normD || (normD.length <= normT.length + 8 && normD.startsWith(normT.slice(0, Math.min(normT.length, 24)))) || areTitlesNearDuplicate(finalTitle, finalDesc))) {
+                                finalDesc = '';
+                            }
+                        }
+
                         return {
                             title: finalTitle,
                             description: finalDesc,
@@ -8311,7 +8640,7 @@
             modal.classList.add('is-loading');
             resetModalScroll();
             document.getElementById('trivia-flag').innerText = (preLoc && preLoc.code) ? countryCodeToFlag(preLoc.code) : '🌍';
-            document.getElementById('news-title').innerText = (preLoc && preLoc.name) ? preLoc.name : '...';
+            document.getElementById('news-title').innerText = (preLoc && preLoc.name) ? preLoc.name : '…';
             document.getElementById('modal-trans-badge').classList.remove('visible');
             document.getElementById('loading-msg').innerText = ui.loading;
             document.getElementById('news-fallback-notice').style.display = 'none';
@@ -8807,7 +9136,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220f';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220g';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;

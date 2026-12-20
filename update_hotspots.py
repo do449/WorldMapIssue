@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import requests
 
-GLOSSARY_VERSION = "2026-12-20-v1"
+GLOSSARY_VERSION = "2026-12-20-v2"
 DEFAULT_GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 TRANSLATION_GLOSSARY_PROMPT = """당신은 글로벌 국제뉴스 전문 한국어 번역가입니다.
@@ -304,8 +304,28 @@ def post_process_ko(translated, orig, country_code=""):
     if re.search(r"\bSTF\b|연방대법원", out):
         out = re.sub(r"연방대법원\s*\(STF\)\s*장관", "연방대법원(STF) 대법관", out)
         out = re.sub(r"((?:Edson\s+)?Fachin|파킹|모라이스|푸스|바호주|지누|토폴리)\s*장관", r"\1 대법관", out, flags=re.I)
-    # WordPress 'The post ...' 꼬리 제거
+    out = re.sub(r"애들레이드\s*흙", "애들레이드 구장", out)
+    out = re.sub(r"목걸이\s*로터리", "네클리스 로터리", out)
+    out = re.sub(r"관동(?=\s*(?:고신|남부|북부|지방|평야|지역|권|일대))", "간토", out)
+    out = re.sub(r"(?:쉐빈|시빈)\s*엘[-\s]?(?:콤|쿰)|(?:Shebin|Shibin)\s+El[-\s]?K(?:o|ou|u)m", "쉐빈 엘쿰", out, flags=re.I)
+    for pat, repl in [
+        (r"(?<![A-Za-z])David\s+Lisnard(?![A-Za-z])|데이비드\s*리스나르", "다비드 리스나르"),
+        (r"(?<![A-Za-z])Bilger(?![A-Za-z])", "빌거"),
+        (r"(?<![A-Za-z])Kl[üu]ssendorf(?![A-Za-z])", "클뤼센도르프"),
+        (r"(?<![A-Za-z])Jordan\s+Bardella(?![A-Za-z])", "조르당 바르델라"),
+        (r"(?<![A-Za-z])Breitscheidplatz(?![A-Za-z])", "브라이트샤이트 광장"),
+        (r"(?<![A-Za-z])Black\s+Caps(?![A-Za-z])", "블랙캡스"),
+        (r"(?<![A-Za-z])Liam\s+Paro(?![A-Za-z])", "리암 파로"),
+        (r"(?<![A-Za-z])Devin\s+Haney(?![A-Za-z])", "데빈 헤이니"),
+        (r"(?<![A-Za-z])Alex\s+Carey(?![A-Za-z])", "알렉스 캐리"),
+        (r"(?<![A-Za-z])Mitchell\s+Starc(?![A-Za-z])", "미첼 스타크"),
+        (r"(?<![A-Za-z])Dezi\s+Freeman(?![A-Za-z])", "데지 프리먼"),
+        (r"(?<![A-Za-z])Susan\s+Sziborra-Seidlitz(?![A-Za-z])", "수잔 치보라-자이들리츠"),
+    ]:
+        out = re.sub(pat, repl, out, flags=re.I)
+    # WordPress 'The post ...' 및 아랍어/RSS 끝 Stray '>' 제거
     out = re.sub(r"\bThe\s+post\s+[\s\S]*?(?:appeared\s+first\s+on[^.]*\.?|$)", " ", out, flags=re.I)
+    out = re.sub(r"\s*[<>]+\s*$", "", out)
     out = re.sub(r"([가-힣])(이|가|도|은|는|만)(있|없)(습|었|는|을|어|다|게)", r"\1\2 \3\4", out)
     out = re.sub(r"\s{2,}", " ", out).strip()
     return out
@@ -661,16 +681,18 @@ def build_news_translations_cache(now_utc):
         if not m_gen:
             continue
         urls = re.findall(r'"?url"?\s*:\s*[\'"](https?://[^\'"]+)[\'"]', m_gen.group(1))
+        names = re.findall(r'"?name"?\s*:\s*[\'"]([^\'"]+)[\'"]', m_gen.group(1))
         if urls:
-            feeds_by_cc[cc] = urls[:3]
+            feeds_by_cc[cc] = [(u, names[i] if i < len(names) else cc) for i, u in enumerate(urls[:3])]
 
     def _fetch_feed(pair):
-        cc, feed_url = pair
+        cc, feed_url, feed_name = pair
         items_out = []
+        headlines_out = []
         try:
             r = requests.get(feed_url, timeout=6, headers=HEADERS)
             if r.status_code != 200:
-                return items_out
+                return items_out, headlines_out
             root = ET.fromstring(r.content)
             items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
             for elem in items[:8]:
@@ -680,21 +702,29 @@ def build_news_translations_cache(now_utc):
                 d_el = elem.find("description")
                 if d_el is None:
                     d_el = elem.find("{http://www.w3.org/2005/Atom}summary")
+                p_el = elem.find("pubDate")
+                if p_el is None:
+                    p_el = elem.find("{http://www.w3.org/2005/Atom}updated") or elem.find("{http://www.w3.org/2005/Atom}published")
                 title = clean_text(t_el.text if t_el is not None else "")
                 desc = clean_text(d_el.text if d_el is not None else "")
+                pub_dt = parse_rss_pubdate(p_el.text if p_el is not None else "")
+                pub_iso = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""
                 if title and len(title) >= 8:
                     items_out.append((title, cc))
+                    headlines_out.append({"cc": cc, "o": title[:200], "k": normalize_trans_key(title), "s": feed_name, "d": pub_iso})
                 if desc and len(desc) >= 16 and desc.lower() != title.lower():
                     items_out.append((safe_clip_for_translation(desc, 300), cc))
         except Exception as e:
             print(f"[pretrans {cc}] RSS error on {feed_url}: {e}")
-        return items_out
+        return items_out, headlines_out
 
-    feed_pairs = [(cc, u) for cc, urls in feeds_by_cc.items() for u in urls]
+    feed_pairs = [(cc, u, fn) for cc, pairs in feeds_by_cc.items() for (u, fn) in pairs]
     collected = []
+    raw_headlines = []
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for res_list in ex.map(_fetch_feed, feed_pairs):
+        for res_list, hl_list in ex.map(_fetch_feed, feed_pairs):
             collected.extend(res_list)
+            raw_headlines.extend(hl_list)
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
     out_path = os.path.join(base_dir, "news_translations.json")
@@ -729,6 +759,27 @@ def build_news_translations_cache(now_utc):
         print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
         return
 
+    # 번역 제목·음역명 즉시 검색을 위한 경량 searchIndex 구축 (최신 최대 180건)
+    search_index = []
+    seen_si = set()
+    for hl in raw_headlines:
+        nk = hl["k"]
+        if not nk or nk in seen_si:
+            continue
+        tr_ko = ko_map.get(nk, "")
+        if not tr_ko:
+            continue
+        seen_si.add(nk)
+        search_index.append({
+            "cc": hl["cc"],
+            "t": tr_ko,
+            "o": hl["o"],
+            "s": hl["s"],
+            "d": hl["d"],
+        })
+    search_index.sort(key=lambda x: x.get("d", ""), reverse=True)
+    search_index = search_index[:180]
+
     # 프론트엔드 전송 경량화: 해시 캐시는 GitHub Actions 전용 별도 파일(news_translations_hashes.json)로 분리!
     payload = {
         "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -742,6 +793,7 @@ def build_news_translations_cache(now_utc):
             "googleFallback": stats["googleFallback"],
         },
         "ko": ko_map,
+        "searchIndex": search_index,
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
