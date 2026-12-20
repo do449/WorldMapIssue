@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import requests
 
-GLOSSARY_VERSION = "2026-12-20-v2"
+GLOSSARY_VERSION = "2026-12-20-v3"
 DEFAULT_GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 TRANSLATION_GLOSSARY_PROMPT = """당신은 글로벌 국제뉴스 전문 한국어 번역가입니다.
@@ -148,6 +148,9 @@ def clean_text(raw):
 def is_clean_hotspot_title(title, desc=""):
     t = clean_text(title)
     if len(t) < 16:
+        return False
+    # 항목 4: 문장이 끊긴 티저 제목(일본어 조사 'は/が/を/の/に/で/と' 또는 말줄임표 '…' 끝) 제외!
+    if re.search(r"(?:の結果は|[はがをのにでとへも]|…|\.{3}|결과는|향방은)\s*$", t):
         return False
     combined = f"{t} {clean_text(desc)[:200]}"
     if PROMO_TITLE_REGEX.search(combined):
@@ -321,8 +324,30 @@ def post_process_ko(translated, orig, country_code=""):
         (r"(?<![A-Za-z])Mitchell\s+Starc(?![A-Za-z])", "미첼 스타크"),
         (r"(?<![A-Za-z])Dezi\s+Freeman(?![A-Za-z])", "데지 프리먼"),
         (r"(?<![A-Za-z])Susan\s+Sziborra-Seidlitz(?![A-Za-z])", "수잔 치보라-자이들리츠"),
+        (r"(?<![A-Za-z])Rahul\s+Gandhi(?![A-Za-z])", "라훌 간디"),
+        (r"(?<![A-Za-z])Akhilesh\s+Yadav(?![A-Za-z])", "아킬레시 야다브"),
+        (r"(?<![A-Za-z])Seine-Saint-Denis(?![A-Za-z])", "센생드니"),
+        (r"(?<![A-Za-z])Gregor\s+Gysi(?![A-Za-z])", "그레고어 기지"),
+        (r"(?<![A-Za-z])Paran[áa](?![A-Za-z])", "파라나"),
+        (r"(?<![A-Za-z])Deltan\s+Dall?agnol(?![A-Za-z])", "델탕 달라뇰"),
+        (r"(?<![A-Za-z])Woolworths(?![A-Za-z])", "울워스"),
     ]:
         out = re.sub(pat, repl, out, flags=re.I)
+    # 항목 5 (2026-12-20-r7): 직역·미설명 관용 표현 교정
+    if country_code == "GB" or re.search(r"\b(downing|starmer|king|lord|uk|britain|british|london)\b", orig_l):
+        out = re.sub(r"(?<![A-Za-z0-9])No\.?\s*10(?![A-Za-z0-9])", "영국 총리실(다우닝가 10번지)", out)
+    out = re.sub(r"지갑에서\s+([가-힣A-Za-z0-9\s]{2,22}?)(을|를)\s*공격", r"\1의 자금줄을 타격", out)
+    out = re.sub(r"지갑에서\s*공격", "자금줄을 타격", out)
+    out = re.sub(r"미늘을\s*교환했", "날 선 공방을 주고받았", out)
+    out = re.sub(r"미늘을\s*교환하고", "날 선 공방을 주고받고", out)
+    out = re.sub(r"미늘을\s*교환하며", "날 선 공방을 주고받으며", out)
+    out = re.sub(r"미늘을\s*교환한", "날 선 공방을 주고받은", out)
+    out = re.sub(r"미늘을\s*교환하", "날 선 공방을 주고받", out)
+    out = re.sub(r"미늘을\s*교환", "날 선 공방을 주고받", out)
+    out = re.sub(r"박스석에\s*오른", "우위를 점한", out)
+    if country_code == "IN" or re.search(r"\b(india|bengal|modi|mine|compensation|district\s+magistrate)\b", orig_l) or re.search(r"보상|서벵골|광산", out):
+        out = re.sub(r"(?<![A-Za-z])DM(?=(?:을|를|이|가|의|에|에서)?\s*통해)", "지방행정관(DM)", out)
+    out = re.sub(r"\s*독자\s*설명\s*[:：][\s\S]*$", "", out)
     # WordPress 'The post ...' 및 아랍어/RSS 끝 Stray '>' 제거
     out = re.sub(r"\bThe\s+post\s+[\s\S]*?(?:appeared\s+first\s+on[^.]*\.?|$)", " ", out, flags=re.I)
     out = re.sub(r"\s*[<>]+\s*$", "", out)
@@ -366,6 +391,25 @@ def fetch_best_rss_item(country_cfg, now_utc):
                 if r.status_code != 200:
                     continue
                 root = ET.fromstring(r.content)
+                ch_title = clean_text(root.findtext(".//channel/title") or "")
+                source_map = {
+                    "nytimes.com": "The New York Times",
+                    "cbsnews.com": "CBS News",
+                    "npr.org": "NPR",
+                    "nhk.or.jp": "NHK News",
+                    "toyokeizai.net": "Toyo Keizai",
+                    "yna.co.kr": "연합뉴스",
+                    "francetvinfo.fr": "Franceinfo",
+                    "lemonde.fr": "Le Monde",
+                    "thehindu.com": "The Hindu",
+                    "indianexpress.com": "The Indian Express",
+                    "bbci.co.uk": "BBC News",
+                    "theguardian.com": "The Guardian",
+                    "tagesschau.de": "Tagesschau",
+                    "spiegel.de": "Der Spiegel",
+                    "abc.net.au": "ABC News Australia",
+                }
+                clean_source = next((v for k, v in source_map.items() if k in feed_url), ch_title[:40] or country_cfg["name"])
                 items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
                 for elem in items[:15]:
                     title_el = elem.find("title")
@@ -374,11 +418,17 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     desc_el = elem.find("description")
                     if desc_el is None:
                         desc_el = elem.find("{http://www.w3.org/2005/Atom}summary")
+                    link_el = elem.find("link")
+                    if link_el is None:
+                        link_el = elem.find("{http://www.w3.org/2005/Atom}link")
                     pub_el = elem.find("pubDate")
                     if pub_el is None:
                         pub_el = elem.find("{http://www.w3.org/2005/Atom}updated") or elem.find("{http://www.w3.org/2005/Atom}published")
                     title = clean_text(title_el.text if title_el is not None else "")
                     desc = clean_text(desc_el.text if desc_el is not None else "")
+                    link = ""
+                    if link_el is not None:
+                        link = (link_el.text or link_el.attrib.get("href") or "").strip()
                     if not is_clean_hotspot_title(title, desc):
                         continue
                     pub_dt = parse_rss_pubdate(pub_el.text if pub_el is not None else "")
@@ -386,7 +436,14 @@ def fetch_best_rss_item(country_cfg, now_utc):
                         continue
                     score_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
                     if best is None or score_ts > best["ts"]:
-                        best = {"title": title, "ts": score_ts, "pubDate": pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""}
+                        best = {
+                            "title": title,
+                            "desc": safe_clip_for_translation(desc, 260) if desc and desc.lower() != title.lower() else "",
+                            "link": link,
+                            "source": clean_source,
+                            "ts": score_ts,
+                            "pubDate": pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else "",
+                        }
                 if best is not None:
                     break
             except Exception as e:
@@ -660,9 +717,61 @@ def batch_translate_ko(items_with_cc, existing_ko=None, existing_hashes=None, ex
     return ko_map, hashes_map, stats
 
 
+def batch_translate_en_google(unique_records):
+    """Pre-translate non-English headlines/summaries to English so EN UI never drops to 0/5."""
+    out_map = {}
+    if not unique_records:
+        return out_map
+    chunks = []
+    cur = []
+    cur_len = 0
+    for rec in unique_records:
+        enc_len = len(requests.utils.quote(rec[0])) + 3
+        if cur and (cur_len + enc_len > 1300 or len(cur) >= 8):
+            chunks.append(cur)
+            cur = []
+            cur_len = 0
+        cur.append(rec)
+        cur_len += enc_len
+    if cur:
+        chunks.append(cur)
+
+    def _translate_chunk(chunk):
+        translated_list = None
+        for host in ("translate.googleapis.com", "clients5.google.com"):
+            try:
+                params = [("client", "dict-chrome-ex"), ("sl", "auto"), ("tl", "en")] + [("q", r[0]) for r in chunk]
+                resp = requests.get(f"https://{host}/translate_a/t", params=params, timeout=6, headers=HEADERS)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    if isinstance(data, list):
+                        if len(chunk) == 1:
+                            first = data[0]
+                            translated_list = [first[0] if isinstance(first, list) else str(first)]
+                        else:
+                            translated_list = [e[0] if isinstance(e, list) else str(e) for e in data]
+                        break
+            except Exception:
+                pass
+        res_pairs = []
+        if translated_list and len(translated_list) == len(chunk):
+            for (raw_t, _cc, norm_k), tr in zip(chunk, translated_list):
+                tr_clean = clean_text(tr)
+                if tr_clean and tr_clean.lower() != raw_t.lower() and re.search(r"[A-Za-z]{3,}", tr_clean):
+                    res_pairs.append((norm_k, tr_clean))
+        return res_pairs
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for pairs in ex.map(_translate_chunk, chunks):
+            for k, v in pairs:
+                out_map[k] = v
+    return out_map
+
+
 def build_news_translations_cache(now_utc):
-    """Pre-translate live RSS headlines & summaries for major countries into same-origin news_translations.json."""
-    target_countries = ["AU", "BR", "DE", "JP", "CN", "IN", "US", "GB", "FR", "EG", "SG", "CA"]
+    """Pre-translate live RSS headlines & summaries for major countries into same-origin news_translations.json (ko + en)."""
+    target_countries = ["AU", "BR", "DE", "JP", "CN", "IN", "US", "GB", "FR", "EG", "SG", "CA", "RU", "ID", "KR"]
+    non_english_en_countries = {"FR", "DE", "BR", "JP", "KR", "EG", "ID", "RU"}
     scripts_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts.js")
     if not os.path.exists(scripts_path):
         return
@@ -759,7 +868,27 @@ def build_news_translations_cache(now_utc):
         print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
         return
 
-    # 번역 제목·음역명 즉시 검색을 위한 경량 searchIndex 구축 (최신 최대 180건)
+    # 항목 1: 영어 UI에서도 프랑스·독일·일본·한국·브라질·이집트·인도네시아·러시아 패널 0건 번역 방지용 사전번역(en) 생성!
+    en_records = []
+    seen_en_k = set()
+    for raw_t, cc in collected:
+        if cc not in non_english_en_countries:
+            continue
+        t = clean_text(raw_t)
+        if not t or len(t) < 8:
+            continue
+        # 이미 영어 문장(비라틴 문자 없고 불어/독어/포어/인니어 특유 악센트·관사 없는 순수 영어)은 건너뜀
+        if cc in ("RU", "ID") and not re.search(r"[\u0400-\u04ff]", t) and re.search(r"\b(the|and|with|for|from|says|that|after|over)\b", t, re.I):
+            continue
+        nk = normalize_trans_key(t)
+        if not nk or nk in seen_en_k:
+            continue
+        seen_en_k.add(nk)
+        en_records.append((t, cc, nk))
+    en_map = batch_translate_en_google(en_records)
+    print(f"[pretrans-en] Pre-translated {len(en_map)} English entries for non-English countries.")
+
+    # 번역 제목·음역명 즉시 검색을 위한 경량 searchIndex 구축 (최신 최대 200건)
     search_index = []
     seen_si = set()
     for hl in raw_headlines:
@@ -768,7 +897,10 @@ def build_news_translations_cache(now_utc):
             continue
         tr_ko = ko_map.get(nk, "")
         if not tr_ko:
-            continue
+            if hl["cc"] == "KR" and re.search(r"[\uac00-\ud7af]{2,}", hl["o"]):
+                tr_ko = hl["o"]
+            else:
+                continue
         seen_si.add(nk)
         search_index.append({
             "cc": hl["cc"],
@@ -778,7 +910,7 @@ def build_news_translations_cache(now_utc):
             "d": hl["d"],
         })
     search_index.sort(key=lambda x: x.get("d", ""), reverse=True)
-    search_index = search_index[:180]
+    search_index = search_index[:200]
 
     # 프론트엔드 전송 경량화: 해시 캐시는 GitHub Actions 전용 별도 파일(news_translations_hashes.json)로 분리!
     payload = {
@@ -787,12 +919,14 @@ def build_news_translations_cache(now_utc):
         "model": stats["model"],
         "glossaryVersion": GLOSSARY_VERSION,
         "count": len(ko_map),
+        "enCount": len(en_map),
         "stats": {
             "cacheHits": stats["cacheHits"],
             "llmTranslated": stats["llmTranslated"],
             "googleFallback": stats["googleFallback"],
         },
         "ko": ko_map,
+        "en": en_map,
         "searchIndex": search_index,
     }
     with open(out_path, "w", encoding="utf-8") as f:
@@ -814,10 +948,13 @@ def main():
         if not item:
             continue
         raw_title = item["title"]
+        raw_desc = item.get("desc", "")
         lang = cfg["lang"]
         title_en = raw_title if lang == "en" else translate_text(raw_title, "en", cfg["code"])
         title_ko = post_process_ko(raw_title, raw_title, cfg["code"]) if lang == "ko" else translate_text(raw_title, "ko", cfg["code"])
         title_ja = raw_title if lang == "ja" else translate_text(raw_title, "ja", cfg["code"])
+        desc_ko = (post_process_ko(raw_desc, raw_desc, cfg["code"]) if lang == "ko" else translate_text(raw_desc, "ko", cfg["code"])) if raw_desc else ""
+        desc_en = (raw_desc if lang == "en" else translate_text(raw_desc, "en", cfg["code"])) if raw_desc else ""
         picked.append({
             "name": cfg["name"],
             "code": cfg["code"],
@@ -826,6 +963,12 @@ def main():
             "title": title_en,
             "titleKo": title_ko,
             "titleJa": title_ja,
+            "origTitle": raw_title,
+            "description": raw_desc,
+            "descriptionKo": desc_ko,
+            "descriptionEn": desc_en,
+            "link": item.get("link", ""),
+            "source": item.get("source", cfg["name"]),
             "pubDate": item["pubDate"],
         })
         if len(picked) >= 5:

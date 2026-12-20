@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T13:35:47Z",
+  "updatedAt": "2026-12-20T14:52:49Z",
   "scheduleHours": 6,
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 3–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
@@ -8,50 +8,80 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "As the U.S. Condemns Atrocities in Sudan, It Prepares to Deport Sudanese Immigrants",
-      "titleKo": "미국이 수단의 잔혹행위를 규탄하면서 수단 이민자들을 추방할 준비를 하고 있다.",
-      "titleJa": "米国がスーダンの残虐行為を非難する中、スーダン移民の強制送還を準備",
-      "pubDate": "2026-12-20T13:12:15Z"
+      "title": "JD Vance Is Jeered During Speech at Conservative Conference",
+      "titleKo": "JD Vance가 보수당 회의에서 연설하는 동안 조롱당했습니다.",
+      "titleJa": "JD・ヴァンス氏、保守党会議での演説中に野次られる",
+      "origTitle": "JD Vance Is Jeered During Speech at Conservative Conference",
+      "description": "Vice President JD Vance spoke on Saturday at Turning Point USA’s annual gathering, where he was met with repeated interruptions and hit back at his Republican critics.",
+      "descriptionKo": "JD Vance 부통령은 토요일 Turning Point USA의 연례 모임에서 연설했는데, 그곳에서 그는 계속해서 방해를 받고 공화당 비판자들에게 반격을가했습니다.",
+      "descriptionEn": "Vice President JD Vance spoke on Saturday at Turning Point USA’s annual gathering, where he was met with repeated interruptions and hit back at his Republican critics.",
+      "link": "https://www.nytimes.com/2026/12/19/us/politics/vance-turning-point-speech-tensions-interruptions.html",
+      "source": "The New York Times",
+      "pubDate": "2026-12-20T14:32:27Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "Saga prefecture gubernatorial election 2026 exit poll results",
-      "titleKo": "사가현 지사 선거 2026 출구 조사의 결과는",
-      "titleJa": "佐賀県知事選挙 2026 出口調査の結果は",
-      "pubDate": "2026-12-20T12:58:59Z"
+      "title": "Snow affects transportation such as railways in the metropolitan area Preventive closure of expressways",
+      "titleKo": "눈 수도권의 철도 등 교통기관에 영향 고속도로는 예방적 통행금지",
+      "titleJa": "雪 首都圏の鉄道など交通機関に影響 高速道路は予防的通行止め",
+      "origTitle": "雪 首都圏の鉄道など交通機関に影響 高速道路は予防的通行止め",
+      "description": "20日から21日にかけて、関東甲信や静岡県の山沿いを中心に大雪となるおそれがあることを受けて、一部の交通機関に影響が出ています。",
+      "descriptionKo": "20일부터 21일에 걸쳐, 간토 고신이나 시즈오카현의 산가를 중심으로 폭설이 될 우려가 있는 것을 받아, 일부 교통기관에 영향이 나와 있습니다.",
+      "descriptionEn": "Due to the possibility of heavy snow falling mainly along the mountains of Kanto-Koshin and Shizuoka prefectures from the 20th to the 21st, some transportation systems are being affected.",
+      "link": "https://news.web.nhk/newsweb/na/nd-20261220de94449",
+      "source": "NHK News",
+      "pubDate": "2026-12-20T14:33:34Z"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "Party and government \"Prepare a win-win plan to extend retirement age… Relocate public institutions, sufficiently listen to opinions\" (comprehensive)",
-      "titleKo": "당정 \"정년연장 상생책 마련…공공기관 이전, 충분히 의견 청취\"(종합)",
-      "titleJa": "党政「定年延長共生策の準備…公共機関移転、十分意見を聞く」（総合）",
-      "pubDate": "2026-12-20T11:29:59Z"
+      "title": "‘Condemnation of Mr. Lee’s impeachment’ spreads among universities… March to the National Assembly after the student general meeting and joint assembly (comprehensive 2nd report)",
+      "titleKo": "대학가 '曺탄핵 규탄' 확산…학생총회·공동집회 후 국회행진(종합2보)",
+      "titleJa": "大学家「曺弾核糾弾」拡散…学生総会・共同集会後国会行進（総合2報）",
+      "origTitle": "대학가 '曺탄핵 규탄' 확산…학생총회·공동집회 후 국회행진(종합2보)",
+      "description": "(서울=연합뉴스) 양수연 김유향 기자 = 국회의 조희대 대법원장 탄핵소추를 규탄하는 대학가의 움직임이 전국으로 확산하고 있다.",
+      "descriptionKo": "(서울=연합뉴스) 양수연 김유향 기자 = 국회의 조희대 대법원장 탄핵소추를 규탄하는 대학가의 움직임이 전국으로 확산하고 있다.",
+      "descriptionEn": "(Seoul = Yonhap News) Reporter Yang Soo-yeon and Kim Yu-hyang = The movement among universities to condemn the National Assembly's impeachment of Supreme Court Chief Justice Cho Hee-dae is spreading across the country.",
+      "link": "https://www.yna.co.kr/view/AKR20261220017952004",
+      "source": "연합뉴스",
+      "pubDate": "2026-12-20T14:39:32Z"
     },
     {
       "name": "프랑스",
       "code": "FR",
       "lat": 48.8566,
       "lng": 2.3522,
-      "title": "How to protect the coasts from bad weather?",
-      "titleKo": "악천후로부터 해안을 보호하는 방법은 무엇입니까?",
-      "titleJa": "悪天候から海岸を守るにはどうすればよいでしょうか？",
-      "pubDate": "2026-12-20T13:19:03Z"
+      "title": "Two men shot dead and another injured near a deal point in Lille",
+      "titleKo": "릴 거래 지점 인근에서 남성 2명이 총에 맞아 숨지고 1명이 부상당했다.",
+      "titleJa": "リールの取引ポイント付近で男性２人が射殺、１人が負傷",
+      "origTitle": "Deux hommes tués par balle et un autre blessé près d'un point de deal à Lille",
+      "description": "Une enquête criminelle a été ouverte des chefs d'homicide et tentative d'homicide en bande organisée et association de malfaiteurs criminelle.",
+      "descriptionKo": "조직적인 갱단과 범죄 협회에 의한 살인 및 살인 미수 혐의로 범죄 수사가 시작되었습니다.",
+      "descriptionEn": "A criminal investigation was opened into charges of homicide and attempted homicide by an organized gang and criminal association.",
+      "link": "https://www.franceinfo.fr/societe/drogue/un-homme-tue-par-balles-et-deux-autres-blesses-pres-d-un-point-de-deal-a-lille_8337411.html#xtor=RSS-3-%5Bfrance%5D",
+      "source": "Franceinfo",
+      "pubDate": "2026-12-20T13:52:16Z"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "West Bengal mine explosion LIVE: Compensation to be disbursed through DMs, says minister; 35 of 42 bodies brought to surface",
-      "titleKo": "서벵골 광산 폭발 라이브: 보상은 DM을 통해 지급될 것이라고 장관은 말했습니다. 시신 42구 중 35구 표면으로 인양",
-      "titleJa": "West Bengal mine explosion LIVE: Compensation to be disbursed through DMs, says minister; 42体の遺体のうち35体が地上に引き上げられた",
-      "pubDate": "2026-12-20T13:32:37Z"
+      "title": "N.P. Vijayakrishnan wins Rajalakshmi Literary Award",
+      "titleKo": "N.P. Vijayakrishnan, Rajalakshmi 문학상 수상",
+      "titleJa": "N.P.ヴィジャヤクリシュナンがラージャラクシュミ文学賞を受賞",
+      "origTitle": "N.P. Vijayakrishnan wins Rajalakshmi Literary Award",
+      "description": "",
+      "descriptionKo": "",
+      "descriptionEn": "",
+      "link": "https://www.thehindu.com/news/national/kerala/np-vijayakrishnan-wins-rajalakshmi-literary-award/article71838525.ece",
+      "source": "The Hindu",
+      "pubDate": "2026-12-20T14:43:06Z"
     }
   ]
 }
