@@ -696,7 +696,9 @@ def build_news_translations_cache(now_utc):
         for res_list in ex.map(_fetch_feed, feed_pairs):
             collected.extend(res_list)
 
-    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "news_translations.json")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    out_path = os.path.join(base_dir, "news_translations.json")
+    hashes_path = os.path.join(base_dir, "news_translations_hashes.json")
     prev_ko, prev_hashes, prev_glossary = {}, {}, ""
     if os.path.exists(out_path):
         try:
@@ -705,6 +707,15 @@ def build_news_translations_cache(now_utc):
             prev_ko = prev_data.get("ko", {}) if isinstance(prev_data, dict) else {}
             prev_hashes = prev_data.get("hashes", {}) if isinstance(prev_data, dict) else {}
             prev_glossary = prev_data.get("glossaryVersion", "") if isinstance(prev_data, dict) else ""
+        except Exception:
+            pass
+    if os.path.exists(hashes_path):
+        try:
+            with open(hashes_path, "r", encoding="utf-8") as f:
+                h_data = json.load(f)
+            if isinstance(h_data, dict):
+                prev_hashes = h_data.get("hashes", prev_hashes)
+                prev_glossary = h_data.get("glossaryVersion", prev_glossary)
         except Exception:
             pass
 
@@ -718,6 +729,7 @@ def build_news_translations_cache(now_utc):
         print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
         return
 
+    # 프론트엔드 전송 경량화: 해시 캐시는 GitHub Actions 전용 별도 파일(news_translations_hashes.json)로 분리!
     payload = {
         "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "engine": stats["engine"],
@@ -729,11 +741,12 @@ def build_news_translations_cache(now_utc):
             "llmTranslated": stats["llmTranslated"],
             "googleFallback": stats["googleFallback"],
         },
-        "hashes": hashes_map,
         "ko": ko_map,
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    with open(hashes_path, "w", encoding="utf-8") as f:
+        json.dump({"glossaryVersion": GLOSSARY_VERSION, "hashes": hashes_map}, f, ensure_ascii=False, separators=(",", ":"))
     print(
         f"Successfully updated news_translations.json with {len(ko_map)} Korean entries "
         f"(engine={stats['engine']}, cacheHits={stats['cacheHits']}, llm={stats['llmTranslated']}, fallback={stats['googleFallback']})."

@@ -37,7 +37,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add hotspots.json news_translations.json
+          git add hotspots.json news_translations.json news_translations_hashes.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: auto-update hotspots.json and news_translations.json"
             git pull --rebase origin main
