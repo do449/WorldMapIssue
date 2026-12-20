@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261220d"></script>
-    <script src="kids_data.js?v=20261220d"></script>
+    <script src="scripts.js?v=20261220e"></script>
+    <script src="kids_data.js?v=20261220e"></script>
     
     <style>
         /* ==========================================================================
@@ -258,6 +258,23 @@
             100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
         }
         .brand-subtitle { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+        .brand-deploy-meta {
+            display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+            margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--text-muted);
+            font-variant-numeric: tabular-nums; letter-spacing: -0.1px;
+        }
+        .brand-ver-tag {
+            background: var(--accent-soft); color: var(--accent);
+            border: 1px solid var(--accent-border);
+            padding: 1px 5px; border-radius: 999px; font-size: 9.5px; font-weight: 800;
+        }
+        #mobile-deploy-ver {
+            margin-left: auto; flex-shrink: 0;
+            background: var(--accent-soft); color: var(--accent);
+            border: 1px solid var(--accent-border);
+            padding: 2px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
 
         /* 오늘의 세계 5선 + 즐겨찾기 패널 */
         #world-top5-panel {
@@ -1430,6 +1447,10 @@
                     <span class="live-dot"></span>
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
+                <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
+                    <span class="brand-ver-tag">v2026.12.20-r4</span>
+                    <span id="brand-deploy-ts">데이터 확인 중…</span>
+                </div>
             </div>
         </div>
 
@@ -1485,6 +1506,7 @@
                     <div class="mb-sub" id="mobile-brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</div>
                 </div>
             </div>
+            <span id="mobile-deploy-ver" title="Build version">v2026.12.20-r4</span>
         </div>
 
         <div id="ui-controls">
@@ -3796,6 +3818,46 @@
                 showAppToast(toastText);
             }
         }
+        const WMI_BUILD_VERSION = 'v2026.12.20-r4';
+        window.__WMI_BUILD_INFO = {
+            version: WMI_BUILD_VERSION,
+            hotspotsUpdatedAt: '',
+            translationsUpdatedAt: '',
+            translationsEngine: '',
+            translationsModel: '',
+            translationsCount: 0
+        };
+        function updateBuildDeployBadge() {
+            const info = window.__WMI_BUILD_INFO;
+            const tsEl = document.getElementById('brand-deploy-ts');
+            const mobEl = document.getElementById('mobile-deploy-ver');
+            const latestIso = info.hotspotsUpdatedAt || info.translationsUpdatedAt || '';
+            let timeText = '';
+            if (latestIso) {
+                const dt = new Date(latestIso);
+                if (!isNaN(dt.getTime())) timeText = formatUnifiedDateTime(dt);
+            }
+            const engMap = {
+                'gemini-llm': 'LLM(Gemini)',
+                'gemini-cache': 'LLM(Gemini)',
+                'hybrid': 'LLM+폴백',
+                'google-fallback': 'Google폴백',
+                'cached': '캐시'
+            };
+            const engLabel = engMap[info.translationsEngine] || '';
+            if (tsEl) {
+                const parts = [];
+                if (timeText) parts.push(`${currentTargetLang === 'ko' ? '데이터' : 'Data'} ${timeText}`);
+                if (engLabel && !isKidsModeActive()) parts.push(engLabel);
+                tsEl.innerText = parts.length > 0 ? parts.join(' · ') : (currentTargetLang === 'ko' ? '데이터 동기화 중…' : 'Syncing…');
+            }
+            if (mobEl) {
+                mobEl.innerText = WMI_BUILD_VERSION;
+                mobEl.title = timeText ? `${WMI_BUILD_VERSION} · ${timeText}` : WMI_BUILD_VERSION;
+            }
+        }
+        window.updateBuildDeployBadge = updateBuildDeployBadge;
+
         function resetGlobeView() {
             closeAllFloatingPopups();
             if (typeof clearCountryHoverState === 'function') clearCountryHoverState();
@@ -6651,7 +6713,7 @@
             // 항목 1 & 5: 단일 권위 스냅샷(hotspots.json) 고정 — cache: no-store로 제목/생성시각 불일치 원천 차단!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch(`hotspots.json?v=20261220d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+                fetch(`hotspots.json?v=20261220e&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -6668,6 +6730,8 @@
                         };
 
                         await localizeHotspotsTitles(hotspotsPayload.items);
+                        window.__WMI_BUILD_INFO.hotspotsUpdatedAt = hotspotsPayload.updatedAt || '';
+                        updateBuildDeployBadge();
                         renderDockList();
                         rebuildMapMarkers();
                     })
@@ -7650,9 +7714,16 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261220d`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261220e`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
+                if (data && typeof data === 'object') {
+                    window.__WMI_BUILD_INFO.translationsUpdatedAt = data.updatedAt || '';
+                    window.__WMI_BUILD_INFO.translationsEngine = data.engine || '';
+                    window.__WMI_BUILD_INFO.translationsModel = data.model || '';
+                    window.__WMI_BUILD_INFO.translationsCount = Number(data.count) || 0;
+                    if (typeof updateBuildDeployBadge === 'function') updateBuildDeployBadge();
+                }
                 const koDict = data && data.ko && typeof data.ko === 'object' ? data.ko : {};
                 for (const [k, v] of Object.entries(koDict)) {
                     if (k && typeof v === 'string' && v.trim()) {
@@ -8699,7 +8770,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220d';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220e';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;

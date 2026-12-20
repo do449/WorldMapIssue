@@ -26,9 +26,11 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install -U requests "google-genai>=3.8.0"
 
       - name: Run update script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python update_hotspots.py
 
       - name: Commit and push changes

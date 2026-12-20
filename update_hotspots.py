@@ -1,11 +1,61 @@
+import hashlib
 import json
 import os
 import re
+import sys
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import requests
+
+GLOSSARY_VERSION = "2026-12-20-v1"
+DEFAULT_GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+
+TRANSLATION_GLOSSARY_PROMPT = """당신은 글로벌 국제뉴스 전문 한국어 번역가입니다.
+입력으로 주어지는 각 국가 뉴스 제목·요약 JSON 배열을 자연스럽고 정확한 한국어 뉴스 문체로 번역하고, 반드시 아래 용어집과 규칙을 엄격히 준수하세요.
+
+[필수 용어집 — 직함]
+- Secretary of State (미국) → 국무장관 (절대 '총리'로 오역 금지)
+- Chief Minister / State Premier / Ministerpräsident → 주총리 (연방 '총리'와 구분)
+- Union Minister (인도) → 연방 장관 ('노조/연합 장관' 금지)
+- Ministro do STF / Supreme Court Justice / Associate Justice → 대법관 ('장관'·'대법원장' 금지; Chief Justice/Presidente do STF만 '대법원장')
+- Foreign Minister / FM → 외교부장(중국) 또는 외교장관 / 외교부 (로마자 'FM' 남기지 말 것)
+- CPI State Secretary (인도) → 인도공산당(CPI) 주 서기장 ('국무장관' 금지)
+- CM (인도 주정부) → 주총리, DSP (인도 경찰) → 경찰 경정, FIR (인도 형사) → 경찰 고발장
+- Câmara dos Deputados / Câmara (브라질) → 하원 ('회의소' 금지), PL (Projeto de Lei) → 법안
+- Bundestag → 독일 연방의회, Bundesrat → 독일 연방상원, Lok Sabha → 인도 하원(로크사바), Rajya Sabha → 인도 상원(라자사바)
+
+[필수 용어집 — 인명 (단일 표기 통일 · 중복 괄호 금지)]
+- Binoy Viswam → 비노이 비스와암
+- Marco Rubio → 마르코 루비오 (성만 나오면 '루비오')
+- Jensen Huang → 젠슨 황
+- Sanae Takaichi / 高市早苗 → 다카이치 사나에 (성만 나오면 '다카이치', '고이케' 금지)
+- Mostafa Madbouly → 모스타파 마드불리 (성만 나오면 '마드불리')
+- Andy Burnham → 앤디 번햄
+- Travis Head → 트래비스 헤드 (성만 나오면 '헤드')
+- Josh Inglis → 조시 잉글리스 (성만 나오면 '잉글리스')
+- Bechtel → 벡텔 ('베chtel' 같은 한영 혼용 금지)
+- Narendra Modi → 모디, Edson Fachin → 에드송 파킹
+
+[필수 용어집 — 기관·약칭·도메인]
+- WAICO (World Artificial Intelligence Cooperation Organization) → 세계인공지능협력기구(WAICO) (절대 'WTO' 오기 금지)
+- AfD (Alternative für Deutschland) → 독일 대안당(AfD)
+- The Hindu → 더 힌두(The Hindu) ('힌두교' 금지)
+- mine rescue team / coal mine → 광산 구조팀 / 탄광 ('지뢰 구조팀' 금지)
+- sterility concerns (안약·의약품 리콜) → 멸균(무균성) 우려 ('불임' 오역 금지)
+- 크리켓 dismissed for 99 → 99점으로 아웃 ('99번의 이유로 해고' 금지), century / ton → 센추리(100득점) ('수세기/톤' 금지), Adelaide Oval → 애들레이드 오벌
+- advance to / reach MLS Cup (final) → MLS컵 결승 진출 ('우승'으로 오역 금지)
+- 인도 수단위 crore → 1,000만 단위 (예: 6.85 crore = 6,850만, 절대 68억으로 오역 금지)
+- 이집트 아랍어 الدولة(the state) → 정부 또는 국가 ('주가' 오역 금지)
+- Road Rage Killing → 보복 운전 살인 사건 ('Killing' 미번역 금지)
+- 호주 Labor Party → 호주 노동당 ('영국 노동당' 금지)
+
+[출력 및 품질 규칙]
+1. 한글 음역 뒤 동일·유사 한글을 괄호로 중복 표기하지 마세요 (예: '비노이 비스와(비노이 비스와암)', '애들레이드 오벌(애들레이드 오벌)' 금지).
+2. 원문 끝의 'The post ... appeared first on ...', 'Leia mais (...)', '출처: Youm7 / Al-Youm Al-Sabaa / Al-Youm Al-Sabea' 같은 매체 꼬리 문구는 제거하세요.
+3. 단어 중간에서 잘리지 않게 자연스러운 완결 문장 또는 단어 경계 '…'로 마무리하세요.
+4. 반드시 지정된 JSON 스키마({"translations": [{"id": 0, "ko": "..."}]})로만 응답하고, 입력의 모든 id를 누락 없이 반환하세요."""
 
 # 항목 1 & 6: NewsData 429/Nominatim 장애와 무관하게 100% 동작하는 공신력 글로벌 직통 RSS 파이프라인!
 GLOBAL_RSS_CANDIDATES = [
@@ -348,26 +398,22 @@ def safe_clip_for_translation(text, max_len=300):
     return cut.strip() + "…"
 
 
-def batch_translate_ko(items_with_cc):
-    """items_with_cc: list of (raw_text, country_code). Returns dict raw_text -> ko."""
-    out_map = {}
-    unique = []
-    seen = set()
-    for raw, cc in items_with_cc:
-        t = safe_clip_for_translation(raw, 300)
-        if not t or len(t) < 6:
-            continue
-        k = normalize_trans_key(t)
-        if not k or k in seen:
-            continue
-        seen.add(k)
-        unique.append((t, cc, k))
+def compute_source_hash(text, cc=""):
+    return hashlib.sha256(f"{cc}:{clean_text(text)}".encode("utf-8")).hexdigest()[:16]
 
-    # Batch up to 8 strings / 1300 encoded chars via dict-chrome-ex (clients5 fallback)
+
+def batch_translate_ko_google(unique_records):
+    """Fallback batch translator via Google Translate endpoints.
+    unique_records: list of (raw_t, cc, norm_k, src_hash). Returns dict norm_k -> ko.
+    """
+    out_map = {}
+    if not unique_records:
+        return out_map
+
     chunks = []
     cur = []
     cur_len = 0
-    for rec in unique:
+    for rec in unique_records:
         enc_len = len(requests.utils.quote(rec[0])) + 3
         if cur and (cur_len + enc_len > 1300 or len(cur) >= 8):
             chunks.append(cur)
@@ -397,7 +443,7 @@ def batch_translate_ko(items_with_cc):
                 pass
         res_pairs = []
         if translated_list and len(translated_list) == len(chunk):
-            for (raw_t, cc, norm_k), tr in zip(chunk, translated_list):
+            for (raw_t, cc, norm_k, _h), tr in zip(chunk, translated_list):
                 tr_clean = clean_text(tr)
                 if tr_clean and re.search(r"[\uac00-\ud7af]{2,}", tr_clean):
                     res_pairs.append((norm_k, post_process_ko(tr_clean, raw_t, cc)))
@@ -408,6 +454,190 @@ def batch_translate_ko(items_with_cc):
             for k, v in pairs:
                 out_map[k] = v
     return out_map
+
+
+def batch_translate_ko_llm(unique_records, api_key, model_name=DEFAULT_GEMINI_MODEL):
+    """Primary batch translator using Gemini Flash (google-genai SDK Interactions API + JSON schema).
+    unique_records: list of (raw_t, cc, norm_k, src_hash). Returns dict norm_k -> ko.
+    """
+    out_map = {}
+    if not unique_records or not api_key:
+        return out_map
+    try:
+        from google import genai
+    except Exception as e:
+        print(f"[pretrans LLM] google-genai import failed ({e}); will fall back to Google Translate.")
+        return out_map
+
+    response_schema = {
+        "type": "object",
+        "properties": {
+            "translations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "integer"},
+                        "ko": {"type": "string"},
+                    },
+                    "required": ["id", "ko"],
+                },
+            }
+        },
+        "required": ["translations"],
+    }
+
+    batch_size = 20
+    chunks = [unique_records[i:i + batch_size] for i in range(0, len(unique_records), batch_size)]
+
+    def _translate_llm_chunk(chunk):
+        client = genai.Client(api_key=api_key)
+        payload = [{"id": i, "country": rec[1], "text": rec[0]} for i, rec in enumerate(chunk)]
+        prompt_text = json.dumps(payload, ensure_ascii=False)
+        raw_out = ""
+        try:
+            if hasattr(client, "interactions"):
+                interaction = client.interactions.create(
+                    model=model_name,
+                    system_instruction=TRANSLATION_GLOSSARY_PROMPT,
+                    input=prompt_text,
+                    store=False,
+                    response_format={
+                        "type": "text",
+                        "mime_type": "application/json",
+                        "schema_": response_schema,
+                    },
+                )
+                raw_out = getattr(interaction, "output_text", "") or ""
+            else:
+                from google.genai import types
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt_text,
+                    config=types.GenerateContentConfig(
+                        system_instruction=TRANSLATION_GLOSSARY_PROMPT,
+                        response_mime_type="application/json",
+                        response_schema=response_schema,
+                        temperature=0.1,
+                    ),
+                )
+                raw_out = getattr(resp, "text", "") or ""
+        except Exception as e:
+            print(f"[pretrans LLM] batch error on {model_name}: {e}")
+            return []
+
+        raw_out = raw_out.strip()
+        if raw_out.startswith("```"):
+            raw_out = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_out, flags=re.S).strip()
+        try:
+            parsed = json.loads(raw_out)
+        except Exception as e:
+            print(f"[pretrans LLM] JSON parse error: {e}")
+            return []
+
+        rows = parsed.get("translations", []) if isinstance(parsed, dict) else (parsed if isinstance(parsed, list) else [])
+        res_pairs = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            idx = row.get("id")
+            tr = clean_text(row.get("ko", ""))
+            if isinstance(idx, int) and 0 <= idx < len(chunk) and tr and re.search(r"[\uac00-\ud7af]{2,}", tr):
+                raw_t, cc, norm_k, _h = chunk[idx]
+                res_pairs.append((norm_k, post_process_ko(tr, raw_t, cc)))
+        return res_pairs
+
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        for pairs in ex.map(_translate_llm_chunk, chunks):
+            for k, v in pairs:
+                out_map[k] = v
+    return out_map
+
+
+def batch_translate_ko(items_with_cc, existing_ko=None, existing_hashes=None, existing_glossary_ver=""):
+    """Translate 12-country pre-translated items with SHA-256 hash cache + Gemini Flash LLM + Google Translate fallback.
+    Returns (ko_map, hashes_map, stats_dict).
+    """
+    existing_ko = existing_ko or {}
+    existing_hashes = existing_hashes or {}
+    reuse_allowed = (existing_glossary_ver == GLOSSARY_VERSION)
+
+    unique = []
+    seen = set()
+    for raw, cc in items_with_cc:
+        t = safe_clip_for_translation(raw, 300)
+        if not t or len(t) < 6:
+            continue
+        k = normalize_trans_key(t)
+        if not k or k in seen:
+            continue
+        seen.add(k)
+        h = compute_source_hash(t, cc)
+        unique.append((t, cc, k, h))
+
+    ko_map = {}
+    hashes_map = {}
+    to_translate = []
+    cache_hits = 0
+
+    for rec in unique:
+        raw_t, cc, norm_k, src_hash = rec
+        if reuse_allowed and existing_hashes.get(norm_k) == src_hash and existing_ko.get(norm_k):
+            cached_val = post_process_ko(existing_ko[norm_k], raw_t, cc)
+            if cached_val and re.search(r"[\uac00-\ud7af]{2,}", cached_val):
+                ko_map[norm_k] = cached_val
+                hashes_map[norm_k] = src_hash
+                cache_hits += 1
+                continue
+        to_translate.append(rec)
+
+    api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    llm_count = 0
+    fallback_count = 0
+    remaining = to_translate
+
+    if api_key and remaining:
+        llm_res = batch_translate_ko_llm(remaining, api_key, DEFAULT_GEMINI_MODEL)
+        still_missing = []
+        for rec in remaining:
+            raw_t, cc, norm_k, src_hash = rec
+            if norm_k in llm_res:
+                ko_map[norm_k] = llm_res[norm_k]
+                hashes_map[norm_k] = src_hash
+                llm_count += 1
+            else:
+                still_missing.append(rec)
+        remaining = still_missing
+        print(f"[pretrans] Gemini LLM ({DEFAULT_GEMINI_MODEL}): translated {llm_count}, remaining for fallback {len(remaining)}")
+    elif not api_key and remaining:
+        print("[pretrans] GEMINI_API_KEY not set — falling back safely to Google Translate.")
+
+    if remaining:
+        google_res = batch_translate_ko_google(remaining)
+        for rec in remaining:
+            raw_t, cc, norm_k, src_hash = rec
+            if norm_k in google_res:
+                ko_map[norm_k] = google_res[norm_k]
+                hashes_map[norm_k] = src_hash
+                fallback_count += 1
+
+    if llm_count > 0 and fallback_count == 0:
+        engine = "gemini-llm"
+    elif llm_count > 0 and fallback_count > 0:
+        engine = "hybrid"
+    elif cache_hits > 0 and llm_count == 0 and fallback_count == 0:
+        engine = "gemini-cache" if api_key else "cached"
+    else:
+        engine = "google-fallback"
+
+    stats = {
+        "engine": engine,
+        "model": DEFAULT_GEMINI_MODEL if api_key else "",
+        "cacheHits": cache_hits,
+        "llmTranslated": llm_count,
+        "googleFallback": fallback_count,
+    }
+    return ko_map, hashes_map, stats
 
 
 def build_news_translations_cache(now_utc):
@@ -466,20 +696,48 @@ def build_news_translations_cache(now_utc):
         for res_list in ex.map(_fetch_feed, feed_pairs):
             collected.extend(res_list)
 
-    ko_map = batch_translate_ko(collected)
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "news_translations.json")
+    prev_ko, prev_hashes, prev_glossary = {}, {}, ""
+    if os.path.exists(out_path):
+        try:
+            with open(out_path, "r", encoding="utf-8") as f:
+                prev_data = json.load(f)
+            prev_ko = prev_data.get("ko", {}) if isinstance(prev_data, dict) else {}
+            prev_hashes = prev_data.get("hashes", {}) if isinstance(prev_data, dict) else {}
+            prev_glossary = prev_data.get("glossaryVersion", "") if isinstance(prev_data, dict) else ""
+        except Exception:
+            pass
+
+    ko_map, hashes_map, stats = batch_translate_ko(
+        collected,
+        existing_ko=prev_ko,
+        existing_hashes=prev_hashes,
+        existing_glossary_ver=prev_glossary,
+    )
     if len(ko_map) < 20:
         print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
         return
 
-    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "news_translations.json")
     payload = {
         "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "engine": stats["engine"],
+        "model": stats["model"],
+        "glossaryVersion": GLOSSARY_VERSION,
         "count": len(ko_map),
+        "stats": {
+            "cacheHits": stats["cacheHits"],
+            "llmTranslated": stats["llmTranslated"],
+            "googleFallback": stats["googleFallback"],
+        },
+        "hashes": hashes_map,
         "ko": ko_map,
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"Successfully updated news_translations.json with {len(ko_map)} Korean entries.")
+    print(
+        f"Successfully updated news_translations.json with {len(ko_map)} Korean entries "
+        f"(engine={stats['engine']}, cacheHits={stats['cacheHits']}, llm={stats['llmTranslated']}, fallback={stats['googleFallback']})."
+    )
 
 
 def main():
