@@ -77,7 +77,7 @@ PROMO_TITLE_REGEX = re.compile(
     r"\bwhere\s+to\s+buy\b|\bworth\s+buying\b|\bprice\s+drop\b|\breview\s*:|\bhands-on\b|\bunboxing\b|"
     r"\bhow\s+to\s+(watch|stream|check|find|apply|renew|get|fix|use)\b|\bwhere\s+to\s+watch\b|"
     r"\bhoroscope\b|\bzodiac\b|\blottery\b|\bcrossword\b|\bwordle\b|\bquiz\s*:|\bsponsored\b|\badvertorial\b|"
-    r"^preview\s*:|^watch\s+live\s*:|"
+    r"^preview\s*:|^watch\s+live\s*:|^\[?now\s+streaming\]?|【配信中】|"
     r"뉴스레터|환영합니다|구독\s*안내|팟캐스트|특가|최저가|할인\s*코드|운세|정답\s*공개|\[부고\]|\[인사\]|\[동정\]"
     r")",
     re.IGNORECASE,
@@ -192,6 +192,8 @@ def post_process_ko(translated, orig, country_code=""):
         out = re.sub(r"(?<![A-Za-z])DSP(?![A-Za-z])", "경찰 경정", out)
         out = re.sub(r"(?<![A-Za-z])FIR(?![A-Za-z])", "경찰 고발장", out)
         out = re.sub(r"(?<![A-Za-z])Adhikari(?![A-Za-z])", "아디카리", out)
+        out = re.sub(r"(?<![A-Za-z])West\s+Bengal(?![A-Za-z])", "서벵골", out, flags=re.I)
+        out = re.sub(r"(?<![A-Za-z])crore(?![A-Za-z])", "천만", out, flags=re.I)
     # 브라질: 여성혐오 처벌 법안, 하원에서 계류 중인
     if country_code == "BR" or re.search(r"\b(câmara|camara|misoginia|misogyny|congresso|pl\s+da|brasil|brazil|lula)\b", orig_l) or re.search(r"Misogyny\s*PL|회의소에서\s*정체된", out):
         out = re.sub(r"회의소에서\s*정체된\s*Misogyny\s*PL", "하원에서 계류 중인 여성혐오 처벌 법안", out, flags=re.I)
@@ -263,36 +265,39 @@ def fetch_best_rss_item(country_cfg, now_utc):
     cutoff = now_utc - timedelta(hours=36)
     best = None
     for feed_url in country_cfg["feeds"]:
-        try:
-            r = requests.get(feed_url, timeout=12, headers=HEADERS)
-            if r.status_code != 200:
-                continue
-            root = ET.fromstring(r.content)
-            items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
-            for elem in items[:15]:
-                title_el = elem.find("title")
-                if title_el is None:
-                    title_el = elem.find("{http://www.w3.org/2005/Atom}title")
-                desc_el = elem.find("description")
-                if desc_el is None:
-                    desc_el = elem.find("{http://www.w3.org/2005/Atom}summary")
-                pub_el = elem.find("pubDate")
-                if pub_el is None:
-                    pub_el = elem.find("{http://www.w3.org/2005/Atom}updated") or elem.find("{http://www.w3.org/2005/Atom}published")
-                title = clean_text(title_el.text if title_el is not None else "")
-                desc = clean_text(desc_el.text if desc_el is not None else "")
-                if not is_clean_hotspot_title(title, desc):
+        for attempt in range(2):
+            try:
+                r = requests.get(feed_url, timeout=15, headers=HEADERS)
+                if r.status_code != 200:
                     continue
-                pub_dt = parse_rss_pubdate(pub_el.text if pub_el is not None else "")
-                if pub_dt and pub_dt < cutoff:
-                    continue
-                score_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
-                if best is None or score_ts > best["ts"]:
-                    best = {"title": title, "ts": score_ts, "pubDate": pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""}
-            if best is not None:
-                break
-        except Exception as e:
-            print(f"[{country_cfg['code']}] RSS error on {feed_url}: {e}")
+                root = ET.fromstring(r.content)
+                items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+                for elem in items[:15]:
+                    title_el = elem.find("title")
+                    if title_el is None:
+                        title_el = elem.find("{http://www.w3.org/2005/Atom}title")
+                    desc_el = elem.find("description")
+                    if desc_el is None:
+                        desc_el = elem.find("{http://www.w3.org/2005/Atom}summary")
+                    pub_el = elem.find("pubDate")
+                    if pub_el is None:
+                        pub_el = elem.find("{http://www.w3.org/2005/Atom}updated") or elem.find("{http://www.w3.org/2005/Atom}published")
+                    title = clean_text(title_el.text if title_el is not None else "")
+                    desc = clean_text(desc_el.text if desc_el is not None else "")
+                    if not is_clean_hotspot_title(title, desc):
+                        continue
+                    pub_dt = parse_rss_pubdate(pub_el.text if pub_el is not None else "")
+                    if pub_dt and pub_dt < cutoff:
+                        continue
+                    score_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
+                    if best is None or score_ts > best["ts"]:
+                        best = {"title": title, "ts": score_ts, "pubDate": pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""}
+                if best is not None:
+                    break
+            except Exception as e:
+                print(f"[{country_cfg['code']}] RSS error (attempt {attempt + 1}) on {feed_url}: {e}")
+        if best is not None:
+            break
     return best
 
 
@@ -481,7 +486,7 @@ def main():
         payload = {
             "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "scheduleHours": 6,
-            "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
+            "criteria": "Top 5 global major-outlet headlines (auto-updated every 3–6h via direct RSS; PR wires & newsletters excluded)",
             "items": picked[:5],
         }
 

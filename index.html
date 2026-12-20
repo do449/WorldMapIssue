@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261220a"></script>
-    <script src="kids_data.js?v=20261220a"></script>
+    <script src="scripts.js?v=20261220b"></script>
+    <script src="kids_data.js?v=20261220b"></script>
     
     <style>
         /* ==========================================================================
@@ -3944,10 +3944,18 @@
                 });
             });
 
-            let updStr = '';
+            syncTop5StaleWarning();
+            requestAnimationFrame(updateTop5ScrollHint);
+        }
+
+        function syncTop5StaleWarning() {
+            const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
+            const metaEl = document.getElementById('top5-meta-text');
             const staleEl = document.getElementById('top5-stale-warning');
+            if (!metaEl || isKidsModeActive() || activeDockTab !== 'world') return false;
+            let updStr = '';
             let isStale = false;
-            let staleHours = 0;
+            let staleHoursText = '';
             if (hotspotsPayload.updatedAt) {
                 const dt = new Date(hotspotsPayload.updatedAt);
                 if (!isNaN(dt.getTime())) {
@@ -3956,22 +3964,30 @@
                     const maxCycle = Number(hotspotsPayload.scheduleHours) || 6;
                     if (ageHrs > maxCycle) {
                         isStale = true;
-                        staleHours = Math.max(maxCycle, Math.round(ageHrs));
+                        staleHoursText = ageHrs < 7 ? ageHrs.toFixed(1) : String(Math.floor(ageHrs));
                     }
                 }
             }
             metaEl.innerText = `${ui.top5Meta}${updStr}`;
             if (staleEl) {
                 if (isStale && ui.top5StaleWarning) {
-                    staleEl.innerText = ui.top5StaleWarning.replace('{h}', staleHours);
+                    staleEl.innerText = ui.top5StaleWarning.replace('{h}', staleHoursText);
                     staleEl.classList.add('show');
                 } else {
                     staleEl.innerText = '';
                     staleEl.classList.remove('show');
                 }
             }
-            requestAnimationFrame(updateTop5ScrollHint);
+            return isStale;
         }
+        window.syncTop5StaleWarning = syncTop5StaleWarning;
+        setInterval(() => {
+            if (!isAdultContentAllowed()) return;
+            const staleNow = syncTop5StaleWarning();
+            if (staleNow && typeof window.loadStandardHotspots === 'function') {
+                window.loadStandardHotspots();
+            }
+        }, 5 * 60 * 1000);
 
         function updateTop5ScrollHint() {
             const box = document.getElementById('top5-list-container');
@@ -6510,7 +6526,7 @@
             // 항목 1 & 5: 단일 권위 스냅샷(hotspots.json) 고정 — cache: no-store로 제목/생성시각 불일치 원천 차단!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch(`hotspots.json?v=20261220a`, { cache: 'no-store' })
+                fetch(`hotspots.json?v=20261220b&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -7509,7 +7525,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261220a`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261220b`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 const koDict = data && data.ko && typeof data.ko === 'object' ? data.ko : {};
@@ -7527,7 +7543,7 @@
 
         (function hydrateTranslationCache() {
             try {
-                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5'].forEach(oldKey => {
+                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6'].forEach(oldKey => {
                     try { localStorage.removeItem(oldKey); } catch (e) {}
                 });
                 const raw = JSON.parse(localStorage.getItem(WMI_TRANS_CACHE_KEY) || '{}');
@@ -8558,7 +8574,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220a';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220b';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
