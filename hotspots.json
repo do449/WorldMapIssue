@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T23:00:20Z",
+  "updatedAt": "2026-12-20T04:57:27Z",
   "scheduleHours": 6,
   "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
@@ -8,30 +8,30 @@
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Judge Orders Trump Administration to Restore Over $1 Billion in Federal Grants",
-      "titleKo": "판사, 트럼프 행정부에 10억 달러 이상의 연방 보조금 복원 명령",
-      "titleJa": "判事、トランプ政権に連邦補助金10億ドル超の返還を命令",
-      "pubDate": "2026-12-19T22:55:38Z"
+      "title": "Supreme Court Memo on Dobbs Leak Inquiry Shows Battle With Justice Dept.",
+      "titleKo": "Dobbs 유출 조사에 대한 대법원 메모는 법무부와의 싸움을 보여줍니다.",
+      "titleJa": "ドブスの漏洩調査に関する最高裁判所のメモは司法省との攻防を示している",
+      "pubDate": "2026-12-20T04:07:34Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "Government to create policy package for decommissioning Fukushima Daiichi nuclear power plant to develop local economy",
-      "titleKo": "후쿠시마 제일 원전 폐로를 현지 경제 발전에 정책 패키지 작성에 정부",
-      "titleJa": "福島第一原発廃炉を地元経済発展に 政策パッケージ作成へ 政府",
-      "pubDate": "2026-12-19T22:27:08Z"
+      "title": "[Now streaming] National High School Ekiden Boys' Saitama Sakae maintains lead and advances to 4th ward 2nd place Rakunan",
+      "titleKo": "【전송중】전국고교역전 남자 사이타마 사카에가 선두 방어 4구에 2위 낙남",
+      "titleJa": "【配信中】全国高校駅伝 男子 埼玉栄が首位守り4区へ 2位 洛南",
+      "pubDate": "2026-12-20T04:39:10Z"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "Get back the money stolen through 'gaslighting'… Possibility of civil law revision early next year",
-      "titleKo": "'가스라이팅'으로 뜯긴 돈 돌려받는다…내년초 민법 개정 가능성",
-      "titleJa": "'ガスライティング'で取り除かれたお金を返す…来年初めの民法改正の可能性",
-      "pubDate": "2026-12-19T22:00:02Z"
+      "title": "Gyeonggi universities also push for student general meetings to impeach Cho Hee-dae.",
+      "titleKo": "경기 대학들도 '조희대 탄핵' 학생총회 잇따라 추진",
+      "titleJa": "京畿大学も「チョ・ヒデ弾劾」学生総会を推進",
+      "pubDate": "2026-12-20T04:30:46Z"
     },
     {
       "name": "프랑스",
@@ -48,10 +48,10 @@
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "West Bengal's draft voter list puts electorate at 6.85 crore; South 24 Parganas has most electors",
-      "titleKo": "West Bengal의 유권자 목록 초안에는 유권자가 68억 5천만 명에 달합니다. South 24 Parganas에 가장 많은 유권자가 있습니다.",
-      "titleJa": "西ベンガル州の有権者名簿草案によれば、有権者数は68億5000万人となっている。南24パルガナスに最も多くの選挙人がいる",
-      "pubDate": "2026-12-19T22:01:45Z"
+      "title": "Two Indian seafarers safe after tanker comes under drone attack in Black Sea",
+      "titleKo": "흑해에서 유조선이 드론 공격을 받은 후 인도 선원 2명이 안전하다",
+      "titleJa": "黒海でタンカーがドローン攻撃を受けインド人船員２人が無事",
+      "pubDate": "2026-12-20T04:18:56Z"
     }
   ]
 }
