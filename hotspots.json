@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-20T04:57:27Z",
+  "updatedAt": "2026-12-20T12:34:49Z",
   "scheduleHours": 6,
-  "criteria": "Top 5 global major-outlet headlines (auto-updated every 4–6h via direct RSS; PR wires & newsletters excluded)",
+  "criteria": "Top 5 global major-outlet headlines (auto-updated every 3–6h via direct RSS; PR wires & newsletters excluded)",
   "items": [
     {
       "name": "미국",
       "code": "US",
       "lat": 38.9072,
       "lng": -77.0369,
-      "title": "Supreme Court Memo on Dobbs Leak Inquiry Shows Battle With Justice Dept.",
-      "titleKo": "Dobbs 유출 조사에 대한 대법원 메모는 법무부와의 싸움을 보여줍니다.",
-      "titleJa": "ドブスの漏洩調査に関する最高裁判所のメモは司法省との攻防を示している",
-      "pubDate": "2026-12-20T04:07:34Z"
+      "title": "Lost Grants, Changed Rules: Cancer Research Has Been Disrupted Under Trump",
+      "titleKo": "보조금 상실, 규칙 변경: 트럼프 하에서 암 연구가 중단되었습니다",
+      "titleJa": "助成金の喪失、ルールの変更：トランプ政権下でがん研究は中断された",
+      "pubDate": "2026-12-20T12:26:37Z"
     },
     {
       "name": "일본",
       "code": "JP",
       "lat": 35.6762,
       "lng": 139.6503,
-      "title": "[Now streaming] National High School Ekiden Boys' Saitama Sakae maintains lead and advances to 4th ward 2nd place Rakunan",
-      "titleKo": "【전송중】전국고교역전 남자 사이타마 사카에가 선두 방어 4구에 2위 낙남",
-      "titleJa": "【配信中】全国高校駅伝 男子 埼玉栄が首位守り4区へ 2位 洛南",
-      "pubDate": "2026-12-20T04:39:10Z"
+      "title": "First snow in central Tokyo; snow may also fall on the flatlands of southern Kanto; be careful of increasing traffic impact",
+      "titleKo": "도쿄 도심에서 첫 눈 간토 남부 평지에서도 적설이나 교통 영향의 확대에 주의",
+      "titleJa": "東京都心で初雪 関東南部平地でも積雪か 交通影響の拡大に注意",
+      "pubDate": "2026-12-20T12:12:04Z"
     },
     {
       "name": "대한민국",
       "code": "KR",
       "lat": 37.5665,
       "lng": 126.978,
-      "title": "Gyeonggi universities also push for student general meetings to impeach Cho Hee-dae.",
-      "titleKo": "경기 대학들도 '조희대 탄핵' 학생총회 잇따라 추진",
-      "titleJa": "京畿大学も「チョ・ヒデ弾劾」学生総会を推進",
-      "pubDate": "2026-12-20T04:30:46Z"
+      "title": "Party and government \"Prepare a win-win plan to extend retirement age… Relocate public institutions, listen sufficiently to opinions\" (comprehensive)",
+      "titleKo": "당정 \"정년연장 상생책 마련…공공기관 이전, 충분히 의견 청취\"(종합)",
+      "titleJa": "党政「定年延長共生策の準備…公共機関移転、十分意見を聞く」（総合）",
+      "pubDate": "2026-12-20T11:29:59Z"
     },
     {
       "name": "프랑스",
       "code": "FR",
       "lat": 48.8566,
       "lng": 2.3522,
-      "title": "“A little joy in all this misfortune we have had”: Christmas brings balm to the heart in Pomas, four months after the passage of a devastating tornado",
-      "titleKo": "“우리가 겪은 이 모든 불행에 대한 작은 기쁨”: 파괴적인 토네이도가 지나간 지 4개월 후, 크리스마스는 포마스의 마음에 위안을 가져다줍니다",
-      "titleJa": "「私たちが経験したすべての不幸の中で、小さな喜びを感じています」: 壊滅的な竜巻通過から 4 か月後、ポマスの心に安らぎをもたらすクリスマス",
-      "pubDate": "2026-12-19T21:41:02Z"
+      "title": "A man shot dead and two others injured near a deal point in Lille",
+      "titleKo": "릴의 한 거래 지점 근처에서 한 남자가 총에 맞아 숨지고 두 명이 부상당했습니다.",
+      "titleJa": "リールの取引ポイント付近で男性が射殺され、2人が負傷",
+      "pubDate": "2026-12-20T12:17:30Z"
     },
     {
       "name": "인도",
       "code": "IN",
       "lat": 28.6139,
       "lng": 77.209,
-      "title": "Two Indian seafarers safe after tanker comes under drone attack in Black Sea",
-      "titleKo": "흑해에서 유조선이 드론 공격을 받은 후 인도 선원 2명이 안전하다",
-      "titleJa": "黒海でタンカーがドローン攻撃を受けインド人船員２人が無事",
-      "pubDate": "2026-12-20T04:18:56Z"
+      "title": "13 cybercriminals arrested in Jharkhand’s Deoghar",
+      "titleKo": "자르칸드 데오가르에서 사이버범죄자 13명 체포",
+      "titleJa": "ジャールカンド州デーオガルでサイバー犯罪者13人を逮捕",
+      "pubDate": "2026-12-20T12:23:32Z"
     }
   ]
 }
