@@ -229,6 +229,31 @@ def post_process_ko(translated, orig, country_code=""):
         out = re.sub(r"테스트\s*수세기", "테스트 매치 센추리(100득점)", out)
         out = re.sub(r"애들레이드\s*톤", "애들레이드 센추리(100득점)", out)
         out = re.sub(r"빠른\s*히트(?=:|\s|$)", "경기 핵심 요약", out)
+    # 음역 괄호 중복 표기 범용 제거 (예: '비노이 비스와(비노이 비스와암)', '애들레이드 오벌(애들레이드 오벌)', '바랭(바랭)')
+    def _dedup_ko_paren(m):
+        before, inside = m.group(1), m.group(2)
+        a = re.sub(r"\s+", "", before)
+        b = re.sub(r"\s+", "", inside)
+        if a == b:
+            return before
+        if a in b or b in a:
+            return inside if len(b) >= len(a) else before
+        min_l = min(len(a), len(b))
+        pref = 0
+        while pref < min_l and a[pref] == b[pref]:
+            pref += 1
+        if pref >= 2 and (pref / max(len(a), len(b)) >= 0.55 or pref >= 4):
+            return inside if len(b) >= len(a) else before
+        return m.group(0)
+    out = re.sub(r"([가-힣]{2,}(?:\s+[가-힣]{1,8})?)\s*\(\s*([가-힣]{2,}(?:\s+[가-힣]{1,8})?)\s*\)", _dedup_ko_paren, out)
+    # Youm7/Al-Youm Al-Sabea(Sabaa) 꼬리 및 Leia mais/자세히 보기 잘린 꼬리 제거
+    out = re.sub(r"(?:^|\s)출처\s*[:：]\s*(?:Al-Youm\s+Al-Sab(?:aa|ea)|Youm7|일곱\s*번째\s*날)[\s\S]*$", "", out, flags=re.I)
+    out = re.sub(r"\s*(?:자세히\s*보기|더\s*읽기|leia\s+mais|read\s+more)(?:\s*\([^)]*\)?)?\s*$", "", out, flags=re.I)
+    if re.search(r"\bsteril(ity|e|iz)", orig_l) and re.search(r"\b(eye\s*drop|recall|infect|pharma|drug|medical|health|안약|점안액|감염|리콜)\b", orig_l + " " + out):
+        out = out.replace("불임", "멸균(무균성)")
+    if re.search(r"\bSTF\b|연방대법원", out):
+        out = re.sub(r"연방대법원\s*\(STF\)\s*장관", "연방대법원(STF) 대법관", out)
+        out = re.sub(r"((?:Edson\s+)?Fachin|파킹|모라이스|푸스|바호주|지누|토폴리)\s*장관", r"\1 대법관", out, flags=re.I)
     # WordPress 'The post ...' 꼬리 제거
     out = re.sub(r"\bThe\s+post\s+[\s\S]*?(?:appeared\s+first\s+on[^.]*\.?|$)", " ", out, flags=re.I)
     out = re.sub(r"([가-힣])(이|가|도|은|는|만)(있|없)(습|었|는|을|어|다|게)", r"\1\2 \3\4", out)
@@ -307,13 +332,29 @@ def normalize_trans_key(text):
     return s[:72]
 
 
+def safe_clip_for_translation(text, max_len=300):
+    """문장·단어 중간 하드 슬라이스 방지 (Folha 'Leia mais (날짜)' 등 꼬리 제거 후 완전 문장/단어 경계 절단)."""
+    s = clean_text(text)
+    s = re.sub(r"\s*(?:leia\s+mais|saiba\s+mais|read\s+more|continue\s+reading|weiterlesen|lire\s+la\s+suite|자세히\s*보기|더\s*읽기)(?:\s*\([^)]*\)?)?\s*$", "", s, flags=re.I).strip()
+    if len(s) <= max_len:
+        return s
+    cut = s[:max_len]
+    m_all = list(re.finditer(r"[.!?。](?=\s|$)", cut))
+    if m_all and m_all[-1].end() >= int(max_len * 0.45):
+        return cut[:m_all[-1].end()].strip()
+    sp = cut.rfind(" ")
+    if sp >= int(max_len * 0.45):
+        return cut[:sp].rstrip(",;:-–—(").strip() + "…"
+    return cut.strip() + "…"
+
+
 def batch_translate_ko(items_with_cc):
     """items_with_cc: list of (raw_text, country_code). Returns dict raw_text -> ko."""
     out_map = {}
     unique = []
     seen = set()
     for raw, cc in items_with_cc:
-        t = clean_text(raw)[:320]
+        t = safe_clip_for_translation(raw, 300)
         if not t or len(t) < 6:
             continue
         k = normalize_trans_key(t)
@@ -414,7 +455,7 @@ def build_news_translations_cache(now_utc):
                 if title and len(title) >= 8:
                     items_out.append((title, cc))
                 if desc and len(desc) >= 16 and desc.lower() != title.lower():
-                    items_out.append((desc[:300], cc))
+                    items_out.append((safe_clip_for_translation(desc, 300), cc))
         except Exception as e:
             print(f"[pretrans {cc}] RSS error on {feed_url}: {e}")
         return items_out

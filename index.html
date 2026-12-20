@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261220b"></script>
-    <script src="kids_data.js?v=20261220b"></script>
+    <script src="scripts.js?v=20261220c"></script>
+    <script src="kids_data.js?v=20261220c"></script>
     
     <style>
         /* ==========================================================================
@@ -4421,9 +4421,9 @@
                 .replace(/(?:사진|영상|제공|자료사진|자료|이미지)\s*[=:]\s*[^\s.]{1,40}(?:\s+[^\s.]{1,20})?/g, ' ')
                 .replace(/\b(?:The\s+post\s+[\s\S]*?(?:appeared\s+first\s+on[^.]*\.?|$)|This\s+article\s+originally\s+appeared\s+on[^.]*\.?)/gi, ' ')
                 .replace(/(?:이\s*게시물은|해당\s*게시물은)[^.]*처음\s*(?:게시|게재|등장)[^.]*\.?/gi, ' ')
-                .replace(/(?:^|\s)출처\s*[:：]\s*(?:Al-Youm\s+Al-Sabaa|Youm7|일곱\s*번째\s*날)[\s\S]*$/gi, '')
-                // 끝부분 "더 읽기"·"Read more"·Folha "Leia mais (날짜)"·출처·뉴스레터 CTA 잔재 제거
-                .replace(/(?:^|\s*[—–\-|·•]\s*|\s+)(?:read\s+more|continue\s+reading|more\s+on\s+this\s+story|see\s+full\s+story|view\s+full\s+article|click\s+here\s+to\s+read[^.]*|subscribe\s+to\s+read[^.]*|sign\s+up\s+for\s+[^.]*|full\s+story\s+here|leia\s+mais|saiba\s+mais|weiterlesen|mehr\s+zum\s+thema|lire\s+la\s+suite|en\s+savoir\s+plus|더\s*읽기|더보기|자세히\s*보기|기사\s*원문(?:\s*보기)?|계속\s*읽기|전문\s*보기|続きを読む|詳細を見る|記事全文を読む)(?:\s*\([^)]{0,50}\))?\s*(?:[.…→➔»>]+)?\s*$/gi, '')
+                .replace(/(?:^|\s)출처\s*[:：]\s*(?:Al-Youm\s+Al-Sab(?:aa|ea)|Youm7|일곱\s*번째\s*날)[\s\S]*$/gi, '')
+                // 끝부분 "더 읽기"·"Read more"·Folha "Leia mais (날짜)"(잘린 괄호 포함)·출처·뉴스레터 CTA 잔재 제거
+                .replace(/(?:^|\s*[—–\-|·•]\s*|\s+)(?:read\s+more|continue\s+reading|more\s+on\s+this\s+story|see\s+full\s+story|view\s+full\s+article|click\s+here\s+to\s+read[^.]*|subscribe\s+to\s+read[^.]*|sign\s+up\s+for\s+[^.]*|full\s+story\s+here|leia\s+mais|saiba\s+mais|weiterlesen|mehr\s+zum\s+thema|lire\s+la\s+suite|en\s+savoir\s+plus|더\s*읽기|더보기|자세히\s*보기|기사\s*원문(?:\s*보기)?|계속\s*읽기|전문\s*보기|続きを読む|詳細を見る|記事全文を読む)(?:\s*\([^)]*\)?)?\s*(?:[.…→➔»>]+)?\s*$/gi, '')
                 .replace(/\s*(?:출처|Source|Fuente|Crédito|Foto|Bild|Credit|©|Copyright)\s*[:：]?\s*[^.]{2,65}$/i, '')
                 .replace(/\s*[|\-–—]\s*(?:BBC\s*News|The\s*Guardian|Reuters|AP\s*News|The\s*New\s*York\s*Times|CNN|France\s*24|DW|Tagesschau|Der\s*Spiegel|Die\s*Zeit|Le\s*Monde|Le\s*Figaro|Folha\s*de\s*S\.Paulo|G1|SCMP|NHK|연합뉴스|조선일보|SBS\s*뉴스)\s*$/i, '')
                 .replace(/\s{2,}/g, ' ')
@@ -4452,21 +4452,57 @@
                 .trim();
             if (!s) return '';
 
+            const stripDanglingOpenQuote = (str) => {
+                let t = String(str || '').trim();
+                const quotePairs = [["'", "'"], ['"', '"'], ['‘', '’'], ['“', '”'], ['「', '」']];
+                for (const [op, cl] of quotePairs) {
+                    if (op === cl) {
+                        const cnt = (t.split(op).length - 1);
+                        if (cnt % 2 === 1) {
+                            const lastIdx = t.lastIndexOf(op);
+                            if (lastIdx > t.length * 0.55) t = t.slice(0, lastIdx).trim();
+                        }
+                    } else {
+                        const opCnt = (t.split(op).length - 1);
+                        const clCnt = (t.split(cl).length - 1);
+                        if (opCnt > clCnt) {
+                            const lastIdx = t.lastIndexOf(op);
+                            if (lastIdx > t.length * 0.55) t = t.slice(0, lastIdx).trim();
+                        }
+                    }
+                }
+                return t;
+            };
+
+            const trimToCompleteSentenceIfLong = (str, minRatio = 0.45) => {
+                const endMatches = [...str.matchAll(/(?:[.!?。]|다\.|요\.)(?=\s|$)/g)];
+                for (let mIdx = endMatches.length - 1; mIdx >= 0; mIdx--) {
+                    const m = endMatches[mIdx];
+                    const idx = m.index + m[0].length;
+                    if (idx < str.length * minRatio) break;
+                    const prefix = str.slice(Math.max(0, m.index - 8), m.index + 1);
+                    if (/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Sen|Rep|Gov|No|Inc|Ltd|vs|U\.S|U\.K)\.$/i.test(prefix)) continue;
+                    return str.slice(0, idx).trim();
+                }
+                return '';
+            };
+
             const finalizeClipped = (rawCut) => {
                 let c = String(rawCut || '').trim();
                 const isNonSpacedCjk = (/[\u3040-\u30ff\u4e00-\u9fff]/.test(c) && !/[가-힣]/.test(c) && (c.match(/\s/g) || []).length < 3);
                 if (isNonSpacedCjk) {
                     const puncIdx = Math.max(c.lastIndexOf('。'), c.lastIndexOf('、'), c.lastIndexOf('，'), c.lastIndexOf('；'), c.lastIndexOf(' '));
-                    if (puncIdx > c.length * 0.5) c = c.slice(0, puncIdx);
+                    if (puncIdx > c.length * 0.45) c = c.slice(0, puncIdx);
                 } else {
                     const lastSpace = c.lastIndexOf(' ');
-                    if (lastSpace > c.length * 0.48) c = c.slice(0, lastSpace);
+                    if (lastSpace > c.length * 0.35) c = c.slice(0, lastSpace);
                 }
+                c = stripDanglingOpenQuote(c);
                 for (let pass = 0; pass < 2; pass++) {
                     c = c
                         .replace(/[,;:\-–—(\[{'"‘“「『\s]+$/g, '')
                         .replace(/\s+[A-Za-zÀ-ÖØ-öø-ÿ]$/g, '')
-                        .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|로|와|과|은|는|가|도|a|an|the|of|to|in|for|on|with|and|or|by|at|from|as|into|that|this|is|are|was|were|will|would|could|should|has|have|had|be|been|continue|continues|continued|de|do|da|dos|das|em|na|no|nos|nas|para|com|por|et|du|la|le|les|des|pour|avec|sur|dans|und|der|die|das|den|dem|des|ein|eine|mit|von|zu|für|auf|im|am|an)$/gi, '')
+                        .replace(/\s+(?:및|등|또|그|이|한|의|을|를|에|에서|으로|로|와|과|은|는|가|도|후|때|a|an|the|of|to|in|for|on|with|and|or|by|at|from|as|into|that|this|is|are|was|were|will|would|could|should|has|have|had|be|been|continue|continues|continued|de|do|da|dos|das|em|na|no|nos|nas|para|com|por|et|du|la|le|les|des|pour|avec|sur|dans|und|der|die|das|den|dem|des|ein|eine|mit|von|zu|für|auf|im|am|an)$/gi, '')
                         .replace(/[,;:\-–—.…\s]+$/g, '')
                         .trim();
                 }
@@ -4475,9 +4511,12 @@
 
             if (s.length <= maxLen) {
                 if (s.endsWith('…')) {
-                    const body = s.slice(0, -1).trim();
+                    const body = stripDanglingOpenQuote(s.slice(0, -1).trim());
+                    if (!isTitle) {
+                        const completeSent = trimToCompleteSentenceIfLong(body, 0.50);
+                        if (completeSent) return completeSent;
+                    }
                     const endsClean = /[.!?。]$/.test(body);
-                    // 이미 단어 경계로 깔끔히 끝난 요약('…')은 재호출 시 한 단어를 더 자르지 않음!
                     const looksDangling = /[,;:\-–—(\[{'"‘“]$/.test(body) || /\s[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(body);
                     if (endsClean || !looksDangling) return body ? (body + '…') : '';
                     return finalizeClipped(body);
@@ -4485,16 +4524,21 @@
                 if (/[,;:\-–—(\[{'"‘“]$/.test(s)) {
                     return finalizeClipped(s);
                 }
-                // 항목 2: 제목(isTitle=true)은 마침표가 원래 없으므로 정상 헤드라인의 마지막 단어를 자르지 않음!
-                if (isTitle) return s;
+                if (isTitle) {
+                    const cleanedTitle = stripDanglingOpenQuote(s);
+                    if (cleanedTitle !== s && cleanedTitle.length >= 10) return cleanedTitle + '…';
+                    return s;
+                }
 
-                // 요약(isTitle=false): 원문 피드가 문장·단어 중간에서 잘려 온 경우(마침표·종결어미 없이 끝남) 반드시 단어 경계 + '…' 정리!
+                // 요약(isTitle=false): 원문 피드가 문장·단어 중간에서 잘려 온 경우 -> 1순위 완전 문장 경계, 2순위 단어 경계 + '…' 보장!
                 if (s.length >= 12 && !/[.!?。…]$/.test(s)) {
                     const hasKo = /[가-힣]/.test(s);
                     const koProperEnd = /(?:습니다|입니다|됩니다|합니다|있습니다|없습니다|했다|됐다|한다|된다|있다|없다|이다|였다|갔다|왔다|봤다|냈다|줬다|받았다|밝혔다|전했다|보도했다|말했다|예정이다|것이다|나타났다|알려졌다|지적했다|강조했다|설명했다|발표했다|결정했다|우려했다|전망이다|평가했다|해요|돼요|있어요|없어요|이에요|예요|네요|군요)[)"'”’」』]?$/.test(s);
                     const hasJaZh = /[\u3040-\u30ff\u4e00-\u9fff]/.test(s) && !hasKo;
                     const jaZhEnd = /(?:ます|です|した|ない|いる|ある|れる|られる|った|だ)[)"'”’」』]?$/.test(s);
                     if ((hasKo && !koProperEnd) || (hasJaZh && !jaZhEnd) || (!hasKo && !hasJaZh && /[A-Za-zÀ-ÖØ-öø-ÿ0-9)"'”’]$/.test(s))) {
+                        const completeSent = trimToCompleteSentenceIfLong(s, 0.48);
+                        if (completeSent) return completeSent;
                         return finalizeClipped(s);
                     }
                 }
@@ -4504,15 +4548,8 @@
             const cut = s.slice(0, maxLen);
             // 1순위: 온전한 문장 끝(약어 Mr./U.S./Dr. 제외)에서 자르기
             if (!isTitle) {
-                const endMatches = [...cut.matchAll(/(?:[.!?。]|다\.|요\.)(?=\s|$)/g)];
-                for (let mIdx = endMatches.length - 1; mIdx >= 0; mIdx--) {
-                    const m = endMatches[mIdx];
-                    const idx = m.index + m[0].length;
-                    if (idx < maxLen * 0.45) break;
-                    const prefix = cut.slice(Math.max(0, m.index - 8), m.index + 1);
-                    if (/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Sen|Rep|Gov|No|Inc|Ltd|vs|U\.S|U\.K)\.$/i.test(prefix)) continue;
-                    return cut.slice(0, idx).trim();
-                }
+                const completeSent = trimToCompleteSentenceIfLong(cut, 0.45);
+                if (completeSent) return completeSent;
             }
             // 2순위: 단어 중간 절단 금지 — 공백 경계(또는 CJK 구두점) + 끝 조사/전치사/한글자 잔재 제거 + 말줄임표 '…'
             return finalizeClipped(cut);
@@ -4900,6 +4937,27 @@
                 } else {
                     out = out.replace(/(?:[가-힣A-Za-z0-9'"‘“]+\s+){0,3}[가-힣]+(?:의|을|를|에|로|에서|으로)?\s*…\s*(?:을|를|이|가|은|는|의|에|에서|으로|로|와|과|도|만)?\s*(?:통해|위해|대해|따라|관해|인해|향해|비해)?/g, ' ').replace(/\s{2,}/g, ' ').trim();
                 }
+            }
+            // 7. 1단계: 음역 괄호 중복 표기 범용 제거 (예: '비노이 비스와(비노이 비스와암)', '애들레이드 오벌(애들레이드 오벌)', '바랭(바랭)')
+            out = out.replace(/([가-힣]{2,}(?:\s+[가-힣]{1,8})?)\s*\(\s*([가-힣]{2,}(?:\s+[가-힣]{1,8})?)\s*\)/g, (full, before, inside) => {
+                const a = before.replace(/\s+/g, '');
+                const b = inside.replace(/\s+/g, '');
+                if (a === b) return before;
+                if (a.includes(b) || b.includes(a)) return b.length >= a.length ? inside : before;
+                const minL = Math.min(a.length, b.length);
+                let pref = 0;
+                while (pref < minL && a[pref] === b[pref]) pref++;
+                if (pref >= 2 && (pref / Math.max(a.length, b.length) >= 0.55 || pref >= 4)) {
+                    return b.length >= a.length ? inside : before;
+                }
+                return full;
+            });
+            if (/\bsteril(ity|e|iz)/i.test(origLower) && /\b(eye\s*drop|recall|infect|pharma|drug|medical|health|fda|안약|점안액|감염|리콜)\b/i.test(origLower + ' ' + out)) {
+                out = out.replace(/불임/g, '멸균(무균성)');
+            }
+            if (/\bSTF\b|연방대법원/.test(out)) {
+                out = out.replace(/연방대법원\s*\(STF\)\s*장관/g, '연방대법원(STF) 대법관')
+                    .replace(/((?:Edson\s+)?Fachin|파킹|모라이스|푸스|바호주|지누|토폴리)\s*장관/gi, '$1 대법관');
             }
             return out;
         }
@@ -5666,39 +5724,86 @@
             });
         }
 
-        function isSearchArticleRelevant(article, query, localGeoResults) {
-            if (isDeniedArticle(article)) return false;
-            const textLower = `${article.title || ''} ${article.description || ''}`.toLowerCase();
+        function isSearchArticleRelevant(article, query, localGeoResults, enTerm = '') {
+            if (!article || !article.title || (!article._fromSearchRss && isDeniedArticle(article))) return false;
+            const hayRaw = `${article.title || ''} ${article.description || ''}`;
+            const hay = hayRaw.toLowerCase();
             const qLower = String(query || '').trim().toLowerCase();
-            if (qLower.length >= 2 && textLower.includes(qLower)) return true;
+            const enLower = String(enTerm || '').trim().toLowerCase();
+
             // 국가명으로 검색했을 때는 해당 국가 영문명·한국어명·수도가 제목/요약에 직접 등장해야 통과!
             for (const g of (localGeoResults || [])) {
                 const entry = g.code ? getCountryEntry(g.code) : null;
                 if (!entry) continue;
                 const terms = [entry.enName, entry.countryName, entry.capital, entry.capitalKo].filter(Boolean);
-                if (terms.some(t => t.length >= 2 && keywordMatchesText(textLower, t))) return true;
+                if (terms.some(t => t.length >= 2 && keywordMatchesText(hay, t))) return true;
             }
-            const tokens = qLower.split(/\s+/).filter(w => w.length >= 2);
-            const titleLower = String(article.title || '').toLowerCase();
-            if (tokens.length > 0 && tokens.every(tok => titleLower.includes(tok))) return true;
+
+            // 1단계: 약어/고유명사(WAICO, TSMC, ASML 등) 정밀 단어 경계 매칭 + 주제 동의어 확장 (Waco 등 유사어 오매칭 차단!)
+            const ACRONYM_EXPANSIONS = {
+                'waico': ['waico', 'world artificial intelligence cooperation organization', '세계인공지능협력기구'],
+                'tsmc': ['tsmc', 'taiwan semiconductor'],
+                'asml': ['asml'],
+                'ai': ['ai', 'artificial intelligence', '인공지능'],
+                'ev': ['ev', 'electric vehicle', '전기차'],
+                'semiconductor': ['semiconductor', 'semiconductors', 'chip', 'chips', 'chipmaker', 'microchip', 'foundry', 'wafer', 'photonics', 'tsmc', 'nvidia', '반도체', '칩'],
+                '반도체': ['반도체', 'semiconductor', 'semiconductors', 'chip', 'chips', 'chipmaker', 'microchip', 'foundry', 'wafer', 'photonics', 'tsmc', '삼성전자', '하이닉스']
+            };
+
+            const termMatchesHay = (term) => {
+                const t = String(term || '').trim().toLowerCase();
+                if (!t) return false;
+                const expanded = ACRONYM_EXPANSIONS[t];
+                if (expanded) {
+                    return expanded.some(syn => {
+                        if (/^[a-z0-9.\-]+$/i.test(syn)) {
+                            const esc = syn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(hayRaw);
+                        }
+                        return hay.includes(syn.toLowerCase());
+                    });
+                }
+                const tokens = t.split(/\s+/).filter(w => w.length >= 2);
+                if (tokens.length === 0) return false;
+                return tokens.every(tok => {
+                    if (/^[a-z0-9.\-]+$/i.test(tok)) {
+                        const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(hayRaw);
+                    }
+                    return hay.includes(tok);
+                });
+            };
+
+            if (termMatchesHay(qLower)) return true;
+            if (enLower && enLower !== qLower && termMatchesHay(enLower)) return true;
             return false;
         }
+        window.isSearchArticleRelevant = isSearchArticleRelevant;
 
         async function fetchKeywordSearchRss(rawQuery, enTerm) {
-            // 항목 7b: 다국가 RSS 병행 수집 + 동일 사건 중복 제거 + 국가별 라운드로빈 다국가화!
+            // 1단계: 약어/고유명사(WAICO 등)는 따옴표 정확 검색으로 Google News 유사어(Waco 등) 혼입 차단!
+            const fmtRssQ = (q) => {
+                const s = String(q || '').trim();
+                if (/^[A-Za-z0-9-]{2,10}$/.test(s) && !/^(ai|ev|chip|chips|space|trade|oil|gold|news|tech)$/i.test(s)) {
+                    return `"${s}"`;
+                }
+                return s;
+            };
+            const qLocal = fmtRssQ(rawQuery);
+            const qEn = fmtRssQ(enTerm);
             const specs = [];
             if (currentTargetLang === 'ko') {
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(rawQuery)}&hl=ko&gl=KR&ceid=KR:ko`, defCc: 'KR', lang: 'korean' });
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-GB&gl=GB&ceid=GB:en`, defCc: 'GB', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qLocal)}&hl=ko&gl=KR&ceid=KR:ko`, defCc: 'KR', lang: 'korean' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-GB&gl=GB&ceid=GB:en`, defCc: 'GB', lang: 'english' });
             } else if (currentTargetLang === 'ja') {
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(rawQuery)}&hl=ja&gl=JP&ceid=JP:ja`, defCc: 'JP', lang: 'japanese' });
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-GB&gl=GB&ceid=GB:en`, defCc: 'GB', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qLocal)}&hl=ja&gl=JP&ceid=JP:ja`, defCc: 'JP', lang: 'japanese' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-GB&gl=GB&ceid=GB:en`, defCc: 'GB', lang: 'english' });
             } else {
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-GB&gl=GB&ceid=GB:en`, defCc: 'GB', lang: 'english' });
-                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(enTerm)}&hl=en-AU&gl=AU&ceid=AU:en`, defCc: 'AU', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-US&gl=US&ceid=US:en`, defCc: 'US', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-GB&gl=GB&ceid=GB:en`, defCc: 'GB', lang: 'english' });
+                specs.push({ url: `https://news.google.com/rss/search?q=${encodeURIComponent(qEn)}&hl=en-AU&gl=AU&ceid=AU:en`, defCc: 'AU', lang: 'english' });
             }
             const inferMentionCc = (title, pubName, defCc) => {
                 const t = String(title || '');
@@ -5933,12 +6038,13 @@
                     });
                 }
 
-                // 항목 4 & 7: 무관한 기사·쇼핑/홍보성·중복 기사 제외 + 다국가 후보 확보 후 번역 & 2차 중복 제거!
+                // 1단계: 무관한 기사(RSS 검색 포함!)·쇼핑/홍보성·중복 기사 제외 + 다국가 후보 확보 후 번역 & 2차 중복 제거!
                 const keptNewsTitles = [];
                 const cleanPool = [];
                 for (const a of newsCandidates) {
-                    const effectiveQ = a._searchTermEn || query;
-                    if (!a._fromRss && !isSearchArticleRelevant(a, effectiveQ, localGeoResults)) continue;
+                    const effectiveEn = a._searchTermEn || query;
+                    const skipRelForCountryFeed = Boolean(primaryEntry && a._fromRss && !a._fromSearchRss);
+                    if (!skipRelForCountryFeed && !isSearchArticleRelevant(a, query, localGeoResults, effectiveEn)) continue;
                     const t = normalizeEllipsis(decodeHtmlEntities(stripHtml(a.title || '')));
                     if (!t || PROMO_NOISE_REGEX.test(t) || (!a._fromSearchRss && isDeniedArticle(a))) continue;
                     if (keptNewsTitles.some(prev => areTitlesNearDuplicate(prev, t))) continue;
@@ -6097,8 +6203,8 @@
         // 해안·국경 인접 수도 대신 저배율 지구본에서도 각 나라 영토 한가운데에 정확히 찍히는 내륙 중심 앵커 좌표
         const COUNTRY_MARKER_ANCHORS = {
             US: [-77.0369, 38.9072],
-            JP: [138.2529, 36.2048],
-            KR: [127.8500, 36.5000],
+            JP: [139.0000, 36.4500],
+            KR: [127.7500, 36.9500],
             FR: [2.4000, 46.6000],
             IN: [79.0882, 22.2587],
             GB: [-1.8000, 52.6000],
@@ -6121,6 +6227,7 @@
         }
         window.computeHemisphereDot = computeHemisphereDot;
 
+        // 1단계: 핀 점 + 헤일로 + 포인터 + 배지를 단일 2x 캔버스 아이콘으로 통합 렌더링 -> 곡면 지구본(#5 인도 등)에서도 포인터 어긋남 0px!
         function createHotspotBadgeImageData(rankNum, labelText, isKids, align = 'center') {
             const scale = 2;
             const canvas = document.createElement('canvas');
@@ -6133,13 +6240,17 @@
             const labelWidth = ctx.measureText(labelText).width;
             const padX = 10 * scale;
             const gap = 6 * scale;
-            const pillH = 26 * scale;
-            const ptrH = 7 * scale;
+            const pillH = 24 * scale;
+            const ptrH = 6 * scale;
+            const dotR = 5 * scale;
+            const haloR = 10.5 * scale;
             const margin = 4 * scale;
-            const rankPillW = Math.max(22 * scale, rankWidth + 10 * scale);
+            const rankPillW = Math.max(21 * scale, rankWidth + 9 * scale);
             const pillW = Math.ceil(padX + rankPillW + gap + labelWidth + padX);
+            const dotY = margin + pillH + ptrH + dotR + 1.5 * scale;
+
             canvas.width = pillW + margin * 2;
-            canvas.height = pillH + ptrH + margin * 2;
+            canvas.height = Math.ceil(dotY + haloR + margin);
 
             ctx.font = fontSpec;
             ctx.textBaseline = 'middle';
@@ -6147,25 +6258,46 @@
             const y0 = margin;
             const r = pillH / 2;
 
-            // 인접국(#2 일본 / #3 대한민국) 배지 겹침 방지용 좌/우/중앙 포인터 — 포인터 꼭짓점이 점 중앙에 정확히 맞도록 offsetX 산출!
             let ptrX = x0 + pillW / 2;
             if (align === 'left') ptrX = x0 + Math.min(20 * scale, pillW * 0.25);
             else if (align === 'right') ptrX = x0 + pillW - Math.min(20 * scale, pillW * 0.25);
 
+            const fillColor = isKids ? '#059669' : '#dc2626';
+            const haloColor = isKids ? 'rgba(5, 150, 105, 0.34)' : 'rgba(220, 38, 38, 0.34)';
+
+            // 1) 반투명 글로우 헤일로 + 흰 테두리 핀 점 (정확히 ptrX, dotY 중심!)
+            ctx.beginPath();
+            ctx.arc(ptrX, dotY, haloR, 0, Math.PI * 2);
+            ctx.fillStyle = haloColor;
+            ctx.fill();
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.45)';
+            ctx.shadowBlur = 4 * scale;
+            ctx.shadowOffsetY = 1.5 * scale;
+            ctx.beginPath();
+            ctx.arc(ptrX, dotY, dotR, 0, Math.PI * 2);
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.lineWidth = 2.1 * scale;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // 2) 상단 알약 배지 + 하단 삼각 포인터 (꼭짓점이 핀 점 정중앙 상단을 정확히 지시!)
             ctx.save();
             ctx.shadowColor = 'rgba(15, 23, 42, 0.45)';
             ctx.shadowBlur = 6 * scale;
             ctx.shadowOffsetY = 2 * scale;
-
-            const fillColor = isKids ? '#059669' : '#dc2626';
             ctx.beginPath();
             ctx.moveTo(x0 + r, y0);
             ctx.lineTo(x0 + pillW - r, y0);
             ctx.arcTo(x0 + pillW, y0, x0 + pillW, y0 + r, r);
             ctx.arcTo(x0 + pillW, y0 + pillH, x0 + pillW - r, y0 + pillH, r);
-            ctx.lineTo(Math.min(x0 + pillW - r, ptrX + 6 * scale), y0 + pillH);
+            ctx.lineTo(Math.min(x0 + pillW - r, ptrX + 5.5 * scale), y0 + pillH);
             ctx.lineTo(ptrX, y0 + pillH + ptrH);
-            ctx.lineTo(Math.max(x0 + r, ptrX - 6 * scale), y0 + pillH);
+            ctx.lineTo(Math.max(x0 + r, ptrX - 5.5 * scale), y0 + pillH);
             ctx.lineTo(x0 + r, y0 + pillH);
             ctx.arcTo(x0, y0 + pillH, x0, y0 + r, r);
             ctx.arcTo(x0, y0, x0 + r, y0, r);
@@ -6174,13 +6306,13 @@
             ctx.fill();
             ctx.restore();
 
-            ctx.lineWidth = 2.2 * scale;
+            ctx.lineWidth = 2.0 * scale;
             ctx.strokeStyle = '#ffffff';
             ctx.stroke();
 
             const rx = x0 + padX - 2 * scale;
-            const ry = y0 + 4 * scale;
-            const rh = pillH - 8 * scale;
+            const ry = y0 + 3.5 * scale;
+            const rh = pillH - 7 * scale;
             const rr = rh / 2;
             ctx.beginPath();
             ctx.moveTo(rx + rr, ry);
@@ -6203,7 +6335,8 @@
             ctx.fillText(labelText, rx + rankPillW + gap, y0 + pillH / 2 + 0.5 * scale);
 
             const offsetX = Math.round(((canvas.width / 2) - ptrX) / scale * 10) / 10;
-            return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data, offsetX };
+            const offsetY = Math.round(((canvas.height / 2) - dotY) / scale * 10) / 10;
+            return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data, offsetX, offsetY };
         }
 
         function syncVisibleGlobeFeatures() {
@@ -6315,20 +6448,20 @@
                     }
                 }
 
-                // 2x Retina 캔버스 배지 이미지 등록 — icon-anchor='bottom' + 정밀 iconOffset으로 포인터 꼭짓점이 점 정중앙에 일치!
+                // 2x Retina 통합 핀+포인터+배지 캔버스 아이콘 등록 — icon-anchor='center' + 정밀 (offsetX, offsetY)!
                 const badgeIcon = `hs-badge-${isKids ? 'k' : 's'}-${idx + 1}-${align}-${currentTargetLang}-${cc}`;
-                let iconOffset = [0, -7];
+                let iconOffset = [0, -14];
                 try {
                     const imgData = createHotspotBadgeImageData(idx + 1, locName, isKids, align);
                     if (imgData) {
                         if (map.hasImage(badgeIcon)) map.removeImage(badgeIcon);
                         map.addImage(badgeIcon, { width: imgData.width, height: imgData.height, data: imgData.data }, { pixelRatio: 2 });
-                        iconOffset = [imgData.offsetX || 0, -7];
+                        iconOffset = [imgData.offsetX || 0, imgData.offsetY || -14];
                     }
                 } catch (e) {}
 
                 window.hotspotElements.push({
-                    code: cc, name: locName, lat, lng, align, iconAnchor: 'bottom', iconOffset,
+                    code: cc, name: locName, lat, lng, align, iconAnchor: 'center', iconOffset,
                     pill: { innerText: pillText },
                     cardHead: { innerText: cardHead },
                     cardTitle: { innerText: cardTitle },
@@ -6427,32 +6560,13 @@
                 });
             }
 
-            // 항목 1: 3D 지구본 네이티브 WebGL 핫이슈 레이어 (글로우 점 + 2x Retina 캔버스 배지 + 뒷면/가장자리 완전 숨김!)
+            // 1단계: 3D 지구본 통합 WebGL 핫이슈 심볼 레이어 (핀 점 + 헤일로 + 포인터 + 배지 단일 결합 -> 어긋남 0px!)
             map.addSource('hotspots-src', { type: 'geojson', buffer: 0, tolerance: 0, data: { type: 'FeatureCollection', features: [] } });
-            map.addLayer({
-                id: 'hotspots-halo', type: 'circle', source: 'hotspots-src',
-                paint: {
-                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 14, 4, 19, 7, 22],
-                    'circle-color': ['get', 'color'],
-                    'circle-opacity': 0.34,
-                    'circle-pitch-alignment': 'viewport'
-                }
-            });
-            map.addLayer({
-                id: 'hotspots-dots', type: 'circle', source: 'hotspots-src',
-                paint: {
-                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 7, 4, 9, 7, 11],
-                    'circle-color': ['get', 'color'],
-                    'circle-stroke-width': 2.4,
-                    'circle-stroke-color': '#ffffff',
-                    'circle-pitch-alignment': 'viewport'
-                }
-            });
             map.addLayer({
                 id: 'hotspots-labels', type: 'symbol', source: 'hotspots-src',
                 layout: {
                     'icon-image': ['get', 'badgeIcon'],
-                    'icon-anchor': 'bottom',
+                    'icon-anchor': 'center',
                     'icon-offset': ['get', 'iconOffset'],
                     'icon-pitch-alignment': 'viewport',
                     'icon-rotation-alignment': 'viewport',
@@ -6461,7 +6575,7 @@
                     'symbol-z-order': 'source'
                 }
             });
-            ['hotspots-dots', 'hotspots-labels'].forEach(layerId => {
+            ['hotspots-labels'].forEach(layerId => {
                 map.on('mouseenter', layerId, (e) => {
                     if (isMapPointerDragging || (e.originalEvent && e.originalEvent.buttons !== 0)) return;
                     map.getCanvas().style.cursor = 'pointer';
@@ -6526,7 +6640,7 @@
             // 항목 1 & 5: 단일 권위 스냅샷(hotspots.json) 고정 — cache: no-store로 제목/생성시각 불일치 원천 차단!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch(`hotspots.json?v=20261220b&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+                fetch(`hotspots.json?v=20261220c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -7493,7 +7607,7 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v7';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v8';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
@@ -7525,7 +7639,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261220b`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261220c`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 const koDict = data && data.ko && typeof data.ko === 'object' ? data.ko : {};
@@ -7543,7 +7657,7 @@
 
         (function hydrateTranslationCache() {
             try {
-                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6'].forEach(oldKey => {
+                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6', 'wmi_trans_cache_v7'].forEach(oldKey => {
                     try { localStorage.removeItem(oldKey); } catch (e) {}
                 });
                 const raw = JSON.parse(localStorage.getItem(WMI_TRANS_CACHE_KEY) || '{}');
@@ -8574,7 +8688,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220b';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220c';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
