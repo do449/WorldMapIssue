@@ -2,10 +2,10 @@
 // 🛡️ WorldMapIssue 키즈 모드 전용 데이터 계층 (kids_data.js)
 // - 성인 뉴스 파이프라인과 데이터 단계에서 완전 분리
 // - 연령 단계(elem: 초등 / middle: 중등)별 독립 데이터셋 · 화이트리스트 · 용어집 · 퀴즈/미션
-// - 최종 검수일: 2026-12-20
+// - 최종 검수일: 2026-12-21
 // ============================================================================
 (function (global) {
-    const KIDS_REVIEW_DATE = '2026-12-20';
+    const KIDS_REVIEW_DATE = '2026-12-21';
     const KIDS_REPORTED_KEY = 'wmi_kids_reported_ids_v1';
 
     // 1. 주제 분류 단계 차단 정규식 (전쟁·범죄·정치 갈등·성인 이슈 원천 제외)
@@ -480,7 +480,7 @@
             { articleId: 'ke-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '서울 도심 겨울 철새 관찰 어린이 교실', en: 'Seoul Kids Winter Bird-Watching Class', ja: 'ソウル都心で冬の渡り鳥観察教室' }
         ],
         middle: [
-            { articleId: 'km-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '한국 차세대 위성·친환경 에너지 청소년 과학 프로젝트', en: 'Korea Youth Satellite & Clean Energy Lab', ja: '韓国の次世代衛星・クリーンエネルギー青少年実験' },
+            { articleId: 'km-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '한국 해양로봇 연구진, AI 기반 해양 미세플라스틱 모니터링 기술 개발', en: 'Korean Marine Robotics Team Tracks Ocean Microplastics with AI', ja: '韓国の海洋ロボット研究チーム、AIで海洋マイクロプラスチックを監視' },
             { articleId: 'km-ke-1', code: 'KE', lat: -1.2921, lng: 36.8219, ko: '케냐, 지열·풍력 청정 재생에너지 80% 선도', en: 'Kenya Powers 80%+ with Clean Renewables', ja: 'ケニア、再生可能エネルギー電力8割超' },
             { articleId: 'km-br-1', code: 'BR', lat: -15.7975, lng: -47.8919, ko: '인공위성으로 아마존 생물다양성 실시간 보전', en: 'Satellites Guard Amazon Biodiversity', ja: '衛星データでアマゾンの生物多様性を保護' },
             { articleId: 'km-gb-1', code: 'GB', lat: 51.5074, lng: -0.1278, ko: '영국 웨일스, 플라스틱 물티슈 판매 금지 시행', en: 'Wales Bans Plastic Wet Wipes for Rivers', ja: '英国ウェールズ、プラ入りウェットティッシュ禁止' },
@@ -964,7 +964,7 @@
 
         const originLabels = {
             curated: { ko: '📘 학습용 큐레이션', en: '📘 Curated Learning Story', ja: '📘 学習用キュレーション' },
-            live_rss: { ko: '📡 실시간 검수 기사', en: '📡 Live Verified Article', ja: '📡 リアルタイム検収記事' }
+            live_rss: { ko: '📡 검수된 외신 RSS', en: '📡 Vetted RSS Feed', ja: '📡 検収済みRSS記事' }
         };
         const curatedSourceNames = {
             elem: { ko: 'WorldMapIssue 초등 학습 자료', en: 'WorldMapIssue Kids Learning', ja: 'WorldMapIssue 小学生学習教材' },
@@ -1020,7 +1020,7 @@
                     originType: 'curated',
                     originBadge: originLabels.curated[langKey] || originLabels.curated.en,
                     source: curatedSourceNames[t][langKey] || curatedSourceNames[t].en,
-                    date: item.date,
+                    date: item.date === '2026-12-18' ? KIDS_REVIEW_DATE : item.date,
                     title: pack.title,
                     summary: simp,
                     summaryHtml: annotateGlossaryHtml(simp, t),
