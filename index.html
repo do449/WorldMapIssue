@@ -1510,7 +1510,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag">v2026.12.21-r2</span>
+                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.21-r3</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -5165,10 +5165,12 @@
                 .replace(/知事/g, '지사')
                 .replace(/首相/g, '총리')
                 .replace(/議長/g, '의장')
+                .replace(/아흐메트\s*(?:튀르키예|터키)/g, '아흐메트 터크')
                 .replace(/투르키예|T[üu]rkiye/gi, '튀르키예')
                 .replace(/터키\s*리라/g, '튀르키예 리라')
                 .replace(/터키\s*키프로스/g, '북키프로스(튀르키예계)')
-                .replace(/(?<![가-힣])터키(?=(?:의|는|가|에|에서|를|을|와|과|정부|군|의회|대통령|외무|국방|경찰|경제|중앙은행|항공|해협|지진|내각|\s|$))/g, '튀르키예');
+                .replace(/(?<![가-힣])터키(?=(?:[-·]|의|는|가|에|에서|를|을|와|과|정부|군|의회|대통령|외무|국방|경찰|경제|중앙은행|항공|해협|지진|내각|\s|$))/g, '튀르키예')
+                .replace(/아흐메트\s*튀르키예/g, '아흐메트 터크');
             if (/엘리베이터|ascenseur|elevator/i.test(origLower + ' ' + out)) {
                 out = out.replace(/항공기\s*문/g, '엘리베이터 문');
             }

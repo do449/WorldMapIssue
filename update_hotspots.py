@@ -382,11 +382,12 @@ def post_process_ko(translated, orig, country_code=""):
     out = out.replace("藏内勇夫前", "구라우치 이사오 전").replace("藏内前", "구라우치 전")
     out = re.sub(r"([가-힣A-Za-z])\s*前(?=\s*(?:의장|총리|대통령|장관|의원|지사|대표|시장))", r"\1 전", out)
     out = out.replace("議員", "의원").replace("知事", "지사").replace("首相", "총리").replace("議長", "의장")
-    # 튀르키예 국명 표기 일원화 (투르키예/터키/Türkiye -> 튀르키예)
+    # 튀르키예 국명 표기 일원화 (투르키예/터키/Türkiye -> 튀르키예, 인명 Ahmet Türk 보호)
     out = re.sub(r"투르키예|T[üu]rkiye", "튀르키예", out, flags=re.I)
     out = re.sub(r"터키\s*리라", "튀르키예 리라", out)
     out = re.sub(r"터키\s*키프로스", "북키프로스(튀르키예계)", out)
-    out = re.sub(r"(?<![가-힣])터키(?=(?:의|는|가|에|에서|를|을|와|과|정부|군|의회|대통령|외무|국방|경찰|경제|중앙은행|항공|해협|지진|내각|\s|$))", "튀르키예", out)
+    out = re.sub(r"(?<![가-힣])터키(?=(?:[-·]|의|는|가|에|에서|를|을|와|과|정부|군|의회|대통령|외무|국방|경찰|경제|중앙은행|항공|해협|지진|내각|\s|$))", "튀르키예", out)
+    out = re.sub(r"아흐메트\s*튀르키예", "아흐메트 터크", out)
     # 항목 5 (2026-12-20-r7): 직역·미설명 관용 표현 교정
     if country_code == "GB" or re.search(r"\b(downing|starmer|king|lord|uk|britain|british|london)\b", orig_l):
         out = re.sub(r"(?<![A-Za-z0-9])No\.?\s*10(?![A-Za-z0-9])", "영국 총리실(다우닝가 10번지)", out)
