@@ -1049,6 +1049,12 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
                 desc = clean_text(d_el.text if d_el is not None else "")
                 link = (l_el.text or l_el.attrib.get("href") or "").strip() if l_el is not None else ""
                 pub_dt = parse_rss_pubdate(p_el.text if p_el is not None else "")
+                if pub_dt and pub_dt > now_utc + timedelta(minutes=10):
+                    # 일부 한국 RSS(매일경제 등)가 KST 시각에 UTC 오프셋을 잘못 표기하는 미래 시각 보정!
+                    if cc == "KR" and pub_dt <= now_utc + timedelta(hours=10):
+                        pub_dt = pub_dt - timedelta(hours=9)
+                    else:
+                        pub_dt = now_utc
                 if pub_dt and pub_dt < cutoff_72h:
                     continue
                 pub_iso = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""

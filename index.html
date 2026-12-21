@@ -8800,6 +8800,7 @@
                                 sameLang,
                                 wasTranslated,
                                 descUntranslated,
+                                isHotspot: Boolean(row.isHotspot),
                                 isRetrospective: isRetrospectiveArticle({ title: origTitle, description: origDesc }),
                                 isRss: true,
                                 link: row.link || '',
@@ -9465,7 +9466,7 @@
                     if (art.isRetrospective || isDateOnly || ageHours > 18) olderList.push({ art, idx, ts });
                     else freshList.push({ art, idx, ts });
                 });
-                freshList.sort((a, b) => b.ts - a.ts);
+                freshList.sort((a, b) => (b.art.isHotspot ? 1 : 0) - (a.art.isHotspot ? 1 : 0) || (b.ts - a.ts));
                 olderList.sort((a, b) => b.ts - a.ts);
 
                 const newestAgeHoursAll = articles.length > 0 ? Math.min(...articles.map(a => formatArticleDateAndRelative(a.pubDate).ageHours)) : 999;
