@@ -79,7 +79,7 @@
                     ja: { title: 'ソウルの公園で冬の渡り鳥観察教室が開催', summary: '漢江にやってきた冬の渡り鳥を双眼鏡で観察し、自然を守る方法を楽しく学びました。' }
                 },
                 {
-                    id: 'ke-kr-2', topic: 'science', source: '키즈 과학탐험 편집부', date: '2026-12-17',
+                    id: 'ke-kr-2', topic: 'science', source: '키즈 과학탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '한국 로봇 연구팀, 바닷속 쓰레기를 줍는 물고기 로봇 공개', summary: '물고기처럼 부드럽게 헤엄치며 바다 생태계를 지키는 친환경 로봇이 개발됐어요. 플라스틱을 모아 재활용하는 데 도움을 줄 예정이에요.' },
                     en: { title: 'Korean Robotics Team Unveils Fish-Shaped Ocean Cleanup Robot', summary: 'A gentle swimming robot helps collect plastic from coastal waters so it can be recycled to protect marine wildlife.' },
                     ja: { title: '韓国の研究チーム、海のゴミを集める魚型ロボットを公開', summary: '魚のように泳ぎながら海のプラスチックを集め、リサイクルを助けるロボットが紹介されました。' }
@@ -93,7 +93,7 @@
                     ja: { title: '北海道の湿原にタンチョウの親子が飛来', summary: '雪化粧した北海道の湿原に今年もタンチョウがやってきました。地域の人々が自然環境を守っています。' }
                 },
                 {
-                    id: 'ke-jp-2', topic: 'science', source: '키즈 과학탐험 편집부', date: '2026-12-17',
+                    id: 'ke-jp-2', topic: 'science', source: '키즈 과학탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '도쿄 어린이 과학관, 종이접기 원리로 접히는 우주 태양광 판 전시', summary: '일본의 전통 종이접기 기술이 우주 탐사선의 태양광 날개를 작게 접는 데 쓰인다는 재미있는 전시가 인기를 끌고 있어요.' },
                     en: { title: 'Tokyo Science Museum Shows Origami-Inspired Space Solar Panels', summary: 'A hands-on exhibit demonstrates how traditional paper folding helps spacecraft fold large solar wings tightly for launch.' },
                     ja: { title: '東京の科学館で折り紙の仕組みを使った宇宙太陽光パネルを展示', summary: '日本の伝統的な折り紙の技術が宇宙探査機のパネル収納に活かされていることを楽しく学べます。' }
@@ -107,7 +107,7 @@
                     ja: { title: '火星探査車パーサヴィアランス、珍しいしま模様の岩を発見', summary: 'NASAの探査車が火星で太古の水の痕跡を探る手がかりとなる岩を撮影しました。' }
                 },
                 {
-                    id: 'ke-us-2', topic: 'culture', source: 'TIME for Kids (키즈 요약)', date: '2026-12-17',
+                    id: 'ke-us-2', topic: 'culture', source: 'TIME for Kids (키즈 요약)', date: KIDS_REVIEW_DATE,
                     ko: { title: '세계 여러 나라 인형극이 한자리에 모이는 어린이 인형 박물관', summary: '손인형과 줄인형을 직접 만들어 보고 세계 각국의 옛이야기를 무대로 꾸며 볼 수 있는 즐거운 어린이 박물관이 소개되었어요.' },
                     en: { title: 'A Place for Puppets: Children’s Museum Celebrates World Storytelling', summary: 'Young visitors craft puppets and explore classic folktales from around the world in interactive workshops.' },
                     ja: { title: '世界の人形劇が集まる子ども向け人形博物館', summary: '手づくり人形で世界中の昔話を表現できる楽しい体験型博物館が紹介されました。' }
@@ -121,7 +121,7 @@
                     ja: { title: 'オーストラリアでコアラのためのユーカリ1万本を植樹', summary: 'コアラやカンガルーが安心して暮らせる森を守るため、地元の子どもたちが植樹に参加しました。' }
                 },
                 {
-                    id: 'ke-au-2', topic: 'science', source: '키즈 해양탐험 편집부', date: '2026-12-17',
+                    id: 'ke-au-2', topic: 'science', source: '키즈 해양탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '호주 시드니 수족관, 아기 바다거북 바다로 돌려보내기 교실', summary: '다친 바다거북을 건강하게 돌본 뒤 맑은 바다로 안전하게 돌려보내며 해양 생태계 보호와 재활용의 중요성을 배웠어요.' },
                     en: { title: 'Sydney Aquarium Helps Rescued Baby Sea Turtles Return to the Ocean', summary: 'Kids learned how keeping beaches free of plastic helps sea turtles thrive in healthy ocean ecosystems.' },
                     ja: { title: 'シドニー水族館、保護した子ウミガメを海へ帰す体験教室', summary: '元気になったウミガメを海へ送り出し、海の自然を守る大切さを学びました。' }
@@ -135,7 +135,7 @@
                     ja: { title: 'ブラジル・アマゾンの森で色鮮やかな新種のチョウを発見', summary: '地球の豊かな自然が残るアマゾンで、科学者たちが新しい生き物の観察を続けています。' }
                 },
                 {
-                    id: 'ke-br-2', topic: 'sports', source: '키즈 스포츠탐험 편집부', date: '2026-12-17',
+                    id: 'ke-br-2', topic: 'sports', source: '키즈 스포츠탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '브라질 리우 해변, 어린이 축구·배구 우정 축제 열려', summary: '따뜻한 여름을 맞은 브라질 해변에서 동네 어린이들이 모여 함께 축구와 배구를 즐기며 협동심과 스포츠 정신을 키웠어요.' },
                     en: { title: 'Kids Soccer and Beach Sports Friendship Festival Opens in Rio', summary: 'Young players gathered on Rio beaches for friendly soccer games celebrating teamwork and fair play.' },
                     ja: { title: 'ブラジル・リオの海岸で子どもサッカー交流フェスティバル', summary: '地域の子どもたちが集まり、楽しく体を動かしながらチームワークを学びました。' }
@@ -149,7 +149,7 @@
                     ja: { title: 'ドイツの小学校、屋根の太陽光発電で教室の電気を自給', summary: '再生可能エネルギーを使って教室の電気をつくり、子どもたちが環境学習を行っています。' }
                 },
                 {
-                    id: 'ke-de-2', topic: 'culture', source: '키즈 문화탐험 편집부', date: '2026-12-17',
+                    id: 'ke-de-2', topic: 'culture', source: '키즈 문화탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '독일 베를린 자연사 박물관, 거대한 브라키오사우루스 공룡 탐험 교실', summary: '세계에서 가장 큰 공룡 화석이 전시된 박물관에서 어린이들이 공룡의 먹이와 발자국을 관찰하며 옛날 지구를 탐험했어요.' },
                     en: { title: 'Berlin Natural History Museum Hosts Giant Dinosaur Discovery Tour', summary: 'Young explorers studied giant dinosaur fossils and learned how paleontologists uncover ancient clues.' },
                     ja: { title: 'ドイツ・ベルリン自然史博物館で恐竜化石の子ども探検ツアー', summary: '巨大な恐竜骨格を間近で観察し、太古の生き物について楽しく学びました。' }
@@ -163,7 +163,7 @@
                     ja: { title: 'エジプト・カイロの博物館で子ども向けヒエログリフ体験が人気', summary: '古代エジプトの象形文字で自分の名前を書く楽しい文化体験が開かれています。' }
                 },
                 {
-                    id: 'ke-eg-2', topic: 'animals', source: '키즈 자연탐험 편집부', date: '2026-12-17',
+                    id: 'ke-eg-2', topic: 'animals', source: '키즈 자연탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '이집트 홍해 바닷속 산호초 정원, 알록달록 열대어 관찰 교실', summary: '투명한 홍해 바다에 사는 산호초와 물고기 친구들을 지키기 위해 어린이들이 해양 생태계 보호 그림책을 함께 만들었어요.' },
                     en: { title: 'Red Sea Coral Reef Classroom Teaches Kids About Ocean Wildlife', summary: 'Students explored colorful coral reef fish and learned how clean oceans protect marine habitats.' },
                     ja: { title: 'エジプト紅海のサンゴ礁を守る子ども海洋自然教室', summary: '色とりどりの魚が暮らすサンゴ礁の生態系を守る方法を図鑑づくりで学びました。' }
@@ -177,7 +177,7 @@
                     ja: { title: 'シンガポールの川沿い公園、カワウソ家族を守る案内板を設置', summary: 'きれいな川辺で暮らすカワウソを優しく見守るためのルールが公園に設置されました。' }
                 },
                 {
-                    id: 'ke-sg-2', topic: 'environment', source: '키즈 과학탐험 편집부', date: '2026-12-17',
+                    id: 'ke-sg-2', topic: 'environment', source: '키즈 과학탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '싱가포르 정원 도시, 옥상 텃밭에서 어린이들이 채소를 직접 길러요', summary: '높은 건물 옥상과 학교 마당에 친환경 텃밭을 만들어 빗물을 모으고 싱싱한 채소를 키우는 도시 농부 체험이 인기를 끌고 있어요.' },
                     en: { title: 'Singapore Kids Grow Fresh Vegetables in Rooftop School Gardens', summary: 'Students collect rainwater and grow herbs and greens in rooftop gardens to learn about sustainable cities.' },
                     ja: { title: 'シンガポールの小学校、屋上菜園で野菜づくりと環境学習', summary: '雨水を活用して屋上で野菜を育てるエコ体験が人気を集めています。' }
@@ -191,7 +191,7 @@
                     ja: { title: 'インドの子ども天文キャンプで月面探査車モデル作り大会', summary: '宇宙が大好きな子どもたちが月面探査車の模型を作り、望遠鏡で月を観察しました。' }
                 },
                 {
-                    id: 'ke-in-2', topic: 'animals', source: '키즈 자연탐험 편집부', date: '2026-12-17',
+                    id: 'ke-in-2', topic: 'animals', source: '키즈 자연탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '인도 숲속 보호구역, 멸종위기 벵골호랑이 서식지 지킴이 활동', summary: '인도의 국립공원에서 숲과 강을 깨끗이 가꾸어 호랑이와 공작새가 안전하게 살아가는 자연 생태계를 지키는 소식이 전해졌어요.' },
                     en: { title: 'India’s Wildlife Parks Celebrate Healthy Bengal Tiger Habitats', summary: 'Forest rangers and students work together to protect clean rivers and forests for tigers and peacocks.' },
                     ja: { title: 'インドの自然保護区でベンガルトラの森を守る環境活動', summary: 'トラやクジャクが安心して暮らせる森を守るため、地域全体で自然保護を進めています。' }
@@ -205,7 +205,7 @@
                     ja: { title: 'フランス・パリの図書館で冬休みの世界絵本フェスティバル開幕', summary: '世界中の絵本を読み合い、イラストを描く子ども向けフェスティバルが開かれました。' }
                 },
                 {
-                    id: 'ke-fr-2', topic: 'science', source: '키즈 과학탐험 편집부', date: '2026-12-17',
+                    id: 'ke-fr-2', topic: 'science', source: '키즈 과학탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '프랑스 툴루즈 우주 공원, 어린이 로켓 발사 원리 체험관 인기', summary: '실제 크기의 우주 로켓 모형 옆에서 별자리와 우주 탐사선의 작동 원리를 직접 실험해 보는 과학 체험이 열렸어요.' },
                     en: { title: 'Toulouse Space Park Invites Kids to Explore Rocket Science', summary: 'Hands-on exhibits let young visitors test how rockets launch and how satellites orbit Earth.' },
                     ja: { title: 'フランス・トゥールーズ宇宙テーマパークでロケット科学体験', summary: '実物大ロケット模型のそばで宇宙探査の仕組みを楽しく学べる体験が人気です。' }
@@ -219,7 +219,7 @@
                     ja: { title: 'ケニア・ナイロビ国立公園で子ども野生動物レンジャーが活動', summary: 'キリンやシマウマが暮らす国立公園で、子どもたちが自然保護について学びました。' }
                 },
                 {
-                    id: 'ke-ke-2', topic: 'sports', source: '키즈 스포츠탐험 편집부', date: '2026-12-17',
+                    id: 'ke-ke-2', topic: 'sports', source: '키즈 스포츠탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '케냐 고원 마을, 어린이 달리기·마라톤 꿈나무 교실 열려', summary: '세계적인 마라톤 선수들을 배출한 케냐의 고원 지역에서 어린이들이 바르게 달리는 자세와 건강한 생활 습관을 배웠어요.' },
                     en: { title: 'Kenyan Highland Towns Host Youth Running & Fitness Day', summary: 'Young runners practiced warm-ups and teamwork with local athletics coaches in Kenya’s famous Rift Valley.' },
                     ja: { title: 'ケニア高原の町で子どもランニング教室を開催', summary: '世界的なランナーを輩出するケニアで、子どもたちが走る楽しさと健康づくりを学びました。' }
@@ -233,7 +233,7 @@
                     ja: { title: '英国ウェールズ、川と海を守るプラスチック入りウェットティッシュ禁止を開始', summary: '海や川の生き物を守るため、環境にやさしい素材への切り替えが始まりました。' }
                 },
                 {
-                    id: 'ke-gb-2', topic: 'culture', source: '키즈 문화탐험 편집부', date: '2026-12-17',
+                    id: 'ke-gb-2', topic: 'culture', source: '키즈 문화탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '영국 런던 과학박물관, 어린이 발명가 상자 만들기 워크숍', summary: '종이와 재활용 재료로 움직이는 풍차와 작은 로봇 팔을 직접 만들어 보는 주말 발명 교실에 많은 가족이 참여했어요.' },
                     en: { title: 'London Science Museum Opens Weekend Young Inventors Workshop', summary: 'Kids used recycled craft supplies to build working windmills and simple mechanical grabbers.' },
                     ja: { title: 'ロンドン科学博物館で子ども発明家ワークショップ開催', summary: 'リサイクル素材で風車やロボットハンドを作る楽しい科学工作が行われました。' }
@@ -247,7 +247,7 @@
                     ja: { title: '中国・四川省の竹林保護区で赤ちゃんパンダがすくすく成長', summary: '豊かな竹林を守りながら、ジャイアントパンダの生態系保全が進められています。' }
                 },
                 {
-                    id: 'ke-cn-2', topic: 'science', source: '키즈 과학탐험 편집부', date: '2026-12-17',
+                    id: 'ke-cn-2', topic: 'science', source: '키즈 과학탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '중국 어린이 천문 과학관, 달과 별자리 모형 만들기 체험', summary: '천체 망원경으로 밤하늘을 관측하고 행성이 태양 주위를 도는 원리를 모형으로 배우는 어린이 우주 교실이 열렸어요.' },
                     en: { title: 'Young Stargazers Explore Planets and Constellations at Space Museum', summary: 'Children built solar system models and learned how planets orbit the Sun in interactive planetarium classes.' },
                     ja: { title: '中国の子ども天文科学館で惑星モデルづくりと星空観察会', summary: '望遠鏡で夜空を観察し、太陽系のしくみを楽しく学ぶ教室が開かれました。' }
@@ -261,7 +261,7 @@
                     ja: { title: 'カナダの森で湿地を守るビーバーの巣づくり観察教室', summary: 'ビーバーがつくる池が魚や鳥の大切なすみかになる自然のしくみを学びました。' }
                 },
                 {
-                    id: 'ke-ca-2', topic: 'science', source: '키즈 과학탐험 편집부', date: '2026-12-17',
+                    id: 'ke-ca-2', topic: 'science', source: '키즈 과학탐험 편집부', date: KIDS_REVIEW_DATE,
                     ko: { title: '캐나다 북부 밤하늘에 펼쳐진 초록빛 오로라, 어떻게 생길까요?', summary: '태양에서 날아온 작은 입자들이 지구 대기와 만나 아름다운 초록빛 커튼을 만드는 오로라의 과학 원리를 쉽게 알아봐요.' },
                     en: { title: 'How Northern Lights Paint Green Ribbons Across Canada’s Night Sky', summary: 'Kids discovered how tiny solar particles meet Earth’s atmosphere to create glowing aurora colors.' },
                     ja: { title: 'カナダ北部の夜空に輝く緑のオーロラ、そのふしぎな仕組み', summary: '太陽からの粒子が地球の大気と出会って光るオーロラの科学をやさしく紹介します。' }
@@ -305,7 +305,7 @@
                     ja: { title: 'NASA探査車パーサヴィアランス、火星ジェゼロ・クレーターで特殊な岩石を分析', summary: '数十億年前の火星の水環境と鉱物形成を探る重要なデータが得られました。' }
                 },
                 {
-                    id: 'km-us-2', topic: 'environment', source: '청소년 지구환경 리포트', date: '2026-12-17',
+                    id: 'km-us-2', topic: 'environment', source: '청소년 지구환경 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '미국 국립공원 연구팀, 인공지능 음향 센서로 야생 조류 이동 경로 추적', summary: '숲 곳곳에 설치한 친환경 음향 센서와 인공지능 분석을 활용해 철새 이동 시기와 생물다양성 변화를 정밀 관측하고 있습니다.' },
                     en: { title: 'U.S. Park Scientists Use AI Sound Sensors to Map Migratory Birds', summary: 'Eco-acoustic networks record seasonal bird calls to monitor biodiversity across national forests.' },
                     ja: { title: '米国立公園の研究チーム、AI音響センサーで渡り鳥の移動経路を解析', summary: '森に設置した音響センサーで野鳥の生態と生物多様性の変化を追跡しています。' }
@@ -319,7 +319,7 @@
                     ja: { title: 'オーストラリアの海洋学者、グレートバリアリーフのサンゴ再生計画を拡大', summary: 'ユネスコ世界自然遺産の生態系を守るため、高温に強いサンゴの育成研究が進んでいます。' }
                 },
                 {
-                    id: 'km-au-2', topic: 'science', source: '청소년 우주·과학 리포트', date: '2026-12-17',
+                    id: 'km-au-2', topic: 'science', source: '청소년 우주·과학 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '호주 서부 사막 전파망원경 기지, 먼 은하의 전파 신호 관측 확대', summary: '전파 간섭이 적은 호주 내륙 사막에서 국제 천문학자들이 차세대 전파망원경 배열로 초기 우주의 별 탄생 과정을 연구하고 있습니다.' },
                     en: { title: 'Outback Radio Telescopes in Australia Map Signals from Distant Galaxies', summary: 'Quiet desert skies allow international astronomers to study how early stars and galaxies formed.' },
                     ja: { title: 'オーストラリア砂漠の電波望遠鏡群、遠方銀河の信号観測を拡大', summary: '電波干渉の少ない内陸部で初期宇宙の星形成を探る国際観測が進んでいます。' }
@@ -333,7 +333,7 @@
                     ja: { title: 'ブラジル、衛星データ活用でアマゾンの生物多様性保全を強化', summary: '人工衛星と現地研究チームの連携により、熱帯雨林の持続可能な保護が進んでいます。' }
                 },
                 {
-                    id: 'km-br-2', topic: 'science', source: '청소년 과학·에너지 리포트', date: '2026-12-17',
+                    id: 'km-br-2', topic: 'science', source: '청소년 과학·에너지 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '브라질 대학 연구팀, 사탕수수 부산물로 친환경 생분해 포장재 개발', summary: '농업 부산물을 재활용해 자연에서 빠르게 분해되는 바이오 플라스틱 소재를 만드는 지속가능한 자원 순환 연구가 성과를 내고 있습니다.' },
                     en: { title: 'Brazilian Scientists Turn Sugarcane Fiber into Biodegradable Packaging', summary: 'University researchers created compostable plant-fiber materials to reduce single-use plastic waste.' },
                     ja: { title: 'ブラジルの研究チーム、サトウキビ繊維から生分解性包装材を開発', summary: '農業副産物を活用したプラスチック代替素材の研究が持続可能な社会づくりに貢献しています。' }
@@ -347,7 +347,7 @@
                     ja: { title: 'ドイツの中高生科学コンテスト、風力・太陽光の再生可能エネルギー模型を発表', summary: '脱炭素社会の実現に向けた若い世代のエネルギー研究が注目を集めています。' }
                 },
                 {
-                    id: 'km-de-2', topic: 'culture', source: '청소년 문화탐구 리포트', date: '2026-12-17',
+                    id: 'km-de-2', topic: 'culture', source: '청소년 문화탐구 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '독일 바우하우스 건축 유산, 친환경 목조 학교 설계로 현대적 재해석', summary: '기능과 아름다움을 조화시킨 독일 현대 건축 전통이 오늘날 에너지 효율이 높은 지속가능한 학교 건물 디자인으로 이어지고 있습니다.' },
                     en: { title: 'Germany’s Bauhaus Design Legacy Inspires Eco-Friendly Timber Schools', summary: 'Architects combine classic functional design with low-carbon timber construction for modern classrooms.' },
                     ja: { title: 'ドイツ・バウハウスの建築理念、環境にやさしい木造校舎設計へ継承', summary: '機能美と省エネルギーを両立した持続可能な学校建築が注目を集めています。' }
@@ -361,7 +361,7 @@
                     ja: { title: '大エジプト博物館、3Dデジタル技術で古代ナイル文明の文化遺産を保存・公開', summary: '非破壊スキャン技術を活用し、世界の学生が学べるデジタル展示が広がっています。' }
                 },
                 {
-                    id: 'km-eg-2', topic: 'environment', source: '청소년 에너지·과학 리포트', date: '2026-12-17',
+                    id: 'km-eg-2', topic: 'environment', source: '청소년 에너지·과학 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '이집트 벤반 태양광 단지, 사막 햇빛으로 청정 재생에너지 생산 선도', summary: '아스완 인근 사막의 풍부한 일조량을 활용해 수백만 가구에 전력을 공급하는 초대형 태양광 발전 단지가 탄소중립 모델로 주목받고 있습니다.' },
                     en: { title: 'Egypt’s Benban Solar Park Turns Desert Sunlight into Clean Power', summary: 'One of Africa’s largest renewable solar complexes supplies clean electricity while supporting climate education.' },
                     ja: { title: 'エジプト・ベンバン太陽光発電所、砂漠の日射で大規模な再生可能エネルギーを供給', summary: 'アフリカ最大級の太陽光発電施設が脱炭素とクリーン電力のモデルとなっています。' }
@@ -375,7 +375,7 @@
                     ja: { title: 'シンガポールの10代開発者、国内700以上のジムを案内するアプリを制作', summary: '身近なスポーツ習慣を応援するため、地域の運動施設情報をまとめたアプリが話題です。' }
                 },
                 {
-                    id: 'km-sg-2', topic: 'environment', source: '청소년 환경·도시 리포트', date: '2026-12-17',
+                    id: 'km-sg-2', topic: 'environment', source: '청소년 환경·도시 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '싱가포르 수직 정원 건축, 도심 열섬 현상 낮추는 친환경 생태 도시 실험', summary: '건물 외벽에 열대 식물을 심어 실내 온도를 낮추고 도시 생물다양성을 높이는 싱가포르의 지속가능한 건축 기법이 세계 도시들의 관심을 모으고 있습니다.' },
                     en: { title: 'Singapore’s Vertical Forest Buildings Cool Urban Streets Naturally', summary: 'Plant-covered facades lower building temperatures and create green corridors for urban birds and pollinators.' },
                     ja: { title: 'シンガポールの垂直庭園建築、都市の暑さを和らげる環境デザイン', summary: '建物壁面の緑化によって省エネと都市の生物多様性向上を両立する取り組みが広がっています。' }
@@ -389,7 +389,7 @@
                     ja: { title: 'インド宇宙研究機関(ISRO)、学生参加型の超小型衛星教育プログラムを拡大', summary: '気象や環境を観測する小型衛星を学生自身が設計する科学教育が広がっています。' }
                 },
                 {
-                    id: 'km-in-2', topic: 'environment', source: '청소년 지구환경 리포트', date: '2026-12-17',
+                    id: 'km-in-2', topic: 'environment', source: '청소년 지구환경 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '인도 라자스탄 지역, 전통 빗물 저장 시설 복원으로 지속가능한 수자원 관리', summary: '수백 년 된 전통 계단식 우물과 현대 수문학 기술을 결합해 건조 기후에서 빗물을 효율적으로 저장·활용하는 생태 프로젝트가 확산되고 있습니다.' },
                     en: { title: 'Indian Communities Restore Historic Stepwells for Rainwater Conservation', summary: 'Blending traditional architecture with modern hydrology helps arid towns store monsoon rainwater sustainably.' },
                     ja: { title: 'インドの伝統的階段井戸を再生、雨水を活かす持続可能な水管理', summary: '歴史的な知恵と現代科学を組み合わせ、乾燥地域の水資源を守る取り組みが進んでいます。' }
@@ -403,7 +403,7 @@
                     ja: { title: 'フランス・パリ、学校周辺の緑化と自転車網整備で環境都市づくりを推進', summary: '都市の緑地拡大と安全な通学路づくりを通じて持続可能な街づくりが進んでいます。' }
                 },
                 {
-                    id: 'km-fr-2', topic: 'science', source: '청소년 과학탐구 리포트', date: '2026-12-17',
+                    id: 'km-fr-2', topic: 'science', source: '청소년 과학탐구 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '프랑스 해양연구소, 심해 생물다양성 관측하는 저소음 무인 탐사정 공개', summary: '빛이 닿지 않는 심해 생태계를 교란하지 않고 산호와 희귀 해양 생물을 고해상도로 촬영하는 친환경 해양 탐사 기술이 소개되었습니다.' },
                     en: { title: 'French Oceanographers Unveil Quiet Deep-Sea Explorer Vehicle', summary: 'Low-noise underwater drones allow scientists to study fragile deep-ocean ecosystems without disturbing wildlife.' },
                     ja: { title: 'フランスの海洋研究所、深海の生物多様性を静かに観測する無人探査機を公開', summary: '深海生物への影響を抑えながら高精細に生態を観察する新技術が注目されています。' }
@@ -417,7 +417,7 @@
                     ja: { title: 'ケニア、地熱・風力など再生可能エネルギーで電力の8割超を供給', summary: '大地溝帯の地熱資源を活かした脱炭素の取り組みがアフリカ各地から注目されています。' }
                 },
                 {
-                    id: 'km-ke-2', topic: 'science', source: '청소년 과학·환경 리포트', date: '2026-12-17',
+                    id: 'km-ke-2', topic: 'science', source: '청소년 과학·환경 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '케냐 야생동물 보호 연구진, 인공지능 카메라로 사바나 생물다양성 모니터링', summary: '태양광으로 작동하는 야생 카메라와 인공지능 영상 판독 기술로 코끼리와 기린의 이동 경로를 분석해 생태 통로를 안전하게 보호하고 있습니다.' },
                     en: { title: 'Kenyan Conservationists Track Savanna Wildlife with Solar AI Cameras', summary: 'Solar-powered sensors help biologists map elephant and giraffe migration corridors to protect ecosystems.' },
                     ja: { title: 'ケニアの保護研究チーム、太陽光AIカメラでサバンナの野生動物を観測', summary: 'ゾウやキリンの移動経路を解析し、安全な生態回廊を守る取り組みが広がっています。' }
@@ -431,7 +431,7 @@
                     ja: { title: '英国ウェールズ、マイクロプラスチック削減へプラスチック製ウェットティッシュを禁止', summary: '河川や海洋の生物多様性を守る環境政策として英国初の規制が始まりました。' }
                 },
                 {
-                    id: 'km-gb-2', topic: 'science', source: '청소년 과학·에너지 리포트', date: '2026-12-17',
+                    id: 'km-gb-2', topic: 'science', source: '청소년 과학·에너지 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '영국 북해 해상풍력 발전, 해저 생태계와 공존하는 인공 어초 연구 확대', summary: '대규모 해상풍력 터빈 기초 구조물 주변에 해양 생물이 서식할 수 있는 친환경 인공 어초를 조성해 재생에너지와 생태계 보전을 함께 추진하고 있습니다.' },
                     en: { title: 'UK Offshore Wind Farms Test Eco-Reefs to Boost Marine Biodiversity', summary: 'Engineers and marine biologists design turbine bases that double as shelters for North Sea fish and crustaceans.' },
                     ja: { title: '英国の洋上風力発電所、海の生態系を育む人工魚礁との共生研究を拡大', summary: '再生可能エネルギーの発電と海洋生物多様性の保全を両立させる新設計が注目されています。' }
@@ -445,7 +445,7 @@
                     ja: { title: '中国西部の砂漠太陽光発電、パネル下の緑化で砂漠化防止と再エネを両立', summary: 'パネルの日陰を活かして植物を育て、生態系回復とクリーン電力生産を組み合わせる研究が進んでいます。' }
                 },
                 {
-                    id: 'km-cn-2', topic: 'science', source: '청소년 과학탐구 리포트', date: '2026-12-17',
+                    id: 'km-cn-2', topic: 'science', source: '청소년 과학탐구 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '중국 천문학계, 세계 최대 단일 구경 전파망원경 FAST로 펄서 관측 기록 경신', summary: '구이저우성 자연 분지에 설치된 초대형 전파망원경이 우주의 중성자별 신호를 정밀 관측하며 국제 천체물리학 연구 데이터를 공유하고 있습니다.' },
                     en: { title: 'China’s Giant FAST Radio Telescope Expands Deep-Space Pulsar Catalog', summary: 'Astronomers use the massive dish in Guizhou to detect distant pulsars and share findings globally.' },
                     ja: { title: '中国の巨大電波望遠鏡FAST、遠方パルサーの観測データ記録を更新', summary: '貴州省の自然地形を活かした望遠鏡が宇宙の中性子星研究に大きく貢献しています。' }
@@ -459,7 +459,7 @@
                     ja: { title: 'カナダの海洋科学者、水中音響センサーとAIで北大西洋のクジラを保護', summary: 'リアルタイム検知によって絶滅危惧種のクジラが安全に回遊できる海を守っています。' }
                 },
                 {
-                    id: 'km-ca-2', topic: 'science', source: '청소년 우주·과학 리포트', date: '2026-12-17',
+                    id: 'km-ca-2', topic: 'science', source: '청소년 우주·과학 리포트', date: KIDS_REVIEW_DATE,
                     ko: { title: '캐나다 우주 로봇팔 ‘캐나다암3’, 차세대 달 궤도 정거장 임무 준비 박차', summary: '인공지능 자율 제어 기능을 갖춘 차세대 우주 로봇팔이 국제 달 탐사 정거장의 유지·보수와 과학 실험을 지원할 예정입니다.' },
                     en: { title: 'Canada’s Next-Generation Canadarm3 Prepares for Lunar Orbit Mission', summary: 'The AI-assisted robotic arm will inspect and service future international space stations orbiting the Moon.' },
                     ja: { title: 'カナダの次世代宇宙ロボットアーム「カナダアーム3」、月軌道基地任務へ準備加速', summary: 'AI自律制御を備えたロボットアームが国際的な月探査計画を支えます。' }
@@ -880,6 +880,7 @@
             out = out.replace(/독창성/g, '인저뉴이티');
         }
         if (/\bjezero\b/i.test(orig)) out = out.replace(/제제로/g, '예제로');
+        out = out.replace(/비밀언어/g, '비밀 언어');
         return fixKidsKoreanSpacing(out);
     }
 
@@ -1020,17 +1021,37 @@
                     originType: 'curated',
                     originBadge: originLabels.curated[langKey] || originLabels.curated.en,
                     source: curatedSourceNames[t][langKey] || curatedSourceNames[t].en,
-                    date: item.date === '2026-12-18' ? KIDS_REVIEW_DATE : item.date,
+                    date: (item.date === '2026-12-18' || item.date === '2026-12-17') ? KIDS_REVIEW_DATE : item.date,
                     title: pack.title,
                     summary: simp,
                     summaryHtml: annotateGlossaryHtml(simp, t),
                     verified: true
                 };
-            })
-            .filter(item => !keptTitles.some(prev => areKidsTitlesDuplicate(prev, item.title)));
+            });
 
-        results.push(...curated);
-        return results.slice(0, 3);
+        // 항목 8: 키즈 5선(초등 #1 미국 등)에 등록된 대표 큐레이션 기사는 패널 첫 번째(1번)에 고정 배치!
+        const top5Entry = (KIDS_WORLD_TOP5[t] || []).find(item => item.code === cc && item.articleId && !reported.has(item.articleId));
+        const pinnedIdx = top5Entry ? curated.findIndex(c => c.id === top5Entry.articleId) : -1;
+        const ordered = [];
+        const usedTitles = [];
+        if (pinnedIdx >= 0) {
+            const pinnedItem = curated.splice(pinnedIdx, 1)[0];
+            ordered.push(pinnedItem);
+            usedTitles.push(pinnedItem.title);
+        }
+        for (const r of results) {
+            if (ordered.length >= 3) break;
+            if (usedTitles.some(prev => areKidsTitlesDuplicate(prev, r.title))) continue;
+            ordered.push(r);
+            usedTitles.push(r.title);
+        }
+        for (const c of curated) {
+            if (ordered.length >= 3) break;
+            if (usedTitles.some(prev => areKidsTitlesDuplicate(prev, c.title))) continue;
+            ordered.push(c);
+            usedTitles.push(c.title);
+        }
+        return ordered.slice(0, 3);
     }
 
     function getKidsTop5(tier, targetLang) {

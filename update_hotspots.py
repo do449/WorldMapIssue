@@ -12,7 +12,29 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import requests
 
-GLOSSARY_VERSION = "2026-12-21-v1"
+GLOSSARY_VERSION = "2026-12-21-v2"
+
+# 전 국가 표준 UTC 오프셋(시간): 일부 현지 RSS가 현지 시각을 UTC(+0000/Z)로 잘못 표기하는 미래 시각 자동 보정용
+COUNTRY_UTC_OFFSETS = {
+    "KR": 9.0, "JP": 9.0, "CN": 8.0, "SG": 8.0, "ID": 7.0,
+    "IN": 5.5, "TR": 3.0, "SA": 3.0, "RU": 3.0, "KE": 3.0,
+    "ZA": 2.0, "EG": 2.0, "UA": 2.0, "DE": 1.0, "FR": 1.0,
+    "IT": 1.0, "ES": 1.0, "AU": 11.0, "NZ": 13.0,
+}
+
+def normalize_future_pubdate(pub_dt, cc, now_utc):
+    """생성 시각(now_utc)보다 미래인 기사 시각을 전 국가 공통으로 보정/차단."""
+    if not pub_dt:
+        return None
+    if pub_dt <= now_utc + timedelta(minutes=2):
+        return pub_dt
+    offset_h = COUNTRY_UTC_OFFSETS.get(str(cc or "").upper(), 0.0)
+    if offset_h > 0:
+        adjusted = pub_dt - timedelta(hours=offset_h)
+        if adjusted <= now_utc + timedelta(minutes=2):
+            return adjusted
+    # 오프셋 보정 후에도 미래이면 생성 시각을 넘지 않도록 안전 보정
+    return now_utc - timedelta(minutes=5)
 DEFAULT_GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 TRANSLATION_GLOSSARY_PROMPT = """당신은 글로벌 국제뉴스 전문 한국어 번역가입니다.
@@ -349,6 +371,22 @@ def post_process_ko(translated, orig, country_code=""):
     out = re.sub(r"거친\s*침목", "노숙인", out)
     out = re.sub(r"빨간귀\s*미끄럼거북", "붉은귀거북", out)
     out = re.sub(r"5[·.]15\s*일가족", "5인 일가족", out)
+    # 항목 4 (2026-12-21-r3): 일본·프랑스·호주·튀르키예 오역·한자 미번역·국명 통일
+    out = re.sub(r"상수\s*삭감", "의원 정수 삭감", out)
+    out = re.sub(r"백조\s*위원회", "의회 조사위원회(백조위원회)", out)
+    out = re.sub(r"텔레\s*아침", "TV 아사히", out)
+    if re.search(r"엘리베이터|ascenseur|elevator", orig_l + " " + out):
+        out = re.sub(r"항공기\s*문", "엘리베이터 문", out)
+    out = re.sub(r"즉석\s*선거", "조기 총선", out)
+    out = re.sub(r"비밀언어", "비밀 언어", out)
+    out = out.replace("藏内勇夫前", "구라우치 이사오 전").replace("藏内前", "구라우치 전")
+    out = re.sub(r"([가-힣A-Za-z])\s*前(?=\s*(?:의장|총리|대통령|장관|의원|지사|대표|시장))", r"\1 전", out)
+    out = out.replace("議員", "의원").replace("知事", "지사").replace("首相", "총리").replace("議長", "의장")
+    # 튀르키예 국명 표기 일원화 (투르키예/터키/Türkiye -> 튀르키예)
+    out = re.sub(r"투르키예|T[üu]rkiye", "튀르키예", out, flags=re.I)
+    out = re.sub(r"터키\s*리라", "튀르키예 리라", out)
+    out = re.sub(r"터키\s*키프로스", "북키프로스(튀르키예계)", out)
+    out = re.sub(r"(?<![가-힣])터키(?=(?:의|는|가|에|에서|를|을|와|과|정부|군|의회|대통령|외무|국방|경찰|경제|중앙은행|항공|해협|지진|내각|\s|$))", "튀르키예", out)
     # 항목 5 (2026-12-20-r7): 직역·미설명 관용 표현 교정
     if country_code == "GB" or re.search(r"\b(downing|starmer|king|lord|uk|britain|british|london)\b", orig_l):
         out = re.sub(r"(?<![A-Za-z0-9])No\.?\s*10(?![A-Za-z0-9])", "영국 총리실(다우닝가 10번지)", out)
@@ -587,6 +625,7 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     if not is_clean_hotspot_title(title, desc):
                         continue
                     pub_dt = parse_rss_pubdate(pub_el.text if pub_el is not None else "")
+                    pub_dt = normalize_future_pubdate(pub_dt, country_cfg.get("code", ""), now_utc)
                     if pub_dt and pub_dt < cutoff:
                         continue
                     score_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
@@ -615,10 +654,19 @@ def normalize_trans_key(text):
 
 
 def safe_clip_for_translation(text, max_len=300):
-    """문장·단어 중간 하드 슬라이스 방지 (Folha 'Leia mais (날짜)' 등 꼬리 제거 후 완전 문장/단어 경계 절단)."""
+    """문장·단어 중간 하드 슬라이스 방지 (Folha 'Leia mais (날짜)' 등 꼬리 제거 후 완전 문장/단어 경계 + '…' 통일)."""
     s = clean_text(text)
+    s = re.sub(r"\.{2,}", "…", s)
     s = re.sub(r"\s*(?:leia\s+mais|saiba\s+mais|read\s+more|continue\s+reading|weiterlesen|lire\s+la\s+suite|자세히\s*보기|더\s*읽기)(?:\s*\([^)]*\)?)?\s*$", "", s, flags=re.I).strip()
+    if not s:
+        return ""
     if len(s) <= max_len:
+        if s.endswith("…"):
+            body = s[:-1].rstrip(",;:-–—(\"'‘“ ").strip()
+            body = re.sub(r"\s+[A-Za-zÀ-ÖØ-öø-ÿ]$", "", body).strip()
+            if re.search(r"[.!?。]$", body):
+                return body
+            return (body + "…") if body else ""
         return s
     cut = s[:max_len]
     m_all = list(re.finditer(r"[.!?。](?=\s|$)", cut))
@@ -626,8 +674,13 @@ def safe_clip_for_translation(text, max_len=300):
         return cut[:m_all[-1].end()].strip()
     sp = cut.rfind(" ")
     if sp >= int(max_len * 0.45):
-        return cut[:sp].rstrip(",;:-–—(").strip() + "…"
-    return cut.strip() + "…"
+        body = cut[:sp].rstrip(",;:-–—(\"'‘“ ").strip()
+        body = re.sub(r"\s+[A-Za-zÀ-ÖØ-öø-ÿ]$", "", body).strip()
+        return (body + "…") if body else ""
+    punc_idx = max(cut.rfind("。"), cut.rfind("、"), cut.rfind("，"))
+    if punc_idx >= int(max_len * 0.45):
+        return cut[:punc_idx].strip() + "…"
+    return cut.rstrip(",;:-–—(\"'‘“ ").strip() + "…"
 
 
 def compute_source_hash(text, cc=""):
@@ -991,9 +1044,9 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
     hotspots_items = hotspots_items or []
     target_countries = [
         "US", "JP", "KR", "FR", "IN", "GB", "DE", "AU", "BR", "EG",
-        "SG", "CA", "CN", "RU", "ID", "TR", "MX", "IT", "SA", "ZA",
+        "SG", "CA", "CN", "RU", "ID", "TR", "MX", "IT", "SA", "ZA", "ES",
     ]
-    non_english_en_countries = {"FR", "DE", "BR", "JP", "KR", "EG", "ID", "RU", "MX", "IT"}
+    non_english_en_countries = {"FR", "DE", "BR", "JP", "KR", "EG", "ID", "RU", "MX", "IT", "ES"}
     scripts_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts.js")
     if not os.path.exists(scripts_path):
         return
@@ -1049,12 +1102,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
                 desc = clean_text(d_el.text if d_el is not None else "")
                 link = (l_el.text or l_el.attrib.get("href") or "").strip() if l_el is not None else ""
                 pub_dt = parse_rss_pubdate(p_el.text if p_el is not None else "")
-                if pub_dt and pub_dt > now_utc + timedelta(minutes=10):
-                    # 일부 한국 RSS(매일경제 등)가 KST 시각에 UTC 오프셋을 잘못 표기하는 미래 시각 보정!
-                    if cc == "KR" and pub_dt <= now_utc + timedelta(hours=10):
-                        pub_dt = pub_dt - timedelta(hours=9)
-                    else:
-                        pub_dt = now_utc
+                pub_dt = normalize_future_pubdate(pub_dt, cc, now_utc)
                 if pub_dt and pub_dt < cutoff_72h:
                     continue
                 pub_iso = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""
