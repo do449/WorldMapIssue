@@ -924,8 +924,7 @@
         const t = tier === 'middle' ? 'middle' : 'elem';
         if (liveRssCache[t]) return liveRssCache[t];
         const feeds = KIDS_WHITELIST_RSS[t] || [];
-        const all = [];
-        const seenTitles = [];
+        const rawPool = [];
         await Promise.all(feeds.map(async (feed) => {
             try {
                 const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
@@ -938,9 +937,7 @@
                     if (/^APOD\s*:/i.test(cleanTitle)) continue; // 항목 9: NASA APOD 메뉴형 자동 인덱스 항목 제외
                     const cleanDesc = simplifySummaryText(it.description || it.content || '', t, cleanTitle);
                     if (!cleanTitle || cleanDesc.length < 24 || !isSafeForKidsTier(cleanTitle, cleanDesc, t)) continue;
-                    if (seenTitles.some(prev => areKidsTitlesDuplicate(prev, cleanTitle))) continue;
-                    seenTitles.push(cleanTitle);
-                    all.push({
+                    rawPool.push({
                         id: `rss-${t}-${feed.id}-${normalizeKidsTitle(cleanTitle).slice(0, 28)}`,
                         country: feed.country,
                         topic: feed.topic,
@@ -953,6 +950,15 @@
                 }
             } catch (e) {}
         }));
+        // 항목 9: 동시 응답 순서 변동 제거 — 정렬 후 중복 제거해 새로고침해도 100% 동일 순서 유지!
+        rawPool.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(a.id || '').localeCompare(String(b.id || '')));
+        const all = [];
+        const seenTitles = [];
+        for (const item of rawPool) {
+            if (seenTitles.some(prev => areKidsTitlesDuplicate(prev, item.rawTitle))) continue;
+            seenTitles.push(item.rawTitle);
+            all.push(item);
+        }
         liveRssCache[t] = all;
         return all;
     }
@@ -1001,6 +1007,7 @@
                 originBadge: originLabels.live_rss[langKey] || originLabels.live_rss.en,
                 source: it.source,
                 date: it.date,
+                dateKind: 'rss_pub',
                 title,
                 summary: simp,
                 summaryHtml: annotateGlossaryHtml(simp, t),
@@ -1022,6 +1029,7 @@
                     originBadge: originLabels.curated[langKey] || originLabels.curated.en,
                     source: curatedSourceNames[t][langKey] || curatedSourceNames[t].en,
                     date: (item.date === '2026-12-18' || item.date === '2026-12-17') ? KIDS_REVIEW_DATE : item.date,
+                    dateKind: 'curated_review',
                     title: pack.title,
                     summary: simp,
                     summaryHtml: annotateGlossaryHtml(simp, t),

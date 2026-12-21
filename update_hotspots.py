@@ -12,7 +12,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import requests
 
-GLOSSARY_VERSION = "2026-12-21-v2"
+GLOSSARY_VERSION = "2026-12-21-v3"
 
 # 전 국가 표준 UTC 오프셋(시간): 일부 현지 RSS가 현지 시각을 UTC(+0000/Z)로 잘못 표기하는 미래 시각 자동 보정용
 COUNTRY_UTC_OFFSETS = {
@@ -170,6 +170,33 @@ def clean_text(raw):
     return s
 
 
+TRIVIAL_HOTSPOT_REGEX = re.compile(
+    r"("
+    r"cake\s*show|케이크\s*쇼|flower\s*show|artistic\s+wonders|"
+    r"dog\s*bit|pit\s*bull|犬に手|ピットブル|かまれ|개에\s*손을|핏불|"
+    r"pet\s+adoption|recipe|food\s+festival|wedding|celebrity|horoscope|"
+    r"crossword|sudoku|quiz|best\s+restaurants|travel\s+tips|fashion\s+week|"
+    r"box\s+office|movie\s+review|water\s+price|prix\s+de\s+l['’]eau|"
+    r"hotel\s+occupancy|호텔\s*점유율|annual\s+pass|연간\s*패스"
+    r")",
+    re.IGNORECASE,
+)
+
+MAJOR_HOTSPOT_REGEX = re.compile(
+    r"("
+    r"government|president|prime\s*minister|parliament|congress|senate|court|"
+    r"economy|inflation|bank|rate|trade|tariff|summit|treaty|defense|military|"
+    r"climate|energy|election|budget|policy|crisis|disaster|quake|ai\b|"
+    r"semiconductor|nuclear|diplomacy|minister|"
+    r"국회|정부|대통령|경제|금리|외교|안보|법안|예산|선거|"
+    r"首相|政府|国会|経済|日銀|外交|防衛|法案|予算|"
+    r"gouvernement|macron|assemblée|économie|grève|europe|"
+    r"modi|rbi|supreme\s+court"
+    r")",
+    re.IGNORECASE,
+)
+
+
 def is_clean_hotspot_title(title, desc=""):
     t = clean_text(title)
     if len(t) < 16:
@@ -178,7 +205,7 @@ def is_clean_hotspot_title(title, desc=""):
     if re.search(r"(?:の結果は|[はがをのにでとへも]|…|\.{3}|결과는|향방은)\s*$", t):
         return False
     combined = f"{t} {clean_text(desc)[:200]}"
-    if PROMO_TITLE_REGEX.search(combined):
+    if PROMO_TITLE_REGEX.search(combined) or TRIVIAL_HOTSPOT_REGEX.search(combined):
         return False
     return True
 
@@ -373,15 +400,39 @@ def post_process_ko(translated, orig, country_code=""):
     out = re.sub(r"5[·.]15\s*일가족", "5인 일가족", out)
     # 항목 4 (2026-12-21-r3): 일본·프랑스·호주·튀르키예 오역·한자 미번역·국명 통일
     out = re.sub(r"상수\s*삭감", "의원 정수 삭감", out)
-    out = re.sub(r"백조\s*위원회", "의회 조사위원회(백조위원회)", out)
+    out = re.sub(r"의회\s*조사위원회\s*\(\s*의회\s*조사위원회\s*\(\s*백조\s*위원회\s*\)\s*\)", "의회 조사위원회(백조위원회)", out)
+    out = re.sub(r"(?<!의회 조사위원회\()백조\s*위원회", "의회 조사위원회(백조위원회)", out)
     out = re.sub(r"텔레\s*아침", "TV 아사히", out)
     if re.search(r"엘리베이터|ascenseur|elevator", orig_l + " " + out):
         out = re.sub(r"항공기\s*문", "엘리베이터 문", out)
+    if re.search(r"type\s*004|항공모함|슈퍼캐리어|carrier|catapult|전자기", orig_l + " " + out):
+        out = re.sub(r"전자기\s*투석기", "전자기 사출기(캐터펄트)", out)
+        out = re.sub(r"(?<!전자기\s)(?<!전자기)투석기", "사출기(캐터펄트)", out)
+    if re.search(r"palace|charles|king|burnham|브리핑|왕실", orig_l + " " + out):
+        out = re.sub(r"반\s*궁전", "반(反)왕실", out)
+    if country_code == "GB" or re.search(r"no\.?\s*10|downing|starmer|lords", orig_l + " " + out):
+        out = re.sub(r"10번\s*의원", "영국 총리실(다우닝가 10번지)", out)
+    if re.search(r"rough\s*sleeper|homeless|노숙", orig_l + " " + out):
+        out = re.sub(r"수면\s*장애자", "노숙인", out)
+    if re.search(r"midterm|g\.?o\.?p|트럼프|trump|선거|공화당|민주당", orig_l + " " + out):
+        out = re.sub(r"중기\s*손실", "중간선거 손실", out)
+    if re.search(r"지진|quake|tremor|\bvan\b", orig_l + " " + out):
+        out = re.sub(r"밴을\s*덮쳤", "반(Van) 지역을 덮쳤", out)
     out = re.sub(r"즉석\s*선거", "조기 총선", out)
     out = re.sub(r"비밀언어", "비밀 언어", out)
     out = out.replace("藏内勇夫前", "구라우치 이사오 전").replace("藏内前", "구라우치 전")
     out = re.sub(r"([가-힣A-Za-z])\s*前(?=\s*(?:의장|총리|대통령|장관|의원|지사|대표|시장))", r"\1 전", out)
     out = out.replace("議員", "의원").replace("知事", "지사").replace("首相", "총리").replace("議長", "의장")
+    if re.search(r"[가-힣]", out):
+        for hj, hg in (
+            ("崔", "최"), ("金", "김"), ("李", "이"), ("朴", "박"),
+            ("尹", "윤"), ("文", "문"), ("韓", "한"), ("鄭", "정"),
+            ("安", "안"), ("洪", "홍"), ("吳", "오"), ("趙", "조"),
+            ("美", "미"), ("中", "중"), ("日", "일"), ("北", "북"),
+            ("英", "영"), ("獨", "독"), ("佛", "불"), ("露", "러"),
+            ("與", "여"), ("野", "야"), ("靑", "청"), ("黨", "당"), ("曺", "조"),
+        ):
+            out = out.replace(hj, hg)
     # 튀르키예 국명 표기 일원화 (투르키예/터키/Türkiye -> 튀르키예, 인명 Ahmet Türk 보호)
     out = re.sub(r"투르키예|T[üu]rkiye", "튀르키예", out, flags=re.I)
     out = re.sub(r"터키\s*리라", "튀르키예 리라", out)
@@ -413,8 +464,9 @@ def post_process_ko(translated, orig, country_code=""):
 
 CC_TO_LANG = {
     "US": "en", "GB": "en", "AU": "en", "CA": "en", "SG": "en", "IN": "en", "KE": "en",
+    "NZ": "en", "TR": "en", "SA": "en", "ZA": "en",
     "JP": "ja", "KR": "ko", "FR": "fr", "DE": "de", "BR": "pt", "EG": "ar", "CN": "en",
-    "RU": "en", "ID": "id", "ES": "es", "IT": "it",
+    "RU": "en", "ID": "id", "ES": "es", "MX": "es", "AR": "es", "IT": "it",
 }
 
 TRANSLATE_METRICS = {
@@ -629,22 +681,31 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     pub_dt = normalize_future_pubdate(pub_dt, country_cfg.get("code", ""), now_utc)
                     if pub_dt and pub_dt < cutoff:
                         continue
-                    score_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
-                    if best is None or score_ts > best["ts"]:
+                    raw_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
+                    age_hours = max(0.0, (now_utc.timestamp() - raw_ts) / 3600.0)
+                    recency_score = max(0.0, 40.0 * (1.0 - min(age_hours, 24.0) / 24.0))
+                    has_rich_desc = bool(desc and len(desc) >= 25 and desc.lower() != title.lower())
+                    desc_score = 25.0 if has_rich_desc else 0.0
+                    major_score = 30.0 if MAJOR_HOTSPOT_REGEX.search(f"{title} {desc[:200]}") else 0.0
+                    total_score = recency_score + desc_score + major_score
+                    if best is None or total_score > best["score"] or (total_score == best["score"] and raw_ts > best["ts"]):
                         best = {
                             "title": title,
                             "desc": safe_clip_for_translation(desc, 260) if desc and desc.lower() != title.lower() else "",
                             "link": link,
                             "source": clean_source,
-                            "ts": score_ts,
+                            "ts": raw_ts,
+                            "score": total_score,
                             "pubDate": pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else "",
                         }
-                if best is not None:
+                if best is not None and best.get("score", 0) >= 55.0:
                     break
             except Exception as e:
                 print(f"[{country_cfg['code']}] RSS error (attempt {attempt + 1}) on {feed_url}: {e}")
-        if best is not None:
+        if best is not None and best.get("score", 0) >= 55.0:
             break
+    if best:
+        best.pop("score", None)
     return best
 
 
@@ -654,34 +715,91 @@ def normalize_trans_key(text):
     return s[:72]
 
 
-def safe_clip_for_translation(text, max_len=300):
-    """문장·단어 중간 하드 슬라이스 방지 (Folha 'Leia mais (날짜)' 등 꼬리 제거 후 완전 문장/단어 경계 + '…' 통일)."""
+def _strip_dangling_clip_artifacts(body):
+    c = str(body or "").strip()
+    # Unmatched opening quotes / brackets near the end
+    for op, cl in (("(", ")"), ("[", "]"), ("「", "」"), ("『", "』"), ("“", "”"), ("‘", "’")):
+        if c.count(op) > c.count(cl):
+            idx = c.rfind(op)
+            if idx >= int(len(c) * 0.45):
+                c = c[:idx].strip()
+    if c.count('"') % 2 == 1:
+        idx = c.rfind('"')
+        if idx >= int(len(c) * 0.45):
+            c = c[:idx].strip()
+    for _ in range(3):
+        c = re.sub(r"[,;:\-–—(\[{'" + r"‘“「『\s]+$", "", c)
+        c = re.sub(r"\s+[A-Za-zÀ-ÖØ-öø-ÿ]$", "", c)
+        c = re.sub(r"\s+(?:및|등|또|또는|와|과|의|을|를|은|는|이|가|에|에서|으로|로|and|or|for|of|to|in|the|a|an|with|by|from)$", "", c, flags=re.I)
+        c = re.sub(r"[,;:\-–—.…\s]+$", "", c).strip()
+    return c
+
+
+def safe_clip_for_translation(text, max_len=300, is_title=False):
+    """문장·단어 중간 하드 슬라이스 방지 (꼬리 잔재 제거 후 완전 문장/단어 경계 + '…' 통일)."""
     s = clean_text(text)
     s = re.sub(r"\.{2,}", "…", s)
+    s = re.sub(r"\s*\+\+\+.*$", "", s)
+    s = re.sub(r"['’]{2}\s*$", "", s)
+    s = re.sub(r"\s*[―—-]\s*[가-힣\s]{2,24}에서\s*$", "", s)
+    s = re.sub(r"\s*라이브\s*블로그의\s*모든\s*개발\s*$", "", s)
     s = re.sub(r"\s*(?:leia\s+mais|saiba\s+mais|read\s+more|continue\s+reading|weiterlesen|lire\s+la\s+suite|자세히\s*보기|더\s*읽기)(?:\s*\([^)]*\)?)?\s*$", "", s, flags=re.I).strip()
     if not s:
         return ""
+    if is_title and len(s) <= max_len:
+        return s
+
+    ko_complete_rx = re.compile(r"(?:습니다|입니다|됩니다|합니다|있습니다|없습니다|했다|됐다|한다|된다|있다|없다|이다|였다|밝혔다|전했다|말했다|예정이다|것이다|전망이다|해요|돼요|ます|です|した)[)\"'”’」』]?$")
+
+    def _trim_complete_sentence(str_val, min_ratio):
+        matches = list(re.finditer(r"[.!?。](?=\s|$)", str_val))
+        for m in reversed(matches):
+            if m.end() < int(len(str_val) * min_ratio):
+                break
+            pref = str_val[max(0, m.start() - 8):m.start() + 1]
+            if re.search(r"\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|Sen|Rep|Gov|No|Inc|Ltd|vs|U\.S|U\.K)\.$", pref, re.I):
+                continue
+            return str_val[:m.end()].strip()
+        return ""
+
     if len(s) <= max_len:
         if s.endswith("…"):
-            body = s[:-1].rstrip(",;:-–—(\"'‘“ ").strip()
-            body = re.sub(r"\s+[A-Za-zÀ-ÖØ-öø-ÿ]$", "", body).strip()
+            body = _strip_dangling_clip_artifacts(s[:-1])
             if re.search(r"[.!?。]$", body):
                 return body
             return (body + "…") if body else ""
+        if re.search(r"[.!?。]$", s) or ko_complete_rx.search(s):
+            return s
+        if len(s) >= 16:
+            sent = _trim_complete_sentence(s, 0.40)
+            if sent:
+                return sent
+            sp = s.rfind(" ")
+            if sp >= int(len(s) * 0.40):
+                body = _strip_dangling_clip_artifacts(s[:sp])
+                return (body + "…") if body else ""
+            punc_idx = max(s.rfind("。"), s.rfind("、"), s.rfind("，"))
+            if punc_idx >= int(len(s) * 0.40):
+                body = _strip_dangling_clip_artifacts(s[:punc_idx])
+                return (body + "…") if body else ""
+            body = _strip_dangling_clip_artifacts(s)
+            return (body + "…") if body else ""
         return s
+
     cut = s[:max_len]
-    m_all = list(re.finditer(r"[.!?。](?=\s|$)", cut))
-    if m_all and m_all[-1].end() >= int(max_len * 0.45):
-        return cut[:m_all[-1].end()].strip()
+    sent = _trim_complete_sentence(cut, 0.40)
+    if sent:
+        return sent
     sp = cut.rfind(" ")
-    if sp >= int(max_len * 0.45):
-        body = cut[:sp].rstrip(",;:-–—(\"'‘“ ").strip()
-        body = re.sub(r"\s+[A-Za-zÀ-ÖØ-öø-ÿ]$", "", body).strip()
+    if sp >= int(max_len * 0.40):
+        body = _strip_dangling_clip_artifacts(cut[:sp])
         return (body + "…") if body else ""
     punc_idx = max(cut.rfind("。"), cut.rfind("、"), cut.rfind("，"))
-    if punc_idx >= int(max_len * 0.45):
-        return cut[:punc_idx].strip() + "…"
-    return cut.rstrip(",;:-–—(\"'‘“ ").strip() + "…"
+    if punc_idx >= int(max_len * 0.40):
+        body = _strip_dangling_clip_artifacts(cut[:punc_idx])
+        return (body + "…") if body else ""
+    body = _strip_dangling_clip_artifacts(cut)
+    return (body + "…") if body else ""
 
 
 def compute_source_hash(text, cc=""):
@@ -876,16 +994,17 @@ def batch_translate_ko(items_with_cc, existing_ko=None, existing_hashes=None, ex
     unique = []
     seen = set()
     for raw, cc in items_with_cc:
-        t = safe_clip_for_translation(raw, 300)
-        if not t or len(t) < 6:
+        t_clean = clean_text(raw)
+        if not t_clean or len(t_clean) < 6:
             continue
-        if cc == "KR" and len(re.findall(r"[\uac00-\ud7af]", t)) >= 3:
+        if cc == "KR" and len(re.findall(r"[\uac00-\ud7af]", t_clean)) >= 3:
             continue
-        k = normalize_trans_key(t)
+        k = normalize_trans_key(t_clean)
         if not k or k in seen:
             continue
         seen.add(k)
-        h = compute_source_hash(t, cc)
+        t = safe_clip_for_translation(t_clean, 300, is_title=True)
+        h = compute_source_hash(t_clean, cc)
         unique.append((t, cc, k, h))
 
     ko_map = {}
@@ -1045,9 +1164,9 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
     hotspots_items = hotspots_items or []
     target_countries = [
         "US", "JP", "KR", "FR", "IN", "GB", "DE", "AU", "BR", "EG",
-        "SG", "CA", "CN", "RU", "ID", "TR", "MX", "IT", "SA", "ZA", "ES",
+        "SG", "CA", "CN", "RU", "ID", "TR", "MX", "IT", "SA", "ZA", "ES", "NZ", "AR",
     ]
-    non_english_en_countries = {"FR", "DE", "BR", "JP", "KR", "EG", "ID", "RU", "MX", "IT", "ES"}
+    non_english_en_countries = {"FR", "DE", "BR", "JP", "KR", "EG", "ID", "RU", "MX", "IT", "ES", "AR"}
     scripts_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts.js")
     if not os.path.exists(scripts_path):
         return
@@ -1230,14 +1349,14 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
             hs_desc_ko = hs.get("descriptionKo") or (hs_desc if cc == "KR" else (ko_map.get(normalize_trans_key(hs_desc), "") if hs_desc else ""))
             hs_desc_en = hs.get("descriptionEn") or (en_map.get(normalize_trans_key(hs_desc), hs_desc) if hs_desc else "")
             if hs_desc_ko:
-                hs_desc_ko = safe_clip_for_translation(post_process_ko(hs_desc_ko, hs_desc, cc), 175)
+                hs_desc_ko = safe_clip_for_translation(post_process_ko(hs_desc_ko, hs_desc, cc), 96)
             rows.append({
                 "title": hs_orig,
                 "titleKo": post_process_ko(hs_ko, hs_orig, cc) if hs_ko else "",
                 "titleEn": hs_en,
                 "desc": hs_desc,
                 "descKo": hs_desc_ko,
-                "descEn": safe_clip_for_translation(hs_desc_en, 175) if hs_desc_en else "",
+                "descEn": safe_clip_for_translation(hs_desc_en, 96) if hs_desc_en else "",
                 "link": hs.get("link", ""),
                 "source": hs.get("source", cc),
                 "pubDate": hs.get("pubDate", ""),
@@ -1265,18 +1384,18 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
             t_ko = post_process_ko(orig_t, orig_t, cc) if (cc == "KR" and re.search(r"[\uac00-\ud7af]{2,}", orig_t)) else ko_map.get(nk, "")
             if t_ko and normalize_trans_key(t_ko) in seen_keys:
                 continue
-            t_en = orig_t if cc in ("US", "GB", "AU", "CA", "SG", "IN", "ZA", "SA", "TR") else en_map.get(nk, orig_t)
+            t_en = orig_t if cc in ("US", "GB", "AU", "CA", "SG", "IN", "ZA", "SA", "TR", "NZ") else en_map.get(nk, orig_t)
             d_ko = ""
             d_en = ""
             if orig_d:
                 if cc == "KR" and re.search(r"[\uac00-\ud7af]{2,}", orig_d):
-                    d_ko = safe_clip_for_translation(post_process_ko(orig_d, orig_d, cc), 175)
+                    d_ko = safe_clip_for_translation(post_process_ko(orig_d, orig_d, cc), 96)
                 else:
                     raw_dko = ko_map.get(hl.get("dk", ""), "")
                     if raw_dko:
-                        d_ko = safe_clip_for_translation(post_process_ko(raw_dko, orig_d, cc), 175)
-                raw_den = orig_d if cc in ("US", "GB", "AU", "CA", "SG", "IN", "ZA", "SA", "TR") else en_map.get(hl.get("dk", ""), orig_d)
-                d_en = safe_clip_for_translation(raw_den, 175) if raw_den else ""
+                        d_ko = safe_clip_for_translation(post_process_ko(raw_dko, orig_d, cc), 96)
+                raw_den = orig_d if cc in ("US", "GB", "AU", "CA", "SG", "IN", "ZA", "SA", "TR", "NZ") else en_map.get(hl.get("dk", ""), orig_d)
+                d_en = safe_clip_for_translation(raw_den, 96) if raw_den else ""
             rows.append({
                 "title": orig_t,
                 "titleKo": t_ko,
@@ -1296,7 +1415,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
         if rows:
             country_articles[cc] = rows
 
-    # 번역 제목·음역명 즉시 검색을 위한 경량 searchIndex 구축 (최신 최대 200건 — countryArticles와 동일 번역 고정!)
+    # 번역 제목·음역명 즉시 검색을 위한 경량 searchIndex 구축 (최신 최대 250건 — 23개국 countryArticles 전원 포함!)
     search_index = []
     seen_si = set()
     for cc, rows in country_articles.items():
@@ -1316,7 +1435,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
                 "d": r["pubDate"],
             })
     for hl in raw_headlines:
-        if len(search_index) >= 200:
+        if len(search_index) >= 250:
             break
         nk = hl["k"]
         if not nk or nk in seen_si:
@@ -1336,7 +1455,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
             "d": hl["d"],
         })
     search_index.sort(key=lambda x: x.get("d", ""), reverse=True)
-    search_index = search_index[:200]
+    search_index = search_index[:250]
 
     # 프론트엔드 전송 경량화: 해시 캐시는 GitHub Actions 전용 별도 파일(news_translations_hashes.json)로 분리!
     payload = {
