@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261220h"></script>
-    <script src="kids_data.js?v=20261220h"></script>
+    <script src="scripts.js?v=20261221a"></script>
+    <script src="kids_data.js?v=20261221a"></script>
     
     <style>
         /* ==========================================================================
@@ -728,7 +728,17 @@
             padding: 3px 9px; border-radius: 999px; font-weight: 700;
             border: 1px solid var(--border-subtle);
         }
-        .translation-badge.visible { display: inline-flex; align-items: center; }
+        .translation-badge.visible { display: inline-flex; align-items: center; gap: 4px; }
+        .translation-badge.full { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+        .translation-badge.partial { background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border); }
+        .translation-badge.original { background: var(--surface-subtle); color: var(--text-secondary); border-color: var(--border-strong); }
+        .yt-orig-badge {
+            display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
+            margin-right: 6px; vertical-align: middle;
+        }
 
         #trivia-bar { display: none; gap: 7px; align-items: center; flex-wrap: wrap; }
         .trivia-item {
@@ -1485,7 +1495,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag">v2026.12.20-r7</span>
+                    <span class="brand-ver-tag">v2026.12.21-r1</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -1543,7 +1553,7 @@
                     <div class="mb-sub" id="mobile-brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</div>
                 </div>
             </div>
-            <span id="mobile-deploy-ver" title="Build version">v2026.12.20-r7</span>
+            <span id="mobile-deploy-ver" title="Build version">v2026.12.21-r1</span>
         </div>
 
         <div id="ui-controls">
@@ -2008,6 +2018,7 @@
                 emptyDescFallback: '이 언론사 피드는 별도 기사 요약을 제공하지 않습니다. 아래 [기사 원문]에서 전문을 확인해 주세요.',
                 origSummaryPrefix: '원문 요약:',
                 translated: '자동 번역됨',
+                translatedPartial: '일부 번역 ({done}/{total})',
                 untranslatedBadge: '🌐 원문',
                 retroBadge: '🕰️ 회고 기사',
                 olderBadge: '📅 이전 보도',
@@ -2113,6 +2124,7 @@
                 emptyDescFallback: 'This outlet’s feed does not include an article summary. Open the original article below to read the full story.',
                 origSummaryPrefix: 'Original summary:',
                 translated: 'Auto-translated',
+                translatedPartial: 'Partially translated ({done}/{total})',
                 untranslatedBadge: '🌐 Original',
                 retroBadge: '🕰️ Retrospective',
                 olderBadge: '📅 Earlier Report',
@@ -2218,6 +2230,7 @@
                 emptyDescFallback: 'このメディアのフィードには要約が含まれていません。下の「原文を読む」から全文をご覧ください。',
                 origSummaryPrefix: '原文の要約:',
                 translated: '自動翻訳済み',
+                translatedPartial: '一部翻訳 ({done}/{total})',
                 untranslatedBadge: '🌐 原文',
                 retroBadge: '🕰️ 回顧記事',
                 olderBadge: '📅 以前の報道',
@@ -3937,7 +3950,7 @@
                 showAppToast(toastText);
             }
         }
-        const WMI_BUILD_VERSION = 'v2026.12.20-r7';
+        const WMI_BUILD_VERSION = 'v2026.12.21-r1';
         window.__WMI_BUILD_INFO = {
             version: WMI_BUILD_VERSION,
             hotspotsUpdatedAt: '',
@@ -4108,10 +4121,13 @@
                 const cc = (hs.code || '').toUpperCase();
                 const name = cc ? getLocalizedCountryName(cc, hs.name) : hs.name;
                 const displayTitle = smartTruncate(hs._translatedTitle || hs.title, 66, true);
+                const hsOrigBadge = (hs._untranslated || textLooksUntranslated(displayTitle, currentTargetLang))
+                    ? ` <span class="article-orig-pill ur-orig-badge">${escapeHtml(ui.untranslatedBadge || '🌐 원문')}</span>`
+                    : '';
                 htmlParts.push(`<div class="top5-item" data-cc="${cc}" data-lat="${hs.lat}" data-lng="${hs.lng}" data-name="${escapeHtml(name)}">
                     <span class="top5-flag">${cc ? countryCodeToFlag(cc) : '🔥'}</span>
                     <div class="top5-info">
-                        <div class="top5-country">#${idx + 1} ${escapeHtml(name)}</div>
+                        <div class="top5-country">#${idx + 1} ${escapeHtml(name)}${hsOrigBadge}</div>
                         <div class="top5-headline">${escapeHtml(displayTitle)}</div>
                     </div>
                 </div>`);
@@ -5319,33 +5335,46 @@
 
         async function localizeHotspotsTitles(items) {
             if (!Array.isArray(items) || items.length === 0) return;
-            if (currentTargetLang === 'en') {
-                items.forEach(hs => { hs._translatedTitle = hs.title; });
-                return;
-            }
             const toTranslateIdx = [];
             const toTranslateTexts = [];
             items.forEach((hs, idx) => {
-                if (currentTargetLang === 'ko' && hs.titleKo && hs.titleKo.trim()) {
-                    hs._translatedTitle = hs.titleKo.trim();
-                } else if (currentTargetLang === 'ja' && hs.titleJa && hs.titleJa.trim()) {
-                    hs._translatedTitle = hs.titleJa.trim();
+                const origSrc = hs.origTitle || hs.title || '';
+                let cand = '';
+                if (currentTargetLang === 'ko' && hs.titleKo && hs.titleKo.trim() && !textLooksUntranslated(hs.titleKo, 'ko')) {
+                    cand = hs.titleKo.trim();
+                } else if (currentTargetLang === 'ja' && hs.titleJa && hs.titleJa.trim() && !textLooksUntranslated(hs.titleJa, 'ja')) {
+                    cand = hs.titleJa.trim();
+                } else if (currentTargetLang === 'en' && hs.title && hs.title.trim() && !textLooksUntranslated(hs.title, 'en')) {
+                    cand = hs.title.trim();
+                }
+                if (cand) {
+                    hs._translatedTitle = currentTargetLang === 'ko' ? postProcessTranslation(cand, origSrc, 'ko', hs.code || '') : cand;
+                    hs._untranslated = false;
                 } else {
-                    hs._translatedTitle = hs.title;
-                    toTranslateIdx.push(idx);
-                    toTranslateTexts.push(hs.title);
+                    const fallbackBase = origSrc || hs.title || '';
+                    hs._translatedTitle = fallbackBase;
+                    if (!textLooksUntranslated(fallbackBase, currentTargetLang)) {
+                        hs._untranslated = false;
+                    } else {
+                        hs._untranslated = true;
+                        toTranslateIdx.push(idx);
+                        toTranslateTexts.push(fallbackBase);
+                    }
                 }
             });
             if (toTranslateTexts.length > 0) {
                 try {
-                    const translated = await translateBatch(toTranslateTexts, currentTargetLang, 'en');
+                    const translated = await translateBatch(toTranslateTexts, currentTargetLang, 'auto');
                     toTranslateIdx.forEach((itemIdx, k) => {
-                        const orig = items[itemIdx].title;
+                        const hs = items[itemIdx];
+                        const orig = hs.origTitle || hs.title || '';
                         const tr = translated[k];
                         if (isActuallyTranslated(orig, tr, currentTargetLang)) {
-                            items[itemIdx]._translatedTitle = postProcessTranslation(tr, orig, currentTargetLang);
+                            hs._translatedTitle = postProcessTranslation(tr, orig, currentTargetLang, hs.code || '');
+                            hs._untranslated = textLooksUntranslated(hs._translatedTitle, currentTargetLang);
                         } else {
-                            items[itemIdx]._translatedTitle = orig;
+                            hs._translatedTitle = orig;
+                            hs._untranslated = textLooksUntranslated(orig, currentTargetLang);
                         }
                     });
                 } catch (e) {}
@@ -5875,8 +5904,11 @@
                     type: 'geo', lng: hs.lng, lat: hs.lat, name: locName,
                     countryCode: cc, countryName: locName
                 });
+                const hsOrigBadge = (hs._untranslated || textLooksUntranslated(displayTitle, currentTargetLang))
+                    ? ` <span class="article-orig-pill ur-orig-badge">${escapeHtml(ui.untranslatedBadge || '🌐 원문')}</span>`
+                    : '';
                 html += `<div class="unified-result-item" data-idx="${idx}">
-                    <div class="ur-title">${cc ? countryCodeToFlag(cc) + ' ' : '🔥 '}#${k + 1} ${escapeHtml(locName)}</div>
+                    <div class="ur-title">${cc ? countryCodeToFlag(cc) + ' ' : '🔥 '}#${k + 1} ${escapeHtml(locName)}${hsOrigBadge}</div>
                     <div class="ur-desc">${escapeHtml(displayTitle)}</div>
                 </div>`;
             });
@@ -7127,7 +7159,7 @@
             // 항목 1 & 5: 단일 권위 스냅샷(hotspots.json) 고정 — cache: no-store로 제목/생성시각 불일치 원천 차단!
             window.loadStandardHotspots = function loadStandardHotspots() {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
-                fetch(`hotspots.json?v=20261220h&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+                fetch(`hotspots.json?v=20261221a&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                     .then(res => res.json())
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -7727,18 +7759,19 @@
 
             const picked = [];
             const sourceCount = {};
+            const targetPoolSize = 8;
             for (const item of deduped) {
                 const sKey = formatSourceName(item.art);
-                if ((sourceCount[sKey] || 0) >= 2 && deduped.length > 5) continue;
+                if ((sourceCount[sKey] || 0) >= 2 && deduped.length > targetPoolSize) continue;
                 sourceCount[sKey] = (sourceCount[sKey] || 0) + 1;
                 picked.push(item.art);
-                if (picked.length >= 5) break;
+                if (picked.length >= targetPoolSize) break;
             }
-            if (picked.length < 5) {
+            if (picked.length < targetPoolSize) {
                 for (const item of deduped) {
                     if (!picked.includes(item.art)) {
                         picked.push(item.art);
-                        if (picked.length >= 5) break;
+                        if (picked.length >= targetPoolSize) break;
                     }
                 }
             }
@@ -8120,7 +8153,7 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v10';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v11';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
@@ -8165,7 +8198,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261220h`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261221a`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -8201,7 +8234,7 @@
 
         (function hydrateTranslationCache() {
             try {
-                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6', 'wmi_trans_cache_v7', 'wmi_trans_cache_v8', 'wmi_trans_cache_v9'].forEach(oldKey => {
+                ['wmi_trans_cache_v1', 'wmi_trans_cache_v2', 'wmi_trans_cache_v3', 'wmi_trans_cache_v4', 'wmi_trans_cache_v5', 'wmi_trans_cache_v6', 'wmi_trans_cache_v7', 'wmi_trans_cache_v8', 'wmi_trans_cache_v9', 'wmi_trans_cache_v10'].forEach(oldKey => {
                     try { localStorage.removeItem(oldKey); } catch (e) {}
                 });
                 const raw = JSON.parse(localStorage.getItem(WMI_TRANS_CACHE_KEY) || '{}');
@@ -8595,11 +8628,19 @@
                         const cleanVidTitle = cleanVideoTitle(vData.videoTitle);
                         vData.videoTitle = cleanVidTitle;
                         const vidSameLang = isArticleSameLanguage({ title: cleanVidTitle, description: '' }, currentTargetLang);
+                        vData.videoTitleUntranslated = false;
                         if (!vidSameLang) {
-                            const trVid = await translateText(smartTruncate(cleanVidTitle, 180, true), currentTargetLang, localLangCode);
+                            let trVid = await translateText(smartTruncate(cleanVidTitle, 180, true), currentTargetLang, localLangCode);
                             if (reqId !== currentRequestId || !isAdultContentAllowed()) return null;
+                            if (!isActuallyTranslated(cleanVidTitle, trVid, currentTargetLang)) {
+                                trVid = await translateWithMyMemory(smartTruncate(cleanVidTitle, 180, true), currentTargetLang, localLangCode);
+                                if (reqId !== currentRequestId || !isAdultContentAllowed()) return null;
+                            }
                             if (isActuallyTranslated(cleanVidTitle, trVid, currentTargetLang)) {
                                 vData.translatedVideoTitle = normalizeEllipsis(postProcessTranslation(trVid, cleanVidTitle, currentTargetLang, countryCode));
+                                vData.videoTitleUntranslated = textLooksUntranslated(vData.translatedVideoTitle, currentTargetLang);
+                            } else {
+                                vData.videoTitleUntranslated = textLooksUntranslated(cleanVidTitle, currentTargetLang);
                             }
                         }
                     }
@@ -8644,7 +8685,7 @@
                                     _isHotspotPinned: true
                                 };
                                 rawArticles.unshift(syntheticHsArticle);
-                                if (rawArticles.length > 5) rawArticles.pop();
+                                if (rawArticles.length > 8) rawArticles.pop();
                             }
                         }
                     }
@@ -8773,9 +8814,10 @@
                             continue;
                         }
                         dedupedFinalArticles.push(art);
+                        if (dedupedFinalArticles.length >= 5) break;
                     }
 
-                    const anyForeignFailed = prepared.some((p, idx) => !p.sameLang && !processedArticles[idx].wasTranslated);
+                    const anyForeignFailed = dedupedFinalArticles.some(art => !art.sameLang && !art.wasTranslated);
                     renderModalTextSection(locationInfo, dedupedFinalArticles, isFallbackText, sourceMode);
                     return { articles: dedupedFinalArticles, isFallbackText, sourceMode, anyForeignFailed };
                 })();
@@ -8937,12 +8979,14 @@
             container.appendChild(box);
         }
 
-        // P1 항목 13 & 항목 8: 유튜브 제목 괄호 잔재/엔티티 정리 + 번역 제목 표시 + 클릭-투-플레이 Facade
-        function renderYouTubeFacade(videoId, videoTitle) {
+        // P1 항목 13 & 항목 8: 유튜브 제목 괄호 잔재/엔티티 정리 + 번역 제목/원문 배지 표시 + 클릭-투-플레이 Facade
+        function renderYouTubeFacade(videoId, videoTitle, isUntranslated = false) {
             const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const wrapper = document.getElementById('video-wrapper');
             wrapper.innerHTML = '';
             const cleanTitle = cleanVideoTitle(videoTitle || '');
+            const showOrigTag = Boolean(isUntranslated || textLooksUntranslated(cleanTitle, currentTargetLang));
+            const origTagHtml = showOrigTag ? `<span class="yt-orig-badge">${escapeHtml(ui.untranslatedBadge || '🌐 원문')}</span>` : '';
             const facade = document.createElement('div');
             facade.className = 'yt-facade';
             facade.style.backgroundImage = `url('https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg')`;
@@ -8952,7 +8996,7 @@
             facade.innerHTML = `
                 <div class="yt-play-btn">▶</div>
                 <div class="yt-facade-caption">
-                    <span class="yt-facade-title">${escapeHtml(cleanTitle)}</span>
+                    <span class="yt-facade-title">${origTagHtml}${escapeHtml(cleanTitle)}</span>
                     <span class="yt-facade-hint">${escapeHtml(ui.clickToPlayVideo)}</span>
                 </div>
             `;
@@ -9131,7 +9175,7 @@
                     videoIndicator.innerHTML = `${escapeHtml(ui.currentVideo)} <b>${escapeHtml(videoData.channelName)}</b>${vidDateHtml}`;
                 }
                 videoWrapper.style.display = 'block';
-                renderYouTubeFacade(videoData.videoId, videoData.translatedVideoTitle || videoData.videoTitle);
+                renderYouTubeFacade(videoData.videoId, videoData.translatedVideoTitle || videoData.videoTitle, Boolean(videoData.videoTitleUntranslated));
             } else {
                 videoWrapper.style.display = 'none';
                 videoWrapper.innerHTML = '';
@@ -9144,11 +9188,24 @@
             if (!isAdultContentAllowed()) return;
             const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const countryCode = locationInfo.code;
-            const anyTranslated = Array.isArray(articles) && articles.some(a => a.wasTranslated);
+            const foreignArts = Array.isArray(articles) ? articles.filter(a => !a.sameLang) : [];
+            const translatedCount = foreignArts.filter(a => a.wasTranslated).length;
             const transBadge = document.getElementById('modal-trans-badge');
             if (transBadge) {
-                transBadge.innerText = ui.translated;
-                transBadge.classList.toggle('visible', anyTranslated);
+                transBadge.classList.remove('visible', 'full', 'partial', 'original');
+                if (foreignArts.length > 0) {
+                    if (translatedCount === foreignArts.length) {
+                        transBadge.innerText = ui.translated;
+                        transBadge.classList.add('visible', 'full');
+                    } else if (translatedCount > 0) {
+                        const partialTpl = ui.translatedPartial || 'Partially translated ({done}/{total})';
+                        transBadge.innerText = partialTpl.replace('{done}', translatedCount).replace('{total}', foreignArts.length);
+                        transBadge.classList.add('visible', 'partial');
+                    } else {
+                        transBadge.innerText = ui.untranslatedBadge || '🌐 원문';
+                        transBadge.classList.add('visible', 'original');
+                    }
+                }
             }
             const textIndicator = document.getElementById('text-source-indicator');
             const freshEl = document.getElementById('freshness-disclosure');
@@ -9311,7 +9368,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261220h';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261221a';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;

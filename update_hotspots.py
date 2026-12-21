@@ -1,8 +1,11 @@
 import hashlib
 import json
 import os
+import random
 import re
 import sys
+import time
+import urllib.parse
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
@@ -356,29 +359,168 @@ def post_process_ko(translated, orig, country_code=""):
     return out
 
 
-def translate_text(text, tl, country_code=""):
-    if not text:
+CC_TO_LANG = {
+    "US": "en", "GB": "en", "AU": "en", "CA": "en", "SG": "en", "IN": "en", "KE": "en",
+    "JP": "ja", "KR": "ko", "FR": "fr", "DE": "de", "BR": "pt", "EG": "ar", "CN": "en",
+    "RU": "en", "ID": "id", "ES": "es", "IT": "it",
+}
+
+TRANSLATE_METRICS = {
+    "google_batch_ok": 0,
+    "google_429": 0,
+    "gtx_retry_ok": 0,
+    "mymemory_ok": 0,
+    "lingva_ok": 0,
+    "failed": 0,
+}
+
+
+def detect_src_lang(text, country_code=""):
+    s = clean_text(text)
+    if re.search(r"[\uac00-\ud7af]{2,}", s):
+        return "ko"
+    if re.search(r"[\u3040-\u30ff]", s):
+        return "ja"
+    if re.search(r"[\u4e00-\u9fff]{2,}", s) and not re.search(r"[\u3040-\u30ff]", s):
+        return "zh-CN"
+    if re.search(r"[\u0600-\u06ff]{3,}", s):
+        return "ar"
+    if re.search(r"[\u0400-\u04ff]{3,}", s):
+        return "ru"
+    if country_code == "FR" or re.search(r"\b(les|des|une|dans|pour|avec|sur|après|contre)\b", s, re.I):
+        return "fr"
+    if country_code == "DE" or re.search(r"\b(der|die|das|und|mit|für|von|nicht|über)\b", s, re.I):
+        return "de"
+    if country_code == "BR" or re.search(r"\b(para|com|pela|pelo|após|sobre|contra|não)\b", s, re.I):
+        return "pt"
+    if country_code == "ID" and re.search(r"\b(yang|dan|untuk|dari|dengan|pada|dalam|di)\b", s, re.I):
+        return "id"
+    return CC_TO_LANG.get((country_code or "").upper(), "en")
+
+
+def is_actually_translated(orig, translated, tl):
+    o = clean_text(orig)
+    t = clean_text(translated)
+    if not o or not t:
+        return False
+    if re.search(r"MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID TARGET LANGUAGE", t, re.I):
+        return False
+    if len(o) >= 20 and len(t) < 5:
+        return False
+    norm = lambda x: re.sub(r"[\W_]+", "", x.lower())
+    if norm(o) == norm(t):
+        return False
+    if tl == "ko":
+        orig_ko = len(re.findall(r"[\uac00-\ud7af]", o)) >= 2
+        trans_ko = len(re.findall(r"[\uac00-\ud7af]", t)) >= 2
+        return orig_ko or trans_ko
+    if tl == "ja":
+        orig_ja = bool(re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", o))
+        trans_ja = bool(re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", t))
+        return orig_ja or trans_ja
+    if tl == "en":
+        return bool(re.search(r"[A-Za-z]{3,}", t))
+    return True
+
+
+def _translate_mymemory(text, tl, src_lang):
+    mm_src = "zh-CN" if src_lang.startswith("zh") else src_lang.split("-")[0]
+    mm_tl = "zh-CN" if tl.startswith("zh") else tl.split("-")[0]
+    if mm_src == mm_tl:
         return ""
-    for url, params, mode in [
-        ("https://translate.googleapis.com/translate_a/single", {"client": "gtx", "sl": "auto", "tl": tl, "dt": "t", "q": text}, "gtx"),
-        ("https://translate.googleapis.com/translate_a/t", {"client": "dict-chrome-ex", "sl": "auto", "tl": tl, "q": text}, "t"),
-    ]:
+    try:
+        r = requests.get(
+            "https://api.mymemory.translated.net/get",
+            params={"q": text[:460], "langpair": f"{mm_src}|{mm_tl}", "de": "worldmapissue.app@gmail.com"},
+            timeout=4.5,
+            headers=HEADERS,
+        )
+        if r.status_code == 200:
+            data = r.json()
+            if data.get("responseStatus") == 200:
+                out = clean_text((data.get("responseData") or {}).get("translatedText", ""))
+                if is_actually_translated(text, out, tl):
+                    TRANSLATE_METRICS["mymemory_ok"] += 1
+                    return out
+    except Exception:
+        pass
+    return ""
+
+
+def _translate_lingva(text, tl, src_lang):
+    lv_src = src_lang.split("-")[0] if src_lang and src_lang != "auto" else "auto"
+    lv_tl = tl.split("-")[0]
+    if lv_src == lv_tl:
+        return ""
+    q_enc = urllib.parse.quote(text[:420], safe="")
+    for host in ("lingva.thedaviddelta.com",):
         try:
-            r = requests.get(url, params=params, timeout=10, headers=HEADERS)
+            r = requests.get(f"https://{host}/api/v1/{lv_src}/{lv_tl}/{q_enc}", timeout=3.5, headers=HEADERS)
             if r.status_code == 200:
-                data = r.json()
-                res = ""
-                if mode == "gtx" and isinstance(data, list) and data and isinstance(data[0], list):
-                    res = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0])
-                elif mode == "t" and isinstance(data, list) and data:
-                    first = data[0]
-                    res = first[0] if isinstance(first, list) else str(first)
-                res = clean_text(res)
-                if res:
-                    return post_process_ko(res, text, country_code) if tl == "ko" else res
+                out = clean_text((r.json() or {}).get("translation", ""))
+                if is_actually_translated(text, out, tl):
+                    TRANSLATE_METRICS["lingva_ok"] += 1
+                    return out
         except Exception:
             pass
-    return clean_text(text)
+    return ""
+
+
+def translate_text(text, tl, country_code="", src_lang=""):
+    """4-tier verified translator with backoff retry (Google gtx -> dict-chrome-ex -> MyMemory -> Lingva).
+    Returns empty string on complete failure so untranslated raw text is NEVER saved as a translation."""
+    raw = clean_text(text)
+    if not raw:
+        return ""
+    src = src_lang or detect_src_lang(raw, country_code)
+    if src.split("-")[0] == tl.split("-")[0]:
+        return post_process_ko(raw, raw, country_code) if tl == "ko" else raw
+
+    # Tier 1 & 2: Google gtx + dict-chrome-ex with backoff retry on 429/5xx
+    google_targets = [
+        ("https://translate.googleapis.com/translate_a/single", {"client": "gtx", "sl": src, "tl": tl, "dt": "t", "q": raw}, "gtx"),
+        ("https://translate.googleapis.com/translate_a/t", {"client": "dict-chrome-ex", "sl": src, "tl": tl, "q": raw}, "t"),
+        ("https://clients5.google.com/translate_a/t", {"client": "dict-chrome-ex", "sl": src, "tl": tl, "q": raw}, "t"),
+    ]
+    for url, params, mode in google_targets:
+        for attempt in range(2):
+            try:
+                r = requests.get(url, params=params, timeout=8, headers=HEADERS)
+                if r.status_code == 429:
+                    TRANSLATE_METRICS["google_429"] += 1
+                    if attempt == 0:
+                        time.sleep(1.2 + random.uniform(0.2, 0.6))
+                        continue
+                    break
+                if r.status_code == 200:
+                    data = r.json()
+                    res = ""
+                    if mode == "gtx" and isinstance(data, list) and data and isinstance(data[0], list):
+                        res = "".join(seg[0] for seg in data[0] if isinstance(seg, list) and seg and seg[0])
+                    elif mode == "t" and isinstance(data, list) and data:
+                        first = data[0]
+                        res = first[0] if isinstance(first, list) else str(first)
+                    res = clean_text(res)
+                    if is_actually_translated(raw, res, tl):
+                        TRANSLATE_METRICS["gtx_retry_ok"] += 1
+                        return post_process_ko(res, raw, country_code) if tl == "ko" else res
+                    break
+            except Exception:
+                if attempt == 0:
+                    time.sleep(0.6)
+
+    # Tier 3: Independent non-Google fallback (MyMemory)
+    mm_out = _translate_mymemory(raw, tl, src)
+    if mm_out:
+        return post_process_ko(mm_out, raw, country_code) if tl == "ko" else mm_out
+
+    # Tier 4: Independent non-Google fallback (Lingva)
+    lv_out = _translate_lingva(raw, tl, src)
+    if lv_out:
+        return post_process_ko(lv_out, raw, country_code) if tl == "ko" else lv_out
+
+    TRANSLATE_METRICS["failed"] += 1
+    return ""
 
 
 def fetch_best_rss_item(country_cfg, now_utc):
@@ -480,7 +622,7 @@ def compute_source_hash(text, cc=""):
 
 
 def batch_translate_ko_google(unique_records):
-    """Fallback batch translator via Google Translate endpoints.
+    """Paced batch translator with 429 retry + per-item 4-tier fallback (Google -> MyMemory -> Lingva).
     unique_records: list of (raw_t, cc, norm_k, src_hash). Returns dict norm_k -> ko.
     """
     out_map = {}
@@ -492,7 +634,7 @@ def batch_translate_ko_google(unique_records):
     cur_len = 0
     for rec in unique_records:
         enc_len = len(requests.utils.quote(rec[0])) + 3
-        if cur and (cur_len + enc_len > 1300 or len(cur) >= 8):
+        if cur and (cur_len + enc_len > 1200 or len(cur) >= 6):
             chunks.append(cur)
             cur = []
             cur_len = 0
@@ -502,31 +644,56 @@ def batch_translate_ko_google(unique_records):
         chunks.append(cur)
 
     def _translate_chunk(chunk):
+        time.sleep(random.uniform(0.10, 0.22))
         translated_list = None
         for host in ("translate.googleapis.com", "clients5.google.com"):
-            try:
-                params = [("client", "dict-chrome-ex"), ("sl", "auto"), ("tl", "ko")] + [("q", r[0]) for r in chunk]
-                resp = requests.get(f"https://{host}/translate_a/t", params=params, timeout=6, headers=HEADERS)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    if isinstance(data, list):
-                        if len(chunk) == 1:
-                            first = data[0]
-                            translated_list = [first[0] if isinstance(first, list) else str(first)]
-                        else:
-                            translated_list = [e[0] if isinstance(e, list) else str(e) for e in data]
+            for attempt in range(2):
+                try:
+                    params = [("client", "dict-chrome-ex"), ("sl", "auto"), ("tl", "ko")] + [("q", r[0]) for r in chunk]
+                    resp = requests.get(f"https://{host}/translate_a/t", params=params, timeout=6, headers=HEADERS)
+                    if resp.status_code == 429:
+                        TRANSLATE_METRICS["google_429"] += 1
+                        if attempt == 0:
+                            time.sleep(1.2 + random.uniform(0.2, 0.5))
+                            continue
                         break
-            except Exception:
-                pass
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        if isinstance(data, list):
+                            if len(chunk) == 1:
+                                first = data[0]
+                                translated_list = [first[0] if isinstance(first, list) else str(first)]
+                            else:
+                                translated_list = [e[0] if isinstance(e, list) else str(e) for e in data]
+                            break
+                except Exception:
+                    if attempt == 0:
+                        time.sleep(0.5)
+            if translated_list is not None:
+                break
+
         res_pairs = []
+        missing_recs = []
         if translated_list and len(translated_list) == len(chunk):
-            for (raw_t, cc, norm_k, _h), tr in zip(chunk, translated_list):
+            for rec, tr in zip(chunk, translated_list):
+                raw_t, cc, norm_k, _h = rec
                 tr_clean = clean_text(tr)
-                if tr_clean and re.search(r"[\uac00-\ud7af]{2,}", tr_clean):
+                if is_actually_translated(raw_t, tr_clean, "ko"):
+                    TRANSLATE_METRICS["google_batch_ok"] += 1
                     res_pairs.append((norm_k, post_process_ko(tr_clean, raw_t, cc)))
+                else:
+                    missing_recs.append(rec)
+        else:
+            missing_recs = list(chunk)
+
+        # 실패·429 청크 항목은 4단계 개별 폴백(gtx 재시도 -> MyMemory -> Lingva)으로 끝까지 복구!
+        for raw_t, cc, norm_k, _h in missing_recs:
+            fb = translate_text(raw_t, "ko", cc)
+            if fb and is_actually_translated(raw_t, fb, "ko"):
+                res_pairs.append((norm_k, fb))
         return res_pairs
 
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         for pairs in ex.map(_translate_chunk, chunks):
             for k, v in pairs:
                 out_map[k] = v
@@ -645,6 +812,8 @@ def batch_translate_ko(items_with_cc, existing_ko=None, existing_hashes=None, ex
         t = safe_clip_for_translation(raw, 300)
         if not t or len(t) < 6:
             continue
+        if cc == "KR" and len(re.findall(r"[\uac00-\ud7af]", t)) >= 3:
+            continue
         k = normalize_trans_key(t)
         if not k or k in seen:
             continue
@@ -717,17 +886,29 @@ def batch_translate_ko(items_with_cc, existing_ko=None, existing_hashes=None, ex
     return ko_map, hashes_map, stats
 
 
-def batch_translate_en_google(unique_records):
-    """Pre-translate non-English headlines/summaries to English so EN UI never drops to 0/5."""
+def batch_translate_en_google(unique_records, existing_en=None):
+    """Pre-translate non-English headlines/summaries to English with cache reuse + 429 retry + MyMemory/Lingva fallback."""
+    existing_en = existing_en or {}
     out_map = {}
     if not unique_records:
         return out_map
+    pending = []
+    for rec in unique_records:
+        raw_t, cc, norm_k = rec
+        prev_val = existing_en.get(norm_k)
+        if prev_val and is_actually_translated(raw_t, prev_val, "en"):
+            out_map[norm_k] = prev_val
+        else:
+            pending.append(rec)
+    if not pending:
+        return out_map
+
     chunks = []
     cur = []
     cur_len = 0
-    for rec in unique_records:
+    for rec in pending:
         enc_len = len(requests.utils.quote(rec[0])) + 3
-        if cur and (cur_len + enc_len > 1300 or len(cur) >= 8):
+        if cur and (cur_len + enc_len > 1200 or len(cur) >= 6):
             chunks.append(cur)
             cur = []
             cur_len = 0
@@ -737,31 +918,55 @@ def batch_translate_en_google(unique_records):
         chunks.append(cur)
 
     def _translate_chunk(chunk):
+        time.sleep(random.uniform(0.18, 0.38))
         translated_list = None
         for host in ("translate.googleapis.com", "clients5.google.com"):
-            try:
-                params = [("client", "dict-chrome-ex"), ("sl", "auto"), ("tl", "en")] + [("q", r[0]) for r in chunk]
-                resp = requests.get(f"https://{host}/translate_a/t", params=params, timeout=6, headers=HEADERS)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    if isinstance(data, list):
-                        if len(chunk) == 1:
-                            first = data[0]
-                            translated_list = [first[0] if isinstance(first, list) else str(first)]
-                        else:
-                            translated_list = [e[0] if isinstance(e, list) else str(e) for e in data]
+            for attempt in range(2):
+                try:
+                    params = [("client", "dict-chrome-ex"), ("sl", "auto"), ("tl", "en")] + [("q", r[0]) for r in chunk]
+                    resp = requests.get(f"https://{host}/translate_a/t", params=params, timeout=8, headers=HEADERS)
+                    if resp.status_code == 429:
+                        TRANSLATE_METRICS["google_429"] += 1
+                        if attempt == 0:
+                            time.sleep(1.6 + random.uniform(0.3, 0.8))
+                            continue
                         break
-            except Exception:
-                pass
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        if isinstance(data, list):
+                            if len(chunk) == 1:
+                                first = data[0]
+                                translated_list = [first[0] if isinstance(first, list) else str(first)]
+                            else:
+                                translated_list = [e[0] if isinstance(e, list) else str(e) for e in data]
+                            break
+                except Exception:
+                    if attempt == 0:
+                        time.sleep(0.7)
+            if translated_list is not None:
+                break
+
         res_pairs = []
+        missing_recs = []
         if translated_list and len(translated_list) == len(chunk):
-            for (raw_t, _cc, norm_k), tr in zip(chunk, translated_list):
+            for rec, tr in zip(chunk, translated_list):
+                raw_t, cc, norm_k = rec
                 tr_clean = clean_text(tr)
-                if tr_clean and tr_clean.lower() != raw_t.lower() and re.search(r"[A-Za-z]{3,}", tr_clean):
+                if is_actually_translated(raw_t, tr_clean, "en"):
+                    TRANSLATE_METRICS["google_batch_ok"] += 1
                     res_pairs.append((norm_k, tr_clean))
+                else:
+                    missing_recs.append(rec)
+        else:
+            missing_recs = list(chunk)
+
+        for raw_t, cc, norm_k in missing_recs:
+            fb = translate_text(raw_t, "en", cc)
+            if fb and is_actually_translated(raw_t, fb, "en"):
+                res_pairs.append((norm_k, fb))
         return res_pairs
 
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         for pairs in ex.map(_translate_chunk, chunks):
             for k, v in pairs:
                 out_map[k] = v
@@ -804,7 +1009,7 @@ def build_news_translations_cache(now_utc):
                 return items_out, headlines_out
             root = ET.fromstring(r.content)
             items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
-            for elem in items[:8]:
+            for elem in items[:12]:
                 t_el = elem.find("title")
                 if t_el is None:
                     t_el = elem.find("{http://www.w3.org/2005/Atom}title")
@@ -838,12 +1043,13 @@ def build_news_translations_cache(now_utc):
     base_dir = os.path.dirname(os.path.abspath(__file__))
     out_path = os.path.join(base_dir, "news_translations.json")
     hashes_path = os.path.join(base_dir, "news_translations_hashes.json")
-    prev_ko, prev_hashes, prev_glossary = {}, {}, ""
+    prev_ko, prev_en, prev_hashes, prev_glossary = {}, {}, {}, ""
     if os.path.exists(out_path):
         try:
             with open(out_path, "r", encoding="utf-8") as f:
                 prev_data = json.load(f)
             prev_ko = prev_data.get("ko", {}) if isinstance(prev_data, dict) else {}
+            prev_en = prev_data.get("en", {}) if isinstance(prev_data, dict) else {}
             prev_hashes = prev_data.get("hashes", {}) if isinstance(prev_data, dict) else {}
             prev_glossary = prev_data.get("glossaryVersion", "") if isinstance(prev_data, dict) else ""
         except Exception:
@@ -864,11 +1070,23 @@ def build_news_translations_cache(now_utc):
         existing_hashes=prev_hashes,
         existing_glossary_ver=prev_glossary,
     )
+    # 항목 1: 롤링 캐시 보존 (rss2json 1~3시간 캐시 지연 기사까지 커버 + 429 회차에서 기존 번역본 소실 원천 차단!)
+    if prev_glossary == GLOSSARY_VERSION and prev_ko:
+        merged_ko = dict(ko_map)
+        merged_hashes = dict(hashes_map)
+        for pk, pv in prev_ko.items():
+            if pk not in merged_ko and len(merged_ko) < 1600 and isinstance(pv, str) and re.search(r"[\uac00-\ud7af]{2,}", pv):
+                merged_ko[pk] = pv
+                if pk in prev_hashes:
+                    merged_hashes[pk] = prev_hashes[pk]
+        ko_map = merged_ko
+        hashes_map = merged_hashes
+
     if len(ko_map) < 20:
         print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
         return
 
-    # 항목 1: 영어 UI에서도 프랑스·독일·일본·한국·브라질·이집트·인도네시아·러시아 패널 0건 번역 방지용 사전번역(en) 생성!
+    # 항목 1: 영어 UI에서도 프랑스·독일·일본·한국·브라질·이집트·인도네시아·러시아 패널 0건 번역 방지용 사전번역(en) 생성 + 롤링 캐시 유지!
     en_records = []
     seen_en_k = set()
     for raw_t, cc in collected:
@@ -877,7 +1095,6 @@ def build_news_translations_cache(now_utc):
         t = clean_text(raw_t)
         if not t or len(t) < 8:
             continue
-        # 이미 영어 문장(비라틴 문자 없고 불어/독어/포어/인니어 특유 악센트·관사 없는 순수 영어)은 건너뜀
         if cc in ("RU", "ID") and not re.search(r"[\u0400-\u04ff]", t) and re.search(r"\b(the|and|with|for|from|says|that|after|over)\b", t, re.I):
             continue
         nk = normalize_trans_key(t)
@@ -885,8 +1102,13 @@ def build_news_translations_cache(now_utc):
             continue
         seen_en_k.add(nk)
         en_records.append((t, cc, nk))
-    en_map = batch_translate_en_google(en_records)
+    en_map = batch_translate_en_google(en_records, existing_en=prev_en)
+    if prev_en:
+        for pk, pv in prev_en.items():
+            if pk not in en_map and len(en_map) < 700 and isinstance(pv, str) and re.search(r"[A-Za-z]{3,}", pv):
+                en_map[pk] = pv
     print(f"[pretrans-en] Pre-translated {len(en_map)} English entries for non-English countries.")
+    print(f"[translate-metrics] {TRANSLATE_METRICS}")
 
     # 번역 제목·음역명 즉시 검색을 위한 경량 searchIndex 구축 (최신 최대 200건)
     search_index = []
@@ -950,11 +1172,11 @@ def main():
         raw_title = item["title"]
         raw_desc = item.get("desc", "")
         lang = cfg["lang"]
-        title_en = raw_title if lang == "en" else translate_text(raw_title, "en", cfg["code"])
-        title_ko = post_process_ko(raw_title, raw_title, cfg["code"]) if lang == "ko" else translate_text(raw_title, "ko", cfg["code"])
-        title_ja = raw_title if lang == "ja" else translate_text(raw_title, "ja", cfg["code"])
-        desc_ko = (post_process_ko(raw_desc, raw_desc, cfg["code"]) if lang == "ko" else translate_text(raw_desc, "ko", cfg["code"])) if raw_desc else ""
-        desc_en = (raw_desc if lang == "en" else translate_text(raw_desc, "en", cfg["code"])) if raw_desc else ""
+        title_en = raw_title if lang == "en" else (translate_text(raw_title, "en", cfg["code"], lang) or raw_title)
+        title_ko = post_process_ko(raw_title, raw_title, cfg["code"]) if lang == "ko" else translate_text(raw_title, "ko", cfg["code"], lang)
+        title_ja = raw_title if lang == "ja" else translate_text(raw_title, "ja", cfg["code"], lang)
+        desc_ko = (post_process_ko(raw_desc, raw_desc, cfg["code"]) if lang == "ko" else translate_text(raw_desc, "ko", cfg["code"], lang)) if raw_desc else ""
+        desc_en = (raw_desc if lang == "en" else translate_text(raw_desc, "en", cfg["code"], lang)) if raw_desc else ""
         picked.append({
             "name": cfg["name"],
             "code": cfg["code"],
