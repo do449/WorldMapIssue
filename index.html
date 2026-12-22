@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261222d"></script>
-    <script src="kids_data.js?v=20261222d"></script>
+    <script src="scripts.js?v=20261222e"></script>
+    <script src="kids_data.js?v=20261222e"></script>
     
     <style>
         /* ==========================================================================
@@ -897,6 +897,9 @@
         body.kids-mode #category-filters, body.kids-mode .modal-category-bar { display: none !important; }
         body.kids-mode.kids-tier-elem #lang-select-wrap,
         body.kids-mode.kids-tier-elem #target-lang-select,
+        body.kids-mode.kids-tier-elem .lang-wrap,
+        body.kids-mode.kids-tier-elem #lang-selector,
+        body.kids-mode.kids-tier-elem .controls-utility-row,
         body.kids-mode.kids-tier-elem #kids-mode-btn,
         body.kids-mode.kids-tier-elem #theme-toggle-btn,
         body.kids-mode.kids-tier-elem #reset-globe-btn,
@@ -1541,7 +1544,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r4</span>
+                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r5</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -4068,7 +4071,7 @@
                 showAppToast(toastText);
             }
         }
-        const WMI_BUILD_VERSION = 'v2026.12.22-r4';
+        const WMI_BUILD_VERSION = 'v2026.12.22-r5';
         window.__WMI_BUILD_INFO = {
             version: WMI_BUILD_VERSION,
             hotspotsUpdatedAt: '',
@@ -7678,7 +7681,7 @@
             syncVisibleGlobeFeatures();
 
             // 항목 6: 초기 로드 지연을 없애기 위해 hotspots.json 프리페치 즉시 시작!
-            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222e&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                 .then(res => res.json())
                 .catch(() => null);
 
@@ -7686,13 +7689,13 @@
             window.loadStandardHotspots = function loadStandardHotspots(useEarly = false) {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
                 const fetchPromise = useEarly
-                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
-                    : fetch(`hotspots.json?v=20261222d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
+                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222e&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
+                    : fetch(`hotspots.json?v=20261222e&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
                 fetchPromise
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
                         const rawItems = Array.isArray(raw) ? raw : (raw.items || []);
-                        const cleanItems = rawItems.filter(hs => hs && hs.title && !PROMO_NOISE_REGEX.test(hs.title));
+                        const cleanItems = rawItems.filter(hs => hs && hs.title);
                         const urlParams = new URLSearchParams(window.location.search);
                         const debugStale = urlParams.get('debugStale') === '1';
                         const rawUpdatedAt = (!Array.isArray(raw) && raw.updatedAt) ? raw.updatedAt : '';
@@ -8464,7 +8467,7 @@
         const FOREIGN_CONFLICT_VIDEO_REGEX = /\b(ukraine|ukrainian|zelensky|kyiv|gaza|hamas|israel|idf|sudan|yemen|syria|myanmar)\b/i;
         const DIASPORA_FOREIGN_LOCAL_VIDEO_REGEX = /(\bmedicaid\b|\bmedicare\b|\bsnap\s+benefits\b|\b(?:bhutanese|nepali|indian|korean|chinese|somali|haitian|mexican|vietnamese|filipino|afghan)\s+(?:immigrants?|refugees?|diaspora|community\s+in\s+(?:the\s+)?u\.?s\.?)\b)/i;
         const US_LOCAL_AFFILIATE_CHANNEL_REGEX = /\b(?:CBS|NBC|ABC|FOX|CW)\s*\d+\b|\bLocal\s*\d+\s*News\b|\bAction\s+News\s*\d*\b|\bEyewitness\s+News\b|\b(?:WHP|WGAL|WPVI|KABC|KNBC|WCBS|WABC|KTLA)\b/i;
-        const NON_NEWS_VIDEO_REGEX = /\b(quiz|carol|christmas\s+(?:song|carol|concert|music)|choir|concert|music\s+video|melody|singing|j[óo]l|j[óo]lal[öo]g|t[óo]nleikar|k[óo]r|programme|contest|game\s+show|headlight|comedy|sketch|cooking|recipe|drama|trailer|promo|shorts|vlog)\b|캐럴|퀴즈|노래|공연|음악회|예능|드라마|쇼츠|헤드라이트/i;
+        const NON_NEWS_VIDEO_REGEX = /\b(quiz|carol|christmas\s+(?:song|carol|concert|music)|choir|concert|music\s+video|melody|singing|j[óo]l|j[óo]lalag|j[óo]lal[öo]g|j[óo]lat[óo]nleikar|t[óo]nleikar|k[óo]r|s[öo]ng|programme|contest|game\s+show|headlight|comedy|sketch|cooking|recipe|drama|trailer|promo|shorts|vlog)\b|캐럴|크리스마스\s*노래|성탄\s*노래|최고의\s*크리스마스|퀴즈|노래|공연|음악회|예능|드라마|쇼츠|헤드라이트/i;
 
         function isBadVideoCandidate(title, channelName, countryCode = '') {
             const t = String(title || '');
@@ -8719,7 +8722,7 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v18';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v19';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
@@ -8766,7 +8769,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261222d`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261222e`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -10086,7 +10089,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222d';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222e';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
