@@ -1,8 +1,8 @@
 name: Update Hotspots
 on:
   schedule:
-    # Run every 3 hours at off-peak minute (:23) so even overnight GitHub cron jitter/drops never exceed the 6-hour SLA
-    - cron: '23 */3 * * *'
+    # Run every 2 hours at off-peak minute (:17) so even GitHub cron jitter never exceeds the 6-hour SLA
+    - cron: '17 */2 * * *'
   workflow_dispatch: # Allow manual trigger
 
 concurrency:

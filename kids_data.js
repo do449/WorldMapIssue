@@ -272,7 +272,7 @@
             KR: [
                 {
                     id: 'km-kr-1', topic: 'science', source: '청소년 과학·환경 리포트', date: '2026-12-18',
-                    ko: { title: '한국 해양로봇 연구진, 인공지능 기반 해양 미세플라스틱 모니터링 기술 개발', summary: '자율주행 수중 로봇에 인공지능 영상 센서를 탑재해 연안 생태계의 플라스틱 분포를 정밀 분석하고 탄소중립 해양 보전에 활용하는 연구가 주목받고 있습니다.' },
+                    ko: { title: '한국 해양 로봇 연구진, 인공지능 기반 해양 미세 플라스틱 모니터링 기술 개발', summary: '자율주행 수중 로봇에 인공지능 영상 센서를 탑재해 연안 생태계의 플라스틱 분포를 정밀 분석하고 탄소중립 해양 보전에 활용하는 연구가 주목받고 있습니다.' },
                     en: { title: 'Korean Marine Engineers Develop AI Underwater Monitoring Robots', summary: 'Autonomous underwater sensors map coastal plastics to guide ecosystem restoration and sustainable ocean management.' },
                     ja: { title: '韓国の海洋研究チーム、AI搭載の水中環境モニタリングロボットを開発', summary: '自律型ロボットとAI解析で沿岸生態系のプラスチック分布を調査する研究が進んでいます。' }
                 },
@@ -314,7 +314,7 @@
             AU: [
                 {
                     id: 'km-au-1', topic: 'environment', source: '청소년 지구환경 리포트', date: '2026-12-18',
-                    ko: { title: '호주 해양생물학자들, 그레이트배리어리프 산호 복원 프로젝트 성과 공유', summary: '유네스코 세계자연유산인 산호초 생태계를 지키기 위해 열에 강한 산호 종을 배양하고 지속가능한 해양 보호 구역을 확대하는 연구가 진전되고 있습니다.' },
+                    ko: { title: '호주 해양 생물학자들, 그레이트 배리어 리프 산호 복원 프로젝트 성과 공유', summary: '유네스코 세계자연유산인 산호초 생태계를 지키기 위해 열에 강한 산호 종을 배양하고 지속가능한 해양 보호 구역을 확대하는 연구가 진전되고 있습니다.' },
                     en: { title: 'Australian Marine Biologists Expand Great Barrier Reef Coral Restoration', summary: 'Scientists are cultivating heat-resilient corals to strengthen biodiversity across this UNESCO World Heritage ecosystem.' },
                     ja: { title: 'オーストラリアの海洋学者、グレートバリアリーフのサンゴ再生計画を拡大', summary: 'ユネスコ世界自然遺産の生態系を守るため、高温に強いサンゴの育成研究が進んでいます。' }
                 },
@@ -426,7 +426,7 @@
             GB: [
                 {
                     id: 'km-gb-1', topic: 'environment', source: 'BBC Science & Environment (중등 요약)', date: '2026-12-18',
-                    ko: { title: '영국 웨일스, 하천·해양 생태계 보전 위해 플라스틱 물티슈 판매 금지 시행', summary: '미세플라스틱 오염을 줄이고 강과 바다의 생물다양성을 보호하기 위해 웨일스가 영국 최초로 플라스틱 함유 물티슈 규제를 도입했습니다.' },
+                    ko: { title: '영국 웨일스, 하천·해양 생태계 보전 위해 플라스틱 물티슈 판매 금지 시행', summary: '미세 플라스틱 오염을 줄이고 강과 바다의 생물다양성을 보호하기 위해 웨일스가 영국 최초로 플라스틱 함유 물티슈 규제를 도입했습니다.' },
                     en: { title: 'Wales Enforces UK’s First Ban on Plastic-Containing Wet Wipes', summary: 'The environmental policy targets microplastic river pollution to protect aquatic biodiversity.' },
                     ja: { title: '英国ウェールズ、マイクロプラスチック削減へプラスチック製ウェットティッシュを禁止', summary: '河川や海洋の生物多様性を守る環境政策として英国初の規制が始まりました。' }
                 },
@@ -480,7 +480,7 @@
             { articleId: 'ke-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '서울 도심 겨울 철새 관찰 어린이 교실', en: 'Seoul Kids Winter Bird-Watching Class', ja: 'ソウル都心で冬の渡り鳥観察教室' }
         ],
         middle: [
-            { articleId: 'km-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '한국 해양로봇 연구진, AI 기반 해양 미세플라스틱 모니터링 기술 개발', en: 'Korean Marine Robotics Team Tracks Ocean Microplastics with AI', ja: '韓国の海洋ロボット研究チーム、AIで海洋マイクロプラスチックを監視' },
+            { articleId: 'km-kr-1', code: 'KR', lat: 37.5665, lng: 126.9780, ko: '한국 해양 로봇 연구진, AI 기반 해양 미세 플라스틱 모니터링 기술 개발', en: 'Korean Marine Robotics Team Tracks Ocean Microplastics with AI', ja: '韓国の海洋ロボット研究チーム、AIで海洋マイクロプラスチックを監視' },
             { articleId: 'km-ke-1', code: 'KE', lat: -1.2921, lng: 36.8219, ko: '케냐, 지열·풍력 청정 재생에너지 80% 선도', en: 'Kenya Powers 80%+ with Clean Renewables', ja: 'ケニア、再生可能エネルギー電力8割超' },
             { articleId: 'km-br-1', code: 'BR', lat: -15.7975, lng: -47.8919, ko: '인공위성으로 아마존 생물다양성 실시간 보전', en: 'Satellites Guard Amazon Biodiversity', ja: '衛星データでアマゾンの生物多様性を保護' },
             { articleId: 'km-gb-1', code: 'GB', lat: 51.5074, lng: -0.1278, ko: '영국 웨일스, 플라스틱 물티슈 판매 금지 시행', en: 'Wales Bans Plastic Wet Wipes for Rivers', ja: '英国ウェールズ、プラ入りウェットティッシュ禁止' },
@@ -928,7 +928,14 @@
         await Promise.all(feeds.map(async (feed) => {
             try {
                 const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-                const res = await fetch(url);
+                const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = ac ? setTimeout(() => ac.abort(), 3500) : null;
+                let res;
+                try {
+                    res = await fetch(url, ac ? { signal: ac.signal } : undefined);
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return;
@@ -1172,9 +1179,14 @@
         }
     };
 
+    function isBlockedTopic(query) {
+        return Boolean(query && KIDS_BLOCK_REGEX.test(String(query)));
+    }
+
     global.KidsDataLayer = {
         REVIEW_DATE: KIDS_REVIEW_DATE,
         POLICY: KIDS_POLICY_INFO,
+        isBlockedTopic,
         isSafeForKidsTier,
         simplifySummaryText,
         fixKidsScienceProperNouns,

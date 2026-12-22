@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261221d"></script>
-    <script src="kids_data.js?v=20261221d"></script>
+    <script src="scripts.js?v=20261222a"></script>
+    <script src="kids_data.js?v=20261222a"></script>
     
     <style>
         /* ==========================================================================
@@ -460,6 +460,15 @@
             pointer-events: none; user-select: none; letter-spacing: 0.1px;
         }
         body.kids-mode #kids-mapbox-credit { display: block; }
+        body.kids-mode #map .mapboxgl-control-container,
+        body.kids-mode #map .mapboxgl-ctrl-bottom-left,
+        body.kids-mode #map .mapboxgl-ctrl-bottom-right,
+        body.kids-mode #map a { display: none !important; pointer-events: none !important; }
+        .pin-rule-hint {
+            font-size: 11px; color: var(--text-muted); line-height: 1.4;
+            margin: 4px 0 8px; padding: 5px 9px; border-radius: 8px;
+            background: var(--surface-subtle);
+        }
 
         #kids-mission-banner {
             display: none; position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 95;
@@ -617,10 +626,7 @@
         #theme-toggle-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 
         #category-filters {
-            position: relative; z-index: 10;
-            display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
-            max-width: 330px; pointer-events: auto;
-            transition: opacity 0.15s ease;
+            display: none !important;
         }
         #top-right-container.search-open #category-filters,
         body.modal-open #category-filters {
@@ -1516,7 +1522,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.21-r4</span>
+                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r1</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -1657,6 +1663,7 @@
                 <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" class="pin-input" id="kids-pin-input" placeholder="4자리 숫자" autocomplete="off" />
                 <button type="button" class="secret-toggle-btn" onclick="togglePasswordField('kids-pin-input', this)" aria-label="Show or hide PIN" aria-pressed="false">👁️</button>
             </div>
+            <div class="pin-rule-hint" id="kids-pin-rule-hint" style="display:none;">※ 금지 패턴: 같은 숫자 반복(1111)·연속 숫자(1234, 4321, 2580)</div>
             <div id="kids-pin-confirm-wrap" style="display:none;">
                 <label class="pin-field-label" id="kids-pin-label-2" for="kids-pin-confirm-input">4자리 PIN 다시 입력 (확인)</label>
                 <div class="secret-input-wrap">
@@ -1668,6 +1675,7 @@
                     <input type="password" class="krp-input" id="kids-pin-rec-setup-input" placeholder="예: 첫 직장 도시명, 좋아하는 책 제목 등 (4자 이상)" autocomplete="new-password" spellcheck="false" />
                     <button type="button" class="secret-toggle-btn" onclick="togglePasswordField('kids-pin-rec-setup-input', this)" aria-label="Show or hide recovery secret" aria-pressed="false">👁️</button>
                 </div>
+                <div class="pin-rule-hint" id="kids-secret-rule-hint">※ 금지 패턴: PIN 숫자 포함·반복 문자·날짜/연도(0101, 12월25일)·가족/기념일 단어</div>
             </div>
             <div class="pin-error" id="kids-pin-error"></div>
             <div class="cc-btns">
@@ -1877,7 +1885,7 @@
         ];
 
         // P0/품질/항목 4·5·6·8: 뉴스레터·팟캐스트·쇼핑/가격/리뷰·기능안내·열차시간표·운세·광고성 잡음 필터 (다국어 확장)
-        const PROMO_NOISE_REGEX = /(오늘의\s*운세|띠별\s*운세|별자리\s*운세|사주\s*운세|캐시워크|퀴즈\s*정답|\[부고\]|\[인사\]|\[게시판\]|\[알림\]|\[동정\]|\[공고\]|뉴스레터|아침\s*브리핑\s*구독|구독\s*안내|팟캐스트|오디오\s*클립|시청\s*방법|중계\s*일정|신청\s*방법|조회\s*방법|발급\s*방법|열차\s*시간표|기차\s*시간표|실사용\s*후기|구매\s*가이드|가격\s*총정리|출고가\s*비교|사전예약\s*혜택|특가\s*(할인|판매|세일|이벤트)|최저가\s*(할인|판매|구매)|공구\s*오픈|핫딜|선착순\s*증정|프로모션\s*(진행|실시|오픈|개최)|출시\s*기념\s*이벤트|사은품\s*증정|경품\s*이벤트|라이브\s*커머스|기획전\s*(오픈|진행|실시)|쇼핑\s*(특가|찬스|추천|꿀팁)|할인\s*(쿠폰|행사|판매|이벤트)|최대\s*\d+%\s*(할인|세일)|홈쇼핑\s*(방송|특가|론칭)|선물\s*세트\s*(출시|판매|할인)|(?:쿠팡|올리브영|무신사|다이소|지마켓|11번가).*(?:특가|세일|할인|추천템|핫딜|기획전|랭킹)|\bwelcome\s+to\s+(?:our|the|your)\s+[a-z0-9\s'-]{0,30}(?:newsletter|briefing|digest|edition|dispatch|morning|daily)\b|\bnewsletter\b|\bmorning\s+briefing\b|\bevening\s+briefing\b|\bdaily\s+briefing\b|\bweekly\s+roundup\b|\bpodcast\b|\bepisode\s+#?\d+\b|listen\s+to\s+(?:the\s+)?(?:latest\s+)?(?:podcast|episode)|new\s+episode\s+of|ouça\s+o\s+podcast|resumo\s+do\s+(?:od|dia)|^preview\s*:\s*cgtn|^how\s+to\s+(?:check|find|apply|renew|get|watch|stream|fix|use|turn|set\s*up|download|install|claim|register)\b|^como\s+(?:descobrir|fazer|consultar|renovar|saber|ver|assistir|baixar|ativar|usar|tirar|configurar|funciona)\b|passo\s+a\s+passo|saiba\s+como|veja\s+como|aprenda\s+a\s+|dicas?\s+(?:para|de)\s+|guia\s+(?:completo|definitivo|prático)|como\s+(?:usar|ativar|configurar|funciona)\s+o\s+|o\s+que\s+é\s+e\s+como|recursos?\s+(?:escondidos|secretos)|conheça\s+(?:os|as)\s+\d+\s+recursos|^lua\s+hoje\b|fase\s+da\s+lua|horóscopo|مواعيد\s*القطارات|مواعيد\s*قطارات|أسعار\s*الذهب|سعر\s*الذهب|أسعار\s*العملات|سعر\s*الدولار\s*اليوم|مواقيت\s*الصلاة|حالة\s*الطقس\s*اليوم|جدول\s*مواعيد|train\s+(?:schedule|timetable)|gold\s+price\s+today|gold\s+rate\s+today|prayer\s+times|where\s+to\s+watch|what\s+time\s+is\s+|tv\s+channel\s+and\s+live\s+stream|how\s+much\s+does\s+.{1,40}\s+cost|quanto\s+(?:custa|do\s+salário)|best\s+\w+\s+under\s+[\$£€₹]|stocking\s*stuffers|promo\s*code|coupon\s*code|black\s*friday\s*deal|cyber\s*monday\s*deal|deal\s*of\s*the\s*(?:day|week)|best\s*deals?\s*on|best\s+[a-z0-9\s-]{2,24}\s+to\s+buy|where\s+to\s+buy|gift\s+guide|price\s+drop|sponsored\s+content|advertorial|sweepstakes|horoscope|zodiac\s+sign|astrology|lottery\s+numbers|powerball\s+winning|resultado\s+da\s+(?:quina|mega-?sena|lotof[aá]cil|lotomania|dupla\s+sena|timemania)|(?:quina|mega-?sena|lotof[aá]cil)\s+de\s+hoje|concurso\s+\d{3,5}|betting\s+odds|casino\s+bonus|online\s*matches|drummer\s*curse|carols\s*in|lidl\s*écrase|bon\s*plan|code\s*promo|aspirateurs|packout|\bgutschein\b|\brabattcode\b|\bcupom\b|\bdesconto\s*imperdível\b|testamos\s*:|nós\s*testamos|vale\s+o\s+preço|vale\s+a\s+pena\s+comprar|onde\s+comprar|melhores\s+(celulares|notebooks|smartphones|fones|tvs)|melhor\s+(celular|notebook|fone)|review\s*:|tested\s*:|\bhands-on\b|\bunboxing\b|buying\s+guide|worth\s+the\s+price|worth\s+buying|im\s+test\s*:|kaufberatung|preisvergleich|가격\s*비교|가성비\s*추천|언박싱|스펙\s*비교|おすすめ\d+選|手みやげ|ギフトのプロ|絶対に外さない|価格比較|メルマガ|ニュースレター|ポッドキャスト|충격\s*실화|경악\s*영상|난리\s*난|안\s*보면\s*후회|이것만\s*알면|끝판왕\s*영상|you\s+won['’]?t\s+believe|watch\s+what\s+happens|shocking\s+moment|mind[-\s]?blowing\s+trick)/i;
+        const PROMO_NOISE_REGEX = /(오늘의\s*운세|띠별\s*운세|별자리\s*운세|사주\s*운세|캐시워크|퀴즈\s*정답|\[부고\]|\[인사\]|\[게시판\]|\[알림\]|\[동정\]|\[공고\]|뉴스레터|아침\s*브리핑\s*구독|구독\s*안내|팟캐스트|오디오\s*클립|시청\s*방법|중계\s*일정|신청\s*방법|조회\s*방법|발급\s*방법|열차\s*시간표|기차\s*시간표|실사용\s*후기|구매\s*가이드|가격\s*총정리|출고가\s*비교|사전예약\s*혜택|특가\s*(할인|판매|세일|이벤트)|최저가\s*(할인|판매|구매)|공구\s*오픈|핫딜|선착순\s*증정|프로모션\s*(진행|실시|오픈|개최)|출시\s*기념\s*이벤트|사은품\s*증정|경품\s*이벤트|라이브\s*커머스|기획전\s*(오픈|진행|실시)|쇼핑\s*(특가|찬스|추천|꿀팁)|할인\s*(쿠폰|행사|판매|이벤트)|최대\s*\d+%\s*(할인|세일)|홈쇼핑\s*(방송|특가|론칭)|선물\s*세트\s*(출시|판매|할인)|(?:쿠팡|올리브영|무신사|다이소|지마켓|11번가).*(?:특가|세일|할인|추천템|핫딜|기획전|랭킹)|\bwelcome\s+to\s+(?:our|the|your)\s+[a-z0-9\s'-]{0,30}(?:newsletter|briefing|digest|edition|dispatch|morning|daily)\b|\bnewsletter\b|\bmorning\s+briefing\b|\bevening\s+briefing\b|\bdaily\s+briefing\b|\bweekly\s+roundup\b|\bpodcast\b|\bepisode\s+#?\d+\b|listen\s+to\s+(?:the\s+)?(?:latest\s+)?(?:podcast|episode)|new\s+episode\s+of|ouça\s+o\s+podcast|resumo\s+do\s+(?:od|dia)|^preview\s*:\s*cgtn|^how\s+to\s+(?:check|find|apply|renew|get|watch|stream|fix|use|turn|set\s*up|download|install|claim|register)\b|^como\s+(?:descobrir|fazer|consultar|renovar|saber|ver|assistir|baixar|ativar|usar|tirar|configurar|funciona)\b|passo\s+a\s+passo|saiba\s+como|veja\s+como|aprenda\s+a\s+|dicas?\s+(?:para|de)\s+|guia\s+(?:completo|definitivo|prático)|como\s+(?:usar|ativar|configurar|funciona)\s+o\s+|o\s+que\s+é\s+e\s+como|recursos?\s+(?:escondidos|secretos)|conheça\s+(?:os|as)\s+\d+\s+recursos|^lua\s+hoje\b|fase\s+da\s+lua|horóscopo|مواعيد\s*القطارات|مواعيد\s*قطارات|أسعار\s*الذهب|سعر\s*الذهب|أسعار\s*العملات|سعر\s*الدولار\s*اليوم|مواقيت\s*الصلاة|حالة\s*الطقس\s*اليوم|جدول\s*مواعيد|train\s+(?:schedule|timetable)|gold\s+price\s+today|gold\s+rate\s+today|prayer\s+times|where\s+to\s+watch|what\s+time\s+is\s+|tv\s+channel\s+and\s+live\s+stream|how\s+much\s+does\s+.{1,40}\s+cost|quanto\s+(?:custa|do\s+salário)|best\s+\w+\s+under\s+[\$£€₹]|stocking\s*stuffers|promo\s*code|coupon\s*code|black\s*friday\s*deal|cyber\s*monday\s*deal|deal\s*of\s*the\s*(?:day|week)|best\s*deals?\s*on|best\s+[a-z0-9\s-]{2,24}\s+to\s+buy|where\s+to\s+buy|gift\s+guide|price\s+drop|sponsored\s+content|advertorial|sweepstakes|horoscope|zodiac\s+sign|astrology|lottery\s+numbers|powerball\s+winning|resultado\s+da\s+(?:quina|mega-?sena|lotof[aá]cil|lotomania|dupla\s+sena|timemania)|(?:quina|mega-?sena|lotof[aá]cil)\s+de\s+hoje|concurso\s+\d{3,5}|betting\s+odds|casino\s+bonus|online\s*matches|drummer\s*curse|carols\s*in|lidl\s*écrase|bon\s*plan|code\s*promo|aspirateurs|packout|\bgutschein\b|\brabattcode\b|\bcupom\b|\bdesconto\s*imperdível\b|testamos\s*:|nós\s*testamos|vale\s+o\s+preço|vale\s+a\s+pena\s+comprar|onde\s+comprar|melhores\s+(celulares|notebooks|smartphones|fones|tvs)|melhor\s+(celular|notebook|fone)|review\s*:|tested\s*:|\bhands-on\b|\bunboxing\b|buying\s+guide|worth\s+the\s+price|worth\s+buying|im\s+test\s*:|kaufberatung|preisvergleich|가격\s*비교|가성비\s*추천|언박싱|스펙\s*비교|おすすめ\d+選|手みやげ|ギフトのプロ|絶対に外さない|価格比較|メルマガ|ニュースレター|ポッドキャスト|충격\s*실화|경악\s*영상|난리\s*난|안\s*보면\s*후회|이것만\s*알면|끝판왕\s*영상|you\s+won['’]?t\s+believe|watch\s+what\s+happens|shocking\s+moment|mind[-\s]?blowing\s+trick|\bcasino\b|\bgambling\b|\bslot\s*game\b|\bjackpot\b|\bregister\s*(?:and|&)?\s*login\b|\bsign\s*up\s*(?:and|&)?\s*login\b|\blogin\s*guide\b|\bdownload\s*apk\b|\bscmp\s*plus\b|카지노|바카라|슬롯\s*게임|토토\s*사이트|가입\s*방법|로그인\s*가이드|먹튀|검토\s*연도)/i;
 
         // 품질: 유튜브 구독 홍보·쇼츠·개인 재업로드 차단 패턴
         const BAD_VIDEO_TITLE_REGEX = /(subscribe\s*(now|today|here|to\b|for\b)?|\bsubscription\b|don't\s*forget\s*to\s*subscribe|hit\s*the\s*bell|channel\s*trailer|official\s*trailer|\bpromo\b|\bteaser\b|구독과\s*좋아요|구독\s*알림|채널\s*홍보|#shorts\b|\bshorts\b|follow\s*us\s*on|download\s*our\s*app|giveaway|\bcommercial\b|\btv\s*ad\b|\btvc\b)/i;
@@ -2888,6 +2896,14 @@
                     a.removeAttribute('aria-hidden');
                 }
             });
+            if (isKids && !mapEl._wmiClickGuardAttached) {
+                mapEl._wmiClickGuardAttached = true;
+                mapEl.addEventListener('click', (ev) => {
+                    if (!isKidsModeActive()) return;
+                    const anchor = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+                    if (anchor) { ev.preventDefault(); ev.stopPropagation(); }
+                }, true);
+            }
             if (isKids && !mapboxLinkObserver && typeof MutationObserver !== 'undefined') {
                 mapboxLinkObserver = new MutationObserver(() => {
                     if (isKidsModeActive()) enforceKidsMapboxLinkGuard(true);
@@ -3443,10 +3459,29 @@
                 if (policyNoteEl) policyNoteEl.style.display = 'block';
                 tierWrap.style.display = 'grid';
                 if (confirmWrap) confirmWrap.style.display = 'block';
+                const pinHintEl = document.getElementById('kids-pin-rule-hint');
+                if (pinHintEl) {
+                    pinHintEl.style.display = 'block';
+                    pinHintEl.innerText = currentTargetLang === 'ko'
+                        ? '※ 금지 패턴: 같은 숫자 반복(1111)·연속 숫자(1234, 4321, 2580)'
+                        : currentTargetLang === 'ja'
+                        ? '※ 禁止: 同じ数字の繰り返し(1111)・連続数字(1234, 2580)'
+                        : '※ Blocked: repeated digits (1111) or sequences (1234, 4321, 2580)';
+                }
+                const secHintEl = document.getElementById('kids-secret-rule-hint');
+                if (secHintEl) {
+                    secHintEl.innerText = currentTargetLang === 'ko'
+                        ? '※ 금지 패턴: PIN 숫자 포함·반복 문자·날짜/연도(0101, 12월25일)·가족/기념일 단어'
+                        : currentTargetLang === 'ja'
+                        ? '※ 禁止: PIN数字を含む・繰り返し文字・日付/年(0101, 2025)・家族/記念日の単語'
+                        : '※ Blocked: contains PIN, repeated chars, dates/years (0101, 2025), or family/birthday words';
+                }
                 if (forgotBtn) forgotBtn.style.display = 'none';
                 selectSetupTier(kidsState.tier || 'elem');
                 btnEl.innerText = kui.setupBtn;
             } else if (action === 'tier') {
+                const pinHintEl = document.getElementById('kids-pin-rule-hint');
+                if (pinHintEl) pinHintEl.style.display = 'none';
                 titleEl.innerText = kui.tierTitle;
                 subEl.innerText = kui.tierSub;
                 if (discEl) discEl.style.display = 'none';
@@ -3458,6 +3493,8 @@
                 selectSetupTier(kidsState.tier || 'elem');
                 btnEl.innerText = kui.tierBtn;
             } else {
+                const pinHintEl = document.getElementById('kids-pin-rule-hint');
+                if (pinHintEl) pinHintEl.style.display = 'none';
                 titleEl.innerText = kui.exitTitle;
                 subEl.innerText = kui.exitSub;
                 if (discEl) discEl.style.display = 'none';
@@ -3718,6 +3755,7 @@
         }
         function cancelKidsReportConfirm() {
             resetKidsReportConfirmUI();
+            closeKidsOverlays();
         }
         window.selectKidsReportReason = selectKidsReportReason;
         window.cancelKidsReportConfirm = cancelKidsReportConfirm;
@@ -3998,7 +4036,7 @@
                 showAppToast(toastText);
             }
         }
-        const WMI_BUILD_VERSION = 'v2026.12.21-r4';
+        const WMI_BUILD_VERSION = 'v2026.12.22-r1';
         window.__WMI_BUILD_INFO = {
             version: WMI_BUILD_VERSION,
             hotspotsUpdatedAt: '',
@@ -4026,7 +4064,7 @@
             if (tsEl) {
                 const parts = [];
                 if (timeText) {
-                    const dataPrefix = currentTargetLang === 'ko' ? '데이터' : (currentTargetLang === 'ja' ? 'データ' : 'Data');
+                    const dataPrefix = currentTargetLang === 'ko' ? '스냅샷' : (currentTargetLang === 'ja' ? 'スナップショット' : 'Snapshot');
                     parts.push(`${dataPrefix} ${timeText}`);
                 }
                 if (timeText && !isKidsModeActive()) parts.push(sourceLabel);
@@ -4573,18 +4611,19 @@
             if (!rawDt) return { dateStr: '', relStr: '', ageHours: 9999 };
             const dt = normalizeArticleDate(rawDt, countryCode) || rawDt;
             const diffMs = Math.max(0, Date.now() - dt.getTime());
-            const ageMins = Math.round(diffMs / 60000);
+            const ageMinsFloor = Math.floor(diffMs / 60000);
             const ageHours = diffMs / 3600000;
+            const ageHoursFloor = Math.floor(ageHours);
             let relStr = ui.justNow;
-            // 항목 5: 시간 단위(2시간 59분 -> 3시간) 반올림 유지, 일 단위는 만 24시간 기준 내림(41시간 -> 1일 전, 50시간 -> 2일 전)!
+            // 항목 7: 과대 반올림 방지 (2시간 31분 -> 2시간 전 내림 표기!)
             if (ageHours >= 48) {
                 relStr = ui.daysAgo.replace('{n}', Math.floor(ageHours / 24));
-            } else if (ageHours >= 23.5) {
+            } else if (ageHours >= 24) {
                 relStr = ui.daysAgo.replace('{n}', 1);
-            } else if (ageMins >= 50) {
-                relStr = ui.hoursAgo.replace('{n}', Math.max(1, Math.round(ageHours)));
-            } else if (ageMins >= 1) {
-                relStr = ui.minsAgo.replace('{n}', ageMins);
+            } else if (ageHoursFloor >= 1) {
+                relStr = ui.hoursAgo.replace('{n}', ageHoursFloor);
+            } else if (ageMinsFloor >= 1) {
+                relStr = ui.minsAgo.replace('{n}', ageMinsFloor);
             }
 
             const dateStr = formatUnifiedDateTime(dt);
@@ -5182,14 +5221,40 @@
                 .replace(/터키\s*키프로스/g, '북키프로스(튀르키예계)')
                 .replace(/(?<![가-힣])터키(?=(?:[-·]|의|는|가|에|에서|를|을|와|과|정부|군|의회|대통령|외무|국방|경찰|경제|중앙은행|항공|해협|지진|내각|\s|$))/g, '튀르키예')
                 .replace(/아흐메트\s*튀르키예/g, '아흐메트 터크');
+            if (typeof out.normalize === 'function') out = out.normalize('NFKC');
             if (/[가-힣]/.test(out)) {
+                const hanjaCompounds = [
+                    ['中企', '중소기업'], ['大企', '대기업'], ['與野', '여야'], ['韓美', '한미'],
+                    ['韓日', '한일'], ['美中', '미중'], ['北韓', '북한'], ['靑瓦臺', '청와대'],
+                    ['特檢', '특검'], ['國會', '국회'], ['政界', '정계'], ['財界', '재계']
+                ];
+                for (const [hj, hg] of hanjaCompounds) out = out.replaceAll(hj, hg);
                 const hanjaMap = [
                     ['崔', '최'], ['金', '김'], ['李', '이'], ['朴', '박'], ['尹', '윤'], ['文', '문'],
                     ['韓', '한'], ['鄭', '정'], ['安', '안'], ['洪', '홍'], ['吳', '오'], ['趙', '조'],
+                    ['曺', '조'], ['盧', '노'], ['柳', '유'], ['林', '임'], ['羅', '나'], ['劉', '유'],
+                    ['姜', '강'], ['徐', '서'], ['宋', '송'], ['權', '권'], ['黃', '황'], ['張', '장'],
+                    ['全', '전'], ['沈', '심'], ['禹', '우'], ['秋', '추'], ['朱', '주'],
                     ['美', '미'], ['中', '중'], ['日', '일'], ['北', '북'], ['英', '영'], ['獨', '독'],
-                    ['佛', '불'], ['露', '러'], ['與', '여'], ['野', '야'], ['靑', '청'], ['黨', '당'], ['曺', '조']
+                    ['佛', '불'], ['露', '러'], ['與', '여'], ['野', '야'], ['靑', '청'], ['黨', '당'],
+                    ['檢', '검찰'], ['警', '경찰'], ['軍', '군'], ['前', '전'], ['現', '현']
                 ];
                 for (const [hj, hg] of hanjaMap) out = out.replaceAll(hj, hg);
+            }
+            out = out.replace(/무수한\s*아자/g, '수많은 멍(타박상)')
+                .replace(/아자는\s*격투/g, '멍은 격투')
+                .replace(/([가-힣\s])아자(가|는|를|도)(?=\s*(?:격투|발견|남|생겼|있었|입었))/g, '$1멍$2')
+                .replace(/^케사\s+/g, '오늘 아침 ')
+                .replace(/클레카/g, '신용카드')
+                .replace(/이바라키\s*다이부속\s*소/g, '이바라키대 부속 초등학교');
+            if (String(countryCode || '').toUpperCase() === 'NG' || /\b(peter\s+obi|tinubu|atiku|nigeria)\b/i.test(origLower)) {
+                out = out.replace(/(?<![A-Za-z])Peter\s+Obi(?![A-Za-z])/gi, '피터 오비')
+                    .replace(/(?<![A-Za-z])Tinubu(?![A-Za-z])/gi, '티누부')
+                    .replace(/(?<![A-Za-z])Atiku(?![A-Za-z])/gi, '아티쿠')
+                    .replace(/오비\s*후보\s*방문을\s*폭도가\s*막자/g, '폭도가 오비 후보의 방문을 막자');
+            }
+            if ((String(countryCode || '').toUpperCase() === 'HK' || /hk\$|\bhkd\b|hong\s+kong|hang\s+seng|홍콩|항셍|港元|港幣/i.test(origLower + ' ' + out)) && !/\b(rmb|cny|renminbi|yuan)\b|인민폐|人民币/i.test(origLower)) {
+                out = out.replace(/(\d[\d,.]*)\s*위안/g, '$1 홍콩달러(HK$)');
             }
             if (/엘리베이터|ascenseur|elevator/i.test(origLower + ' ' + out)) {
                 out = out.replace(/항공기\s*문/g, '엘리베이터 문');
@@ -5454,8 +5519,16 @@
                                 map.setLayoutProperty(layer.id, 'text-allow-overlap', false);
                                 map.setLayoutProperty(layer.id, 'text-ignore-placement', false);
                                 map.setLayoutProperty(layer.id, 'text-optional', true);
-                                map.setLayoutProperty(layer.id, 'text-padding', 12);
+                                map.setLayoutProperty(layer.id, 'text-padding', 16);
                                 map.setLayoutProperty(layer.id, 'text-max-angle', 25);
+                                if (/country|continent/i.test(layer.id)) {
+                                    map.setPaintProperty(layer.id, 'text-color', '#f8fafc');
+                                    map.setPaintProperty(layer.id, 'text-halo-color', 'rgba(6, 12, 28, 0.94)');
+                                    map.setPaintProperty(layer.id, 'text-halo-width', 1.8);
+                                }
+                                if (/settlement.*label/i.test(layer.id)) {
+                                    map.setLayerZoomRange(layer.id, 3.6, 24);
+                                }
                             } catch (e) {}
                         }
                     }
@@ -5824,6 +5897,16 @@
         // 항목 4: 검색 관련 뉴스의 실제 출처 국가 정확 판별 (알파벳 첫 국가 '벨라루스/아제르바이잔' 오표기 완전 해결!)
         function resolveSearchArticleCountryCode(article, localGeoResults) {
             const host = getHostname((article && (article.link || article.source_url)) || '');
+            const srcRaw = String((article && (article.source_name || article.source)) || '').toLowerCase();
+            if (srcRaw) {
+                if (/\bscmp\b|south china morning post|\brthk\b|hong kong free press|\bhkfp\b/.test(srcRaw)) return 'HK';
+                if (/\brnz\b|radio new zealand/.test(srcRaw)) return 'NZ';
+                if (/\baxios\b/.test(srcRaw)) return 'US';
+                if (/\bbbs bhutan\b/.test(srcRaw)) return 'BT';
+                if (/\bbangkok post\b/.test(srcRaw)) return 'TH';
+                if (/\bchannels tv\b|\bpremium times\b/.test(srcRaw)) return 'NG';
+                if (/\br[uú]v\b/.test(srcRaw)) return 'IS';
+            }
             // 1. 주요 글로벌/미국·뉴질랜드·홍콩·유럽 매체 도메인 우선 판별 (SCMP->HK, Axios->US, RNZ->NZ 등 출처국 오귀속 원천 차단!)
             const knownHostCountry = {
                 'axios.com': 'US', 'rnz.co.nz': 'NZ', 'stuff.co.nz': 'NZ', 'nzherald.co.nz': 'NZ',
@@ -5976,8 +6059,12 @@
             }
 
             if (newsList && newsList.length > 0) {
+                const totalCnt = Number(options.totalNewsCount) || newsList.length;
+                const totalLbl = currentTargetLang === 'ko'
+                    ? ` · 총 ${totalCnt}건`
+                    : (currentTargetLang === 'ja' ? ` · 計${totalCnt}件` : ` · ${totalCnt} total`);
                 const sortTag = ui.sortNewestLabel ? ` · ${ui.sortNewestLabel}` : '';
-                html += `<div class="unified-result-group">${escapeHtml(ui.searchNewsGroup + sortTag)}</div>`;
+                html += `<div class="unified-result-group">${escapeHtml(ui.searchNewsGroup + totalLbl + sortTag)}</div>`;
                 newsList.slice(0, 5).forEach(article => {
                     const mappedCc = article._resolvedCode || resolveSearchArticleCountryCode(article, geoList);
                     const localizedTag = mappedCc ? `[${getLocalizedCountryName(mappedCc, mappedCc)}]` : '';
@@ -6336,15 +6423,16 @@
                 const hay = `${koTitle} ${rec.t || ''} ${rec.o || ''} ${rec.s || ''}`;
                 if (matchesText(hay)) {
                     const disp = currentTargetLang === 'ko' ? (koTitle || rec.o) : (rec.o || koTitle);
+                    const resolvedSiCc = resolveSearchArticleCountryCode({ link: rec.l || '', source_name: rec.s || '' }, []) || String(rec.cc || '').toUpperCase();
                     pushHit({
                         title: rec.o || disp,
                         _displayTitle: disp,
                         description: '',
-                        link: '',
+                        link: rec.l || '',
                         pubDate: rec.d || window.__WMI_BUILD_INFO.translationsUpdatedAt || '',
                         source_name: rec.s || 'Local News',
                         language: currentTargetLang === 'ko' ? 'korean' : 'english',
-                        _resolvedCode: String(rec.cc || '').toUpperCase(),
+                        _resolvedCode: resolvedSiCc,
                         _fromLocalTranslatedIndex: true,
                         _sameLang: currentTargetLang === 'ko' && /[가-힣]/.test(disp),
                         _wasTranslated: currentTargetLang === 'ko' && /[가-힣]/.test(disp),
@@ -6602,8 +6690,19 @@
             const localGeoResults = buildLocalGeoResults(query);
             setDropdownOpen(true);
 
-            // 항목 22: 키즈 모드에서는 검색 관련 성인 뉴스를 아예 호출·표시하지 않음!
+            // 항목 22 & 9: 키즈 모드에서는 검색 관련 성인 뉴스를 아예 호출·표시하지 않음 + 차단 주제 사유 명시!
             if (isKidsModeActive()) {
+                if (localGeoResults.length === 0 && typeof KidsDataLayer !== 'undefined' && typeof KidsDataLayer.isBlockedTopic === 'function' && KidsDataLayer.isBlockedTopic(query)) {
+                    const blockedMsg = currentTargetLang === 'ko'
+                        ? '🛡️ 키즈 모드에서는 볼 수 없는 주제예요. 우주·동물·과학·나라 이름을 검색해 보세요!'
+                        : currentTargetLang === 'ja'
+                        ? '🛡️ キッズモードでは表示できないテーマです。宇宙・動物・科学・国名で検索してみてください！'
+                        : '🛡️ This topic is blocked in Kids Mode. Try searching for space, animals, science, or a country!';
+                    unifiedSearchResults.innerHTML = `<div style="padding: 16px 14px; text-align: center; color: #047857; background: rgba(16,185,129,0.08); border-radius: 10px; margin: 6px; font-weight: 700; font-size: 13px; line-height: 1.5;">${escapeHtml(blockedMsg)}</div>`;
+                    unifiedSearchItems = [];
+                    activeSearchIdx = -1;
+                    return;
+                }
                 renderUnifiedDropdown(localGeoResults, [], { loadingNews: false });
                 return;
             }
@@ -6797,17 +6896,19 @@
                         });
                     }
                 }
-                // 항목 5a & 7b: 번역 후 2차 동일 사건 중복 제거 + 다국가(국가당 최대 2건) 선별 후 최신순(시간순) 정렬!
+                // 항목 5a & 7b & 2: 번역 후 2차 동일 사건 중복 제거 + 총 건수 표기 + 다국가 선별 후 최신순 정렬!
+                const dedupedAllNews = preDiversified.filter((it, idx, arr) => !arr.slice(0, idx).some(p => areTitlesNearDuplicate(p._displayTitle || p.title, it._displayTitle || it.title)));
+                const totalMatchedCount = Math.max(dedupedAllNews.length, cleanPool.length);
                 const cleanNews = primaryEntry
-                    ? preDiversified.filter((it, idx, arr) => !arr.slice(0, idx).some(p => areTitlesNearDuplicate(p._displayTitle || p.title, it._displayTitle || it.title))).slice(0, 5)
-                    : diversifySearchNews(preDiversified, 5, 2);
+                    ? dedupedAllNews.slice(0, 5)
+                    : diversifySearchNews(dedupedAllNews, 5, 2);
                 cleanNews.sort((a, b) => {
                     const da = parsePubDate(a.pubDate);
                     const db = parsePubDate(b.pubDate);
                     return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
                 });
 
-                renderUnifiedDropdown(combinedGeo, cleanNews, { loadingNews: false, keywordSuggestions: buildKeywordSuggestions(query) });
+                renderUnifiedDropdown(combinedGeo, cleanNews, { loadingNews: false, totalNewsCount: totalMatchedCount, keywordSuggestions: buildKeywordSuggestions(query) });
             } catch (err) {
                 if (seq !== activeSearchSeq) return;
                 if (localGeoResults.length > 0) {
@@ -6909,10 +7010,10 @@
         // 해안·국경 인접 수도 대신 저배율 지구본에서도 각 나라 육지 한가운데에 정확히 찍히는 내륙 중심 앵커 좌표
         const COUNTRY_MARKER_ANCHORS = {
             US: [-98.5795, 39.8283],
-            JP: [139.0000, 37.3000],
-            KR: [127.7500, 37.1500],
-            FR: [2.4000, 46.6000],
-            IN: [80.2000, 22.8000],
+            JP: [137.8500, 36.1500],
+            KR: [127.8000, 36.4500],
+            FR: [2.2137, 46.2276],
+            IN: [78.9629, 21.1458],
             GB: [-1.8000, 52.6000],
             DE: [10.4515, 51.1657],
             AU: [134.5000, -25.5000],
@@ -6928,7 +7029,11 @@
             ZA: [24.0000, -29.0000],
             NZ: [172.5000, -42.5000],
             AR: [-65.0000, -35.0000],
-            HK: [114.1694, 22.3193]
+            HK: [114.1694, 22.3193],
+            TH: [101.0000, 15.8700],
+            NG: [8.6753, 9.0820],
+            BT: [90.4336, 27.5142],
+            IS: [-19.0208, 64.9631]
         };
         const OCEAN_MICRO_PIN_CODES = new Set(['MV', 'CV', 'SC', 'MU', 'FJ', 'BB', 'BS', 'TT', 'MT', 'MC', 'VA', 'MO']);
 
@@ -6955,7 +7060,7 @@
             const padX = 10 * scale;
             const gap = 6 * scale;
             const pillH = 24 * scale;
-            const ptrH = 6 * scale;
+            const ptrH = 11 * scale;
             const dotR = 4.2 * scale;
             const haloR = 8.5 * scale;
             const margin = 4 * scale;
@@ -7196,15 +7301,21 @@
                 const cardMeta = isKids ? ui.kidsTop5Meta : ((updLabel ? `${ui.top5UpdatedPrefix} ${updLabel}` : ui.top5Meta) + anchorNote);
                 const cardCta = isKids ? ui.kidsHotspotClickHint : ui.hotspotClickHint;
 
-                // 항목 5: #5 인도 배지는 핀 아래쪽(below)으로 전개해 네팔 국가 라벨 겹침 원천 방지!
+                // 항목 6: #5 인도 배지는 핀 아래, 한국은 서해(right 정렬), 일본은 태평양(left 정렬)으로 펼쳐 지도 라벨 충돌 회피!
                 let align = 'center';
                 const placement = (cc === 'IN') ? 'below' : 'above';
-                for (let j = 0; j < resolvedCoords.length; j++) {
-                    if (j === idx) continue;
-                    const o = resolvedCoords[j];
-                    if (Math.abs(lng - o.lng) < 24 && Math.abs(lat - o.lat) < 14) {
-                        align = (lng < o.lng) ? 'right' : 'left';
-                        break;
+                if (cc === 'KR') {
+                    align = 'right';
+                } else if (cc === 'JP') {
+                    align = 'left';
+                } else {
+                    for (let j = 0; j < resolvedCoords.length; j++) {
+                        if (j === idx) continue;
+                        const o = resolvedCoords[j];
+                        if (Math.abs(lng - o.lng) < 24 && Math.abs(lat - o.lat) < 14) {
+                            align = (lng < o.lng) ? 'right' : 'left';
+                            break;
+                        }
                     }
                 }
 
@@ -7409,7 +7520,7 @@
             syncVisibleGlobeFeatures();
 
             // 항목 6: 초기 로드 지연을 없애기 위해 hotspots.json 프리페치 즉시 시작!
-            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261221d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222a&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                 .then(res => res.json())
                 .catch(() => null);
 
@@ -7417,8 +7528,8 @@
             window.loadStandardHotspots = function loadStandardHotspots(useEarly = false) {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
                 const fetchPromise = useEarly
-                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261221d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
-                    : fetch(`hotspots.json?v=20261221d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
+                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222a&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
+                    : fetch(`hotspots.json?v=20261222a&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
                 fetchPromise
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -8285,7 +8396,15 @@
 
             const cleanItems = data.items.filter(it => {
                 if (!it || !it.id || !it.id.videoId || !it.snippet) return false;
-                return !isBadVideoCandidate(decodeHtmlEntities(it.snippet.title || ''), decodeHtmlEntities(it.snippet.channelTitle || ''));
+                const vt = decodeHtmlEntities(it.snippet.title || '');
+                const vc = decodeHtmlEntities(it.snippet.channelTitle || '');
+                const vd = decodeHtmlEntities(it.snippet.description || '');
+                if (isBadVideoCandidate(vt, vc)) return false;
+                if (Array.isArray(options.countryTokens) && options.countryTokens.length > 0) {
+                    const hay = `${vt} ${vc} ${vd}`.toLowerCase();
+                    if (!options.countryTokens.some(tok => tok && hay.includes(tok))) return false;
+                }
+                return true;
             });
             if (cleanItems.length === 0) return null;
 
@@ -8386,9 +8505,13 @@
                 const baseQuery = currentCategory !== 'general'
                     ? `${localCountryName} ${catTermLocal}`
                     : (CUSTOM_QUERIES[countryCode] || `${searchKeyword} ${localCountryName} news`);
+                const countryRelTokens = Array.from(new Set([
+                    enName, localCountryName, (entry && entry.capital) || '', (entry && entry.capitalKo) || '',
+                    (entry && entry.officialChannelName) || '', ...((entry && entry.relKeywords) || [])
+                ].map(s => String(s || '').trim().toLowerCase()).filter(s => s.length >= 2)));
                 const strictQuery = `${baseQuery}${currentCategory === 'general' ? '' : extraQuery} -vlog -music`;
 
-                let hit = await searchYouTubeVideo(strictQuery, { videoCategoryId, regionCode: countryCode, relevanceLanguage: localLang, category: currentCategory });
+                let hit = await searchYouTubeVideo(strictQuery, { videoCategoryId, regionCode: countryCode, relevanceLanguage: localLang, category: currentCategory, countryTokens: countryRelTokens });
                 if (hit) {
                     result.type = 'local'; result.videoId = hit.videoId; result.videoTitle = hit.videoTitle; result.channelName = hit.channelName; result.publishedAt = hit.publishedAt || '';
                     return result;
@@ -8397,8 +8520,8 @@
                 const broadQuery = currentCategory !== 'general'
                     ? `${enName}${extraQuery} news`
                     : `${enName} news`;
-                hit = await searchYouTubeVideo(broadQuery, { videoCategoryId, category: currentCategory });
-                if (!hit) hit = await searchYouTubeVideo(broadQuery, { category: currentCategory });
+                hit = await searchYouTubeVideo(broadQuery, { videoCategoryId, category: currentCategory, countryTokens: countryRelTokens });
+                if (!hit) hit = await searchYouTubeVideo(broadQuery, { category: currentCategory, countryTokens: countryRelTokens });
                 if (hit) {
                     result.type = 'localBroad'; result.videoId = hit.videoId; result.videoTitle = hit.videoTitle; result.channelName = hit.channelName; result.publishedAt = hit.publishedAt || '';
                 }
@@ -8412,7 +8535,7 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v14';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v15';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
@@ -8459,7 +8582,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261221d`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261222a`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -9187,7 +9310,12 @@
             document.getElementById('trivia-flag').innerText = (preLoc && preLoc.code) ? countryCodeToFlag(preLoc.code) : '🌍';
             document.getElementById('news-title').innerText = (preLoc && preLoc.name) ? preLoc.name : '…';
             document.getElementById('modal-trans-badge').classList.remove('visible');
-            document.getElementById('loading-msg').innerText = ui.loading;
+            const loadMsgEl = document.getElementById('loading-msg');
+            if (loadMsgEl) {
+                loadMsgEl.innerText = isKidsModeActive()
+                    ? (currentTargetLang === 'ko' ? '🛡️ 안전한 키즈 학습 이야기를 불러오고 있어요…' : currentTargetLang === 'ja' ? '🛡️ 安全なキッズ学習記事を読み込み中…' : '🛡️ Loading safe Kids learning stories…')
+                    : ui.loading;
+            }
             document.getElementById('news-fallback-notice').style.display = 'none';
             document.getElementById('trivia-bar').style.display = 'none';
             
@@ -9208,6 +9336,8 @@
         function showErrorBox(message) {
             const modal = document.getElementById('news-modal');
             if (modal) modal.classList.remove('is-loading');
+            const lmClearP = document.getElementById('loading-msg');
+            if (lmClearP) lmClearP.innerText = '';
             document.getElementById('error-msg').innerText = message; 
             document.getElementById('error-msg').style.display = 'block';
             document.getElementById('loading-skeleton').style.display = 'none';
@@ -9349,6 +9479,8 @@
 
             const modal = document.getElementById('news-modal');
             if (modal) modal.classList.remove('is-loading');
+            const lmClearP = document.getElementById('loading-msg');
+            if (lmClearP) lmClearP.innerText = '';
             document.getElementById('loading-skeleton').style.display = 'none';
             document.getElementById('modal-content-area').classList.add('ready');
             document.getElementById('trivia-flag').innerText = countryCodeToFlag(countryCode);
@@ -9398,7 +9530,7 @@
                                 <span class="kids-topic-badge">${escapeHtml((kui.topics && kui.topics[art.topic]) || kui.topicFallback)}</span>
                                 ${originBadgeHtml}
                                 <span class="article-source-name">${escapeHtml(art.source)}</span>
-                                <span class="article-date-str">· ${escapeHtml(art.dateKind === 'rss_pub' ? (currentTargetLang === 'ko' ? '원문 발행 ' : currentTargetLang === 'ja' ? '公開 ' : 'Published ') : (currentTargetLang === 'ko' ? '검수 ' : currentTargetLang === 'ja' ? '検収 ' : 'Reviewed '))}${escapeHtml(art.date)}</span>
+                                <span class="article-date-str">· ${escapeHtml(art.dateKind === 'rss_pub' ? (currentTargetLang === 'ko' ? `원문 발행 ${art.date}` : currentTargetLang === 'ja' ? `公開 ${art.date}` : `Published ${art.date}`) : (currentTargetLang === 'ko' ? `검수 ${art.date} · 원문 발행일 미제공` : currentTargetLang === 'ja' ? `検収 ${art.date} · 元記事公開日なし` : `Reviewed ${art.date} · Original date N/A`))}</span>
                             </div>
                             <button type="button" class="kids-report-btn" onclick="openKidsReportModal(${escapeHtml(JSON.stringify(art.id))}, ${escapeHtml(JSON.stringify(art.title))}, ${escapeHtml(JSON.stringify(countryCode))})">${escapeHtml(kui.reportBtn)}</button>
                         </div>
@@ -9428,6 +9560,8 @@
             const countryCode = locationInfo.code;
             const modal = document.getElementById('news-modal');
             if (modal) modal.classList.remove('is-loading');
+            const lmClearP = document.getElementById('loading-msg');
+            if (lmClearP) lmClearP.innerText = '';
 
             const vidWrap = document.getElementById('video-section-wrap');
             if (vidWrap) vidWrap.style.display = 'block';
@@ -9457,7 +9591,7 @@
             if (videoWrapper) {
                 if (!isIsolated) {
                     videoWrapper.style.display = 'block';
-                    videoWrapper.innerHTML = `<div class="skeleton-box" style="width:100%;aspect-ratio:16/9;border-radius:14px;"></div>`;
+                    videoWrapper.innerHTML = `<div class="sk-block" style="width:100%;aspect-ratio:16/9;border-radius:14px;"></div>`;
                 } else {
                     videoWrapper.style.display = 'none';
                     videoWrapper.innerHTML = '';
@@ -9483,7 +9617,7 @@
             if (freshEl) freshEl.style.display = 'none';
             if (textContainer) {
                 textContainer.classList.add('loading-placeholder');
-                textContainer.innerHTML = `<div class="skeleton-box" style="height:108px;margin-bottom:10px;border-radius:14px;"></div><div class="skeleton-box" style="height:108px;margin-bottom:10px;border-radius:14px;"></div><div class="skeleton-box" style="height:108px;border-radius:14px;"></div>`;
+                textContainer.innerHTML = `<div class="panel-status-banner" style="margin-bottom:10px;">⏳ ${escapeHtml(ui.loading)}</div><div class="sk-block" style="height:108px;margin-bottom:10px;border-radius:14px;"></div><div class="sk-block" style="height:108px;margin-bottom:10px;border-radius:14px;"></div><div class="sk-block" style="height:108px;border-radius:14px;"></div>`;
             }
             resetModalScroll();
         }
@@ -9564,8 +9698,17 @@
                             ? ui.freshnessRealtime
                             : (ui.freshnessRssDelayed || ui.freshnessRealtime);
                     }
+                    const snapDt = snapshotUpdatedAt ? new Date(snapshotUpdatedAt) : null;
+                    const snapStr = (snapDt && !isNaN(snapDt.getTime())) ? formatUnifiedDateTime(snapDt) : '';
+                    const newestDt = articles.length > 0
+                        ? new Date(Math.max(...articles.map(a => { const d = normalizeArticleDate(parsePubDate(a.pubDate), countryCode); return d ? d.getTime() : 0; })))
+                        : null;
+                    const newestStr = (newestDt && newestDt.getTime() > 0 && !isNaN(newestDt.getTime())) ? formatUnifiedDateTime(newestDt) : '';
+                    const splitNote = (newestStr || snapStr)
+                        ? ` · ${currentTargetLang === 'ko' ? `최신 기사 ${newestStr || '-'}${snapStr ? ` / 스냅샷 ${snapStr}` : ''}` : `Latest ${newestStr || '-'}${snapStr ? ` / Snapshot ${snapStr}` : ''}`}`
+                        : '';
                     const tzSuffix = (viewerTz && ui.viewerTzNote) ? ` · ${ui.viewerTzNote.replace('{tz}', viewerTz)}` : '';
-                    freshEl.innerText = baseFresh + tzSuffix;
+                    freshEl.innerText = baseFresh + splitNote + tzSuffix;
                     freshEl.style.display = 'inline-flex';
                 }
                 const renderArticleCard = (art, idx, isSecondary = false) => {
@@ -9676,7 +9819,7 @@
                 textIndicator.style.display = 'none';
                 if (freshEl) freshEl.style.display = 'none';
                 textContainer.classList.remove('loading-placeholder');
-                textContainer.innerHTML = renderCountryInfoCard(countryCode, locationInfo.name, {
+                textContainer.innerHTML = `<div class="panel-status-banner sparse">ℹ️ ${escapeHtml(ui.noTextTitle)} — ${escapeHtml(ui.noTextDesc)}</div>` + renderCountryInfoCard(countryCode, locationInfo.name, {
                     isKids: false,
                     includeWords: false,
                     subText: `${ui.noTextTitle} — ${ui.noTextDesc}`
@@ -9725,7 +9868,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261221d';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222a';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
