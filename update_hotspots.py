@@ -86,7 +86,8 @@ TRANSLATION_GLOSSARY_PROMPT = """당신은 글로벌 국제뉴스 전문 한국�
 # 항목 1 & 6: NewsData 429/Nominatim 장애와 무관하게 100% 동작하는 공신력 글로벌 직통 RSS 파이프라인!
 GLOBAL_RSS_CANDIDATES = [
     {
-        "code": "US", "name": "미국", "region": "americas", "lat": 39.8283, "lng": -98.5795, "lang": "en",
+        "code": "US", "name": "미국", "region": "north_america", "lat": 39.8283, "lng": -98.5795, "lang": "en",
+        "home_re": r"\b(u\.?s\.?|united\s+states|american|trump|biden|congress|senate|white\s+house|pentagon|fed\b|federal|washington|california|texas|florida|new\s+york)\b",
         "feeds": [
             "https://rss.nytimes.com/services/xml/rss/nyt/US.xml",
             "https://www.cbsnews.com/latest/rss/us",
@@ -94,36 +95,41 @@ GLOBAL_RSS_CANDIDATES = [
         ],
     },
     {
-        "code": "JP", "name": "일본", "region": "east_asia", "lat": 36.1500, "lng": 137.8500, "lang": "ja",
+        "code": "JP", "name": "일본", "region": "asia", "lat": 36.1500, "lng": 137.8500, "lang": "ja",
+        "home_re": r"(日本|東京|大阪|国会|首相|政府|日銀|円安|円高|自民|衆院|参院|防衛|経産|高市|石破|japan|tokyo|yen|boj|diet)",
         "feeds": [
             "https://www.nhk.or.jp/rss/news/cat0.xml",
             "https://toyokeizai.net/list/feed/rss",
         ],
     },
     {
-        "code": "KR", "name": "대한민국", "region": "east_asia", "lat": 36.4500, "lng": 127.8000, "lang": "ko",
+        "code": "KR", "name": "대한민국", "region": "asia", "lat": 36.8500, "lng": 127.6500, "lang": "ko",
+        "home_re": r"(한국|대한민국|서울|국회|정부|대통령|총리|금리|한은|수출|반도체|외교|안보|법안|예산|방산|korea|seoul)",
         "feeds": [
+            "https://www.yna.co.kr/rss/economy.xml",
             "https://www.yna.co.kr/rss/politics.xml",
-            "https://www.yna.co.kr/rss/society.xml",
             "https://www.yna.co.kr/rss/news.xml",
         ],
     },
     {
-        "code": "FR", "name": "프랑스", "region": "europe", "lat": 46.2276, "lng": 2.2137, "lang": "fr",
-        "feeds": [
-            "https://www.francetvinfo.fr/france.rss",
-            "https://www.lemonde.fr/politique/rss_full.xml",
-        ],
-    },
-    {
-        "code": "IN", "name": "인도", "region": "south_asia", "lat": 21.1458, "lng": 78.9629, "lang": "en",
+        "code": "IN", "name": "인도", "region": "asia", "lat": 21.1458, "lng": 78.9629, "lang": "en",
+        "home_re": r"\b(india|indian|modi|delhi|new\s+delhi|mumbai|parliament|lok\s+sabha|rajya\s+sabha|rbi|supreme\s+court|rupee|isro|bjp|congress)\b",
         "feeds": [
             "https://www.thehindu.com/news/national/feeder/default.rss",
             "https://indianexpress.com/section/india/feed/",
         ],
     },
     {
+        "code": "FR", "name": "프랑스", "region": "europe", "lat": 46.2276, "lng": 2.2137, "lang": "fr",
+        "home_re": r"\b(france|fran[çc]ais|paris|macron|gouvernement|assembl[ée]e|s[ée]nat|ministre|budget|retraite|gr[èe]ve|ue\b|europe)\b",
+        "feeds": [
+            "https://www.francetvinfo.fr/france.rss",
+            "https://www.lemonde.fr/politique/rss_full.xml",
+        ],
+    },
+    {
         "code": "GB", "name": "영국", "region": "europe", "lat": 52.6000, "lng": -1.8000, "lang": "en",
+        "home_re": r"\b(uk|britain|british|london|england|scotland|wales|starmer|parliament|commons|lords|nhs|treasury|boe|bank\s+of\s+england|downing\s+street)\b",
         "feeds": [
             "https://feeds.bbci.co.uk/news/uk/rss.xml",
             "https://www.theguardian.com/uk-news/rss",
@@ -131,19 +137,64 @@ GLOBAL_RSS_CANDIDATES = [
     },
     {
         "code": "DE", "name": "독일", "region": "europe", "lat": 51.1657, "lng": 10.4515, "lang": "de",
+        "home_re": r"\b(deutschland|german|germany|berlin|bundestag|bundesrat|bundesregierung|kanzler|merz|scholz|spd|cdu|afd|wirtschaft|haushalt)\b",
         "feeds": [
             "https://www.tagesschau.de/inland/index~rss2.xml",
             "https://www.spiegel.de/politik/deutschland/index.rss",
         ],
     },
     {
-        "code": "AU", "name": "오스트레일리아", "region": "oceania", "lat": -25.5000, "lng": 134.5000, "lang": "en",
+        "code": "BR", "name": "브라질", "region": "south_america", "lat": -15.7801, "lng": -47.9292, "lang": "pt",
+        "home_re": r"\b(brasil|brazil|bras[íi]lia|lula|stf|congresso|c[âa]mara|senado|governo|banco\s+central|real|economia|s[ãa]o\s+paulo|rio)\b",
+        "feeds": [
+            "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",
+            "https://g1.globo.com/rss/g1/",
+        ],
+    },
+    {
+        "code": "AR", "name": "아르헨티나", "region": "south_america", "lat": -35.0000, "lng": -65.0000, "lang": "es",
+        "home_re": r"\b(argentin[ao]|buenos\s+aires|milei|congreso|senado|diputados|caputo|peso|bcra|presupuesto|gobierno|rigi|inflaci[óo]n)\b",
+        "feeds": [
+            "https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/politica/?outputType=xml",
+            "https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/economia/?outputType=xml",
+        ],
+    },
+    {
+        "code": "ZA", "name": "남아프리카 공화국", "region": "africa", "lat": -29.0000, "lng": 24.0000, "lang": "en",
+        "home_re": r"\b(south\s+africa|ramaphosa|pretoria|cape\s+town|johannesburg|anc|da\b|eskom|rand|parliament|treasury|sarb)\b",
+        "feeds": [
+            "https://www.dailymaverick.co.za/dmrss/",
+        ],
+    },
+    {
+        "code": "NG", "name": "나이지리아", "region": "africa", "lat": 9.0820, "lng": 8.6753, "lang": "en",
+        "home_re": r"\b(nigeria|nigerian|abuja|lagos|tinubu|cbn|naira|senate|reps|nnpc|fg\b|federal\s+government|kano|atiku|peter\s+obi)\b",
+        "feeds": [
+            "https://www.channelstv.com/feed/",
+            "https://www.premiumtimesng.com/feed",
+        ],
+    },
+    {
+        "code": "EG", "name": "이집트", "region": "africa", "lat": 26.8206, "lng": 30.8025, "lang": "en",
+        "home_re": r"\b(egypt|egyptian|cairo|sisi|madbouly|suez|cbe|pound|parliament|ministry|imf|red\s+sea|alexandria)\b",
+        "feeds": [
+            "https://www.dailynewsegypt.com/feed/",
+        ],
+    },
+    {
+        "code": "AU", "name": "오스트레일리아", "region": "oceania", "lat": -23.2000, "lng": 134.0000, "lang": "en",
+        "home_re": r"\b(australia|australian|canberra|sydney|melbourne|albanese|rba|treasurer|parliament|queensland|victoria|nsw|tasmania)\b",
         "feeds": [
             "https://www.abc.net.au/news/feed/51120/rss.xml",
             "https://www.theguardian.com/australia-news/rss",
         ],
     },
 ]
+
+FOREIGN_CONFLICT_CHECK_RE = re.compile(
+    r"\b(serbia|serbian|ukraine|ukrainian|russia|russian|gaza|hamas|israel|israeli|syria|syrian|yemen|sudan|myanmar|iran|iranian|north\s+korea)\b",
+    re.IGNORECASE,
+)
 
 PROMO_TITLE_REGEX = re.compile(
     r"("
@@ -152,12 +203,12 @@ PROMO_TITLE_REGEX = re.compile(
     r"\bdeal(s)?\s+of\s+the\b|\bbest\s+deals?\b|\bpromo\s+code\b|\bcoupon\b|\bdiscount\b|\bgift\s+guide\b|"
     r"\bwhere\s+to\s+buy\b|\bworth\s+buying\b|\bprice\s+drop\b|\breview\s*:|\bhands-on\b|\bunboxing\b|"
     r"\bhow\s+to\s+(watch|stream|check|find|apply|renew|get|fix|use)\b|\bwhere\s+to\s+watch\b|"
-    r"\bhoroscope\b|\bzodiac\b|\blottery\b|\bcrossword\b|\bwordle\b|\bquiz\s*:|\bsponsored\b|\badvertorial\b|"
+    r"\bhoroscope\b|\bzodiac\b|\blottery\b|\bcrossword\b|\bsuper\s*quiz\b|\bwordle\b|\bquiz\s*:|\bsponsored\b|\badvertorial\b|"
     r"\bcasino\b|\bgambling\b|\bbetting\b|\bslot\s*game\b|\bjackpot\b|\bregister\s*(?:and|&)?\s*login\b|"
     r"\bsign\s*up\s*(?:and|&)?\s*login\b|\blogin\s*guide\b|\bdownload\s*apk\b|\bscmp\s*plus\b|"
     r"카지노|바카라|슬롯\s*게임|토토\s*사이트|가입\s*방법|로그인\s*가이드|먹튀|심층\s*분석|검토\s*연도|"
     r"^preview\s*:|^watch\s+live\s*:|^\[?now\s+streaming\]?|【配信中】|"
-    r"뉴스레터|환영합니다|구독\s*안내|팟캐스트|특가|최저가|할인\s*코드|운세|정답\s*공개|\[부고\]|\[인사\]|\[동정\]"
+    r"뉴스레터|환영합니다|구독\s*안내|팟캐스트|특가|최저가|할인\s*코드|운세|슈퍼퀴즈|정답\s*공개|\[부고\]|\[인사\]|\[동정\]"
     r")",
     re.IGNORECASE,
 )
@@ -188,7 +239,11 @@ TRIVIAL_HOTSPOT_REGEX = re.compile(
     r"frost\s+warning|snow\s+advisory|boxing\s+day|christmas\s+shopping|"
     r"\bsanta\b|gift\s+return|scmp\s+plus|아자|あざ|"
     r"deer\s+antler|antlers?|사슴뿔|police\s+bust|wildlife\s+seizure|"
-    r"burglary|shoplifting|stray\s+dog|local\s+theft"
+    r"burglary|shoplifting|stray\s+dog|local\s+theft|"
+    r"투쟁동력|보수\s*분열|전직\s*국회의원|당권|공천|"
+    r"joanne\s+young|call\s+out\s+abuse|학대를\s*지적|domestic\s+abuse\s+case|"
+    r"karnataka|bengaluru|tamil\s+nadu|kerala|chennai|pune|"
+    r"women['’]s\s+quota.*delimitation|여성의\s*보호구역"
     r")",
     re.IGNORECASE,
 )
@@ -201,24 +256,45 @@ AR_SPAIN_NOISE_REGEX = re.compile(
 )
 
 
-def are_titles_near_duplicate(t1, t2):
-    """동일 사건 중복 기사 판별 (한글·영문 핵심 토큰 2글자 이상 Jaccard/공유 고유명사)."""
+def are_titles_near_duplicate(t1, t2, desc1="", desc2=""):
+    """동일 사건 중복 기사 판별 (속보/종합 접두 제거 + 핵심 고유명사 클러스터 + 제목/요약 토큰 중첩)."""
+    def _strip_prefix(s):
+        out = clean_text(s)
+        out = re.sub(r"^\s*(?:\[(?:속보|종합|단독|상보|1보|2보|포토|영상)\]\s*|\((?:속보|종합|상보|1보|2보)\)\s*|BREAKING\s*:\s*|LIVE\s*:\s*|EN\s+VIVO\s*:\s*)+", "", out, flags=re.I)
+        out = re.sub(r"\s*\((?:종합|상보|1보|2보)\)\s*$", "", out)
+        return out.lower()
+    _STOP = {
+        "the", "and", "for", "with", "from", "that", "this", "says", "after", "over",
+        "into", "will", "about", "more", "new", "year", "2026", "2027", "종합", "속보",
+        "대통령", "정부", "장관", "의원", "임명", "발표", "논의", "관련", "대한", "위해",
+        "있는", "없는", "했다", "된다", "것으로", "라고", "하며", "에서", "으로", "까지",
+        "만의", "만에", "열려", "개최", "성사", "추진", "이어", "전국", "확산", "결의",
+        "규탄", "학생", "대학", "대학생", "10년",
+    }
     def _toks(s):
-        norm = clean_text(s).lower()
-        return {w for w in re.findall(r"[가-힣]{2,}|[a-z0-9]{3,}", norm) if w not in {
-            "the", "and", "for", "with", "from", "that", "this", "says", "after", "over",
-            "into", "will", "about", "more", "new", "year", "2026", "2027", "종합", "속보",
-            "대통령", "정부", "장관", "의원", "임명", "발표", "논의", "관련", "대한", "위해",
-            "있는", "없는", "했다", "된다", "것으로", "라고", "하며", "에서", "으로", "까지",
-        }}
+        return {w for w in re.findall(r"[가-힣]{2,}|[a-z0-9]{3,}", _strip_prefix(s)) if w not in _STOP}
     s1, s2 = _toks(t1), _toks(t2)
     if not s1 or not s2:
         return False
     inter = s1 & s2
-    if len(inter) >= 2 and any(k in inter for k in ("특검보", "홍용호", "kessaci", "insoumise", "ecologistes", "조작기소")):
-        return True
     union = s1 | s2
-    return (len(inter) / len(union)) >= 0.42 or (len(inter) >= 3 and len(inter) / min(len(s1), len(s2)) >= 0.6)
+    if len(inter) >= 1 and any(k in inter for k in ("특검보", "홍용호", "kessaci", "조작기소")):
+        return True
+    p1, p2 = _strip_prefix(t1), _strip_prefix(t2)
+    if (("서강대" in p1 and "서강대" in p2) and any(k in p1 for k in ("총회", "학생총회")) and any(k in p2 for k in ("총회", "학생총회"))):
+        return True
+    if ("조희대" in (p1 + " " + desc1) and "조희대" in (p2 + " " + desc2) and "탄핵" in (p1 + " " + desc1) and "탄핵" in (p2 + " " + desc2)):
+        return True
+    if len(inter) >= 2 and any(k in inter for k in ("insoumise", "ecologistes", "총회", "학생총회")):
+        return True
+    if (len(inter) / len(union)) >= 0.38 or (len(inter) >= 2 and len(inter) / min(len(s1), len(s2)) >= 0.50):
+        return True
+    if desc1 and desc2:
+        d1 = _toks(desc1[:120])
+        d2 = _toks(desc2[:120])
+        if len(d1 & d2) >= 4:
+            return True
+    return False
 
 MAJOR_HOTSPOT_REGEX = re.compile(
     r"("
@@ -497,11 +573,20 @@ def post_process_ko(translated, orig, country_code=""):
         out = re.sub(r"오비\s*후보\s*방문을\s*폭도가\s*막자", "폭도가 오비 후보의 방문을 막자", out)
     if (country_code == "HK" or re.search(r"hk\$|\bhkd\b|hong\s+kong|hang\s+seng|홍콩|항셍|港元|港幣", orig_l + " " + out)) and not re.search(r"\b(rmb|cny|renminbi|yuan)\b|인민폐|人民币", orig_l):
         out = re.sub(r"(\d[\d,.]*)\s*위안", r"\1 홍콩달러(HK$)", out)
-    if country_code == "BT" or re.search(r"\bbhutan\b|thimphu|paro\b", orig_l):
+    if country_code == "BT" or re.search(r"\bbhutan\b|thimphu|paro\b|\bNu\.?\s*\d", orig_l, re.I):
         out = re.sub(r"콩고민주공화국\s*\(\s*DRC\s*\)", "부탄 국세·관세청(DRC)", out)
+        out = re.sub(r"\bNu\.?\s*(\d[\d,.]*)\s*billion\b", r"\g<1>0억 눌트럼(Nu.)", out, flags=re.I)
+        out = re.sub(r"(\d[\d,.]*(?:억|만|천|백)?)\s*개(?=\s*(?:업그레이드|투자|규모|예산|지원|지출|공사|사업))", r"\1 눌트럼(Nu.)", out)
+    if country_code == "AR" or re.search(r"banco\s+naci[óo]n|d[óo]lar\s+blue|방코\s*나시온|파란색\s*달러", orig_l + " " + out, re.I):
+        out = re.sub(r"파란색\s*달러", "블루 달러(비공식 환율)", out)
+        if re.search(r"cotiza|banco\s+naci[óo]n|d[óo]lar\s+blue|paralelo|oficial|방코\s*나시온|블루\s*달러|공식\s*통화|환율", orig_l + " " + out, re.I):
+            out = re.sub(r"(?<!미화\s)(\d[\d,.]*)\s*달러(?=\s*(?:로|에|에서|까지|선|대|를|을|\s|$))", r"\1페소(ARS)", out)
+    if country_code == "HK" or re.search(r"\babby\s+choi\b|최애비", orig_l + " " + out, re.I):
+        out = out.replace("최애비", "애비 초이(Abby Choi)")
+        out = re.sub(r"(?<![A-Za-z])Abby\s+Choi(?:\s+Tin-?fung)?(?![A-Za-z])", "애비 초이(Abby Choi)", out, flags=re.I)
     if re.search(r"[가-힣]", out):
         out = re.sub(r"\([\u4E00-\u9FFF\uF900-\uFAFF]+\)", "", out)
-    out = re.sub(r"\.{3,}", "…", out)
+    out = re.sub(r"\.{2,}", "…", out)
     # 튀르키예 국명 표기 일원화 (투르키예/터키/Türkiye -> 튀르키예, 인명 Ahmet Türk 보호)
     out = re.sub(r"투르키예|T[üu]rkiye", "튀르키예", out, flags=re.I)
     out = re.sub(r"터키\s*리라", "튀르키예 리라", out)
@@ -724,6 +809,13 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     "tagesschau.de": "Tagesschau",
                     "spiegel.de": "Der Spiegel",
                     "abc.net.au": "ABC News Australia",
+                    "agenciabrasil.ebc.com.br": "Agência Brasil",
+                    "g1.globo.com": "G1 Globo",
+                    "lanacion.com.ar": "La Nación",
+                    "dailymaverick.co.za": "Daily Maverick",
+                    "channelstv.com": "Channels TV",
+                    "premiumtimesng.com": "Premium Times",
+                    "dailynewsegypt.com": "Daily News Egypt",
                 }
                 clean_source = next((v for k, v in source_map.items() if k in feed_url), ch_title[:40] or country_cfg["name"])
                 items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
@@ -749,16 +841,24 @@ def fetch_best_rss_item(country_cfg, now_utc):
                         continue
                     pub_dt = parse_rss_pubdate(pub_el.text if pub_el is not None else "")
                     pub_dt = normalize_future_pubdate(pub_dt, country_cfg.get("code", ""), now_utc)
+                    if pub_dt and pub_dt > now_utc:
+                        pub_dt = now_utc
                     if pub_dt and pub_dt < cutoff:
+                        continue
+                    combined_hc = f"{title} {desc[:220]}"
+                    home_re = country_cfg.get("home_re", "")
+                    is_home_topic = bool(home_re and re.search(home_re, combined_hc, re.I))
+                    if FOREIGN_CONFLICT_CHECK_RE.search(combined_hc) and not is_home_topic:
                         continue
                     raw_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
                     age_hours = max(0.0, (now_utc.timestamp() - raw_ts) / 3600.0)
                     recency_score = max(0.0, 40.0 * (1.0 - min(age_hours, 24.0) / 24.0))
                     fresh_bonus = 45.0 if age_hours <= 12.0 else -30.0
+                    home_bonus = 25.0 if is_home_topic else -15.0
                     has_rich_desc = bool(desc and len(desc) >= 25 and desc.lower() != title.lower())
                     desc_score = 25.0 if has_rich_desc else 0.0
                     major_score = 45.0 if MAJOR_HOTSPOT_REGEX.search(f"{title} {desc[:200]}") else 0.0
-                    total_score = recency_score + fresh_bonus + desc_score + major_score
+                    total_score = recency_score + fresh_bonus + home_bonus + desc_score + major_score
                     if best is None or total_score > best["score"] or (total_score == best["score"] and raw_ts > best["ts"]):
                         best = {
                             "title": title,
@@ -1290,6 +1390,8 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
                 link = (l_el.text or l_el.attrib.get("href") or "").strip() if l_el is not None else ""
                 pub_dt = parse_rss_pubdate(p_el.text if p_el is not None else "")
                 pub_dt = normalize_future_pubdate(pub_dt, cc, now_utc)
+                if pub_dt and pub_dt > now_utc:
+                    pub_dt = now_utc
                 if pub_dt and pub_dt < cutoff_72h:
                     continue
                 pub_iso = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""
@@ -1362,11 +1464,12 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
         merged_hashes = dict(hashes_map)
         for pk, pv in prev_ko.items():
             if pk not in merged_ko and len(merged_ko) < 1600 and isinstance(pv, str) and re.search(r"[\uac00-\ud7af]{2,}", pv):
-                merged_ko[pk] = pv
+                merged_ko[pk] = re.sub(r"\.{2,}", "…", pv)
                 if pk in prev_hashes:
                     merged_hashes[pk] = prev_hashes[pk]
         ko_map = merged_ko
         hashes_map = merged_hashes
+    ko_map = {k: re.sub(r"\.{2,}", "…", str(v)) for k, v in ko_map.items()}
 
     if len(ko_map) < 20:
         print(f"Warning: only pre-translated {len(ko_map)} entries; keeping existing news_translations.json if present.")
@@ -1393,6 +1496,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
         for pk, pv in prev_en.items():
             if pk not in en_map and len(en_map) < 700 and isinstance(pv, str) and re.search(r"[A-Za-z]{3,}", pv):
                 en_map[pk] = pv
+    en_map = {k: re.sub(r"\.{2,}", "…", str(v)) for k, v in en_map.items()}
     print(f"[pretrans-en] Pre-translated {len(en_map)} English entries for non-English countries.")
     print(f"[translate-metrics] {TRANSLATE_METRICS}")
 
@@ -1453,7 +1557,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
             t_ko = post_process_ko(orig_t, orig_t, cc) if (cc == "KR" and re.search(r"[\uac00-\ud7af]{2,}", orig_t)) else (post_process_ko(ko_map.get(nk, ""), orig_t, cc) if ko_map.get(nk, "") else "")
             if t_ko and normalize_trans_key(t_ko) in seen_keys:
                 continue
-            if any(are_titles_near_duplicate(orig_t, r["title"]) or (t_ko and r.get("titleKo") and are_titles_near_duplicate(t_ko, r["titleKo"])) for r in rows):
+            if any(are_titles_near_duplicate(orig_t, r["title"], orig_d, r.get("desc", "")) or (t_ko and r.get("titleKo") and are_titles_near_duplicate(t_ko, r["titleKo"], ko_map.get(hl.get("dk", ""), orig_d), r.get("descKo", ""))) for r in rows):
                 continue
             t_en = orig_t if cc in ("US", "GB", "AU", "CA", "SG", "IN", "ZA", "SA", "TR", "NZ", "HK", "TH", "NG", "BT", "IS") else en_map.get(nk, orig_t)
             d_ko = ""
@@ -1513,7 +1617,9 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
         if not nk or nk in seen_si:
             continue
         tr_ko = ko_map.get(nk, "")
-        if not tr_ko:
+        if tr_ko:
+            tr_ko = post_process_ko(tr_ko, hl["o"], hl["cc"])
+        else:
             if hl["cc"] == "KR" and re.search(r"[\uac00-\ud7af]{2,}", hl["o"]):
                 tr_ko = post_process_ko(hl["o"], hl["o"], hl["cc"])
             else:
@@ -1561,7 +1667,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
 
 def main():
     now_utc = datetime.now(timezone.utc)
-    # 8개 후보국 전원 수집 후 점수(최신성<=12h + 주요 뉴스 + 요약 충실도) + 지역 분산(지역당 최대 1개국 우선)으로 Top 5 선정!
+    # 5개 핵심 권역(아시아·유럽·북미·중남미·아프리카) 각 1개국 우선 선정!
     raw_cands = []
     for cfg in GLOBAL_RSS_CANDIDATES:
         item = fetch_best_rss_item(cfg, now_utc)
@@ -1571,17 +1677,14 @@ def main():
     raw_cands.sort(key=lambda x: (x[0], x[2].get("ts", 0)), reverse=True)
 
     selected = []
-    region_counts = {}
-    for score, cfg, item in raw_cands:
-        if len(selected) >= 5:
-            break
-        reg = cfg.get("region", cfg["code"])
-        if region_counts.get(reg, 0) >= 1:
-            continue
-        selected.append((cfg, item))
-        region_counts[reg] = region_counts.get(reg, 0) + 1
+    used_cc = set()
+    core_regions = ["asia", "europe", "north_america", "south_america", "africa"]
+    for reg in core_regions:
+        best_for_reg = next(((cfg, item) for _, cfg, item in raw_cands if cfg.get("region") == reg and cfg["code"] not in used_cc), None)
+        if best_for_reg:
+            selected.append(best_for_reg)
+            used_cc.add(best_for_reg[0]["code"])
     if len(selected) < 5:
-        used_cc = {c["code"] for c, _ in selected}
         for _, cfg, item in raw_cands:
             if len(selected) >= 5:
                 break
@@ -1635,7 +1738,7 @@ def main():
         payload = {
             "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "scheduleHours": 6,
-            "criteria": "Top 5 global major-outlet headlines (auto-updated every 3–6h via direct RSS; PR wires & newsletters excluded)",
+            "criteria": "5개 권역(아시아·유럽·북미·중남미·아프리카) 주요 보도 각 1건 (2~6시간 주기 · 국내·지역·생활성 및 비현지 기사 제외)",
             "items": picked[:5],
         }
 
