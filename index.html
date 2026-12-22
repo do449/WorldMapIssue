@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261222c"></script>
-    <script src="kids_data.js?v=20261222c"></script>
+    <script src="scripts.js?v=20261222d"></script>
+    <script src="kids_data.js?v=20261222d"></script>
     
     <style>
         /* ==========================================================================
@@ -895,6 +895,25 @@
         body.kids-mode .modal-action-btn { width: 42px; height: 42px; font-size: 18px; }
         body.kids-mode .cat-chip, body.kids-mode .mcat-chip { padding: 8px 15px; font-size: 14px; }
         body.kids-mode #category-filters, body.kids-mode .modal-category-bar { display: none !important; }
+        body.kids-mode.kids-tier-elem #lang-select-wrap,
+        body.kids-mode.kids-tier-elem #target-lang-select,
+        body.kids-mode.kids-tier-elem #kids-mode-btn,
+        body.kids-mode.kids-tier-elem #theme-toggle-btn,
+        body.kids-mode.kids-tier-elem #reset-globe-btn,
+        body.kids-mode.kids-tier-elem #mobile-theme-btn { display: none !important; }
+        .search-expand-btn {
+            display: block; width: calc(100% - 16px); margin: 6px 8px 8px;
+            padding: 8px 12px; border-radius: 10px;
+            background: var(--accent-soft); color: var(--accent);
+            border: 1px solid var(--accent-border); font-weight: 800; font-size: 12px;
+            cursor: pointer; font-family: var(--font-sans); text-align: center;
+        }
+        .search-expand-btn:hover { background: var(--accent); color: #fff; }
+        .sk-article-card {
+            background: var(--surface-elevated); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
         .kids-topic-badge {
             display: inline-flex; align-items: center; gap: 4px;
             padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
@@ -1522,7 +1541,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r3</span>
+                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r4</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -2089,11 +2108,11 @@
                 top5TabFav: '⭐ 즐겨찾기',
                 mobileTop5Btn: '🔥 오늘의 5선',
                 mobileFavBtn: '⭐ 즐겨찾기',
-                top5Meta: '정렬: 주요 이슈 우선 · 최신순 · 선정: 5개 권역(아시아·유럽·북미·중남미·아프리카) 주요 보도 각 1건 (2~6시간 주기 · 핀: 국가 내륙 중심)',
+                top5Meta: '정렬: 최신순 · 선정: 5개 권역(아시아·유럽·북미·중남미·아프리카) 주요 보도 각 1건 (2~6시간 주기 · 핀: 국가 내륙 중심)',
                 kidsTop5Meta: '🛡️ 키즈 화이트리스트 검수 완료 · 최종 검수일: 2026-12-21',
                 kidsTop5MetaElem: '🎒 초등(8~12세) 키즈 탐험 5선 · 화이트리스트 검수 완료 (2026-12-21)',
                 kidsTop5MetaMid: '📘 중등(13~15세) 키즈 탐험 5선 · 화이트리스트 검수 완료 (2026-12-21)',
-                stalePanelBanner: '⚠️ 수집 지연 안내 (기준: 6시간 이상 경과 시 표시) — 현재 최신 기사 약 {h}시간 전 수집분입니다. 아래 공식 언론사 링크에서 더 최신 속보를 확인해 보세요.',
+                stalePanelBanner: '⚠️ 기사 최신성 안내 (기준: 6시간 이상 경과 시 표시) — 최신 기사 발행 기준 약 {h}시간 전입니다. 아래 공식 언론사 링크에서 더 최신 속보를 확인해 보세요.',
                 sparsePanelBanner: 'ℹ️ 현재 이 국가에서 검증된 최신 현지 기사가 {n}건만 수집되었습니다. 아래 주요 언론사 홈페이지에서 더 많은 보도를 확인하실 수 있습니다.',
                 top5UpdatedPrefix: '생성 시각:',
                 top5StaleWarning: '⚠️ 핫이슈 자동 갱신 주기(6시간)를 초과했습니다 ({h}시간 전 생성). 각 나라를 클릭하면 최신 기사를 볼 수 있습니다.',
@@ -2201,11 +2220,11 @@
                 top5TabFav: '⭐ Favorites',
                 mobileTop5Btn: '🔥 Top 5',
                 mobileFavBtn: '⭐ Favorites',
-                top5Meta: 'Sort: Top issue first · Newest · 1 major report per 5 regions (Asia·Europe·N. America·S. America·Africa, every 2–6h)',
+                top5Meta: 'Sort: Newest · 1 major report per 5 regions (Asia·Europe·N. America·S. America·Africa, every 2–6h)',
                 kidsTop5Meta: '🛡️ Kids Whitelist Verified · Reviewed: 2026-12-21',
                 kidsTop5MetaElem: '🎒 Elementary (8–12) Kids Top 5 · Whitelist Verified (2026-12-21)',
                 kidsTop5MetaMid: '📘 Middle (13–15) Kids Top 5 · Whitelist Verified (2026-12-21)',
-                stalePanelBanner: '⚠️ Stale collection notice (shown when 6h+ old) — newest article is ~{h}h old. Visit local outlets below for live updates.',
+                stalePanelBanner: '⚠️ Freshness notice (shown when 6h+ old) — newest article was published ~{h}h ago. Visit local outlets below for live updates.',
                 sparsePanelBanner: 'ℹ️ Only {n} verified local article(s) were collected for this country right now. Visit the major local news websites below for fuller coverage.',
                 top5UpdatedPrefix: 'Generated:',
                 top5StaleWarning: '⚠️ Snapshot exceeded the 6-hour refresh cycle ({h}h ago). Click any country for live articles.',
@@ -2313,11 +2332,11 @@
                 top5TabFav: '⭐ お気に入り',
                 mobileTop5Btn: '🔥 トップ5',
                 mobileFavBtn: '⭐ お気に入り',
-                top5Meta: '並び順: 注目記事優先 · 新着順 · 5地域（アジア・欧州・北米・中南米・アフリカ）各1件（2〜6時間毎更新）',
+                top5Meta: '並び順: 新着順 · 5地域（アジア・欧州・北米・中南米・アフリカ）各1件（2〜6時間毎更新）',
                 kidsTop5Meta: '🛡️ キッズホワイトリスト検収済み・検収日: 2026-12-21',
                 kidsTop5MetaElem: '🎒 小学生(8〜12歳)キッズ5選・検収済み (2026-12-21)',
                 kidsTop5MetaMid: '📘 中学生(13〜15歳)キッズ5選・検収済み (2026-12-21)',
-                stalePanelBanner: '⚠️ 収集遅延のご案内 (基準: 6時間以上経過で表示) — 最新記事は約{h}時間前の収集分です。下の公式メディアもご確認ください。',
+                stalePanelBanner: '⚠️ 記事鮮度のご案内 (基準: 6時間以上経過で表示) — 最新記事の発行基準で約{h}時間前です。下の公式メディアもご確認ください。',
                 sparsePanelBanner: 'ℹ️ 現在この国で検証済みの現地記事は{n}件のみ収集されています。詳細は下の主要メディアサイトをご確認ください。',
                 top5UpdatedPrefix: '作成日時:',
                 top5StaleWarning: '⚠️ 自動更新周期（6時間）を超過しています（{h}時間前に作成）。最新記事は各国をクリックしてください。',
@@ -3156,6 +3175,7 @@
             const on = isKidsModeActive();
             document.documentElement.classList.toggle('kids-boot-active', on);
             document.body.classList.toggle('kids-mode', on);
+            document.body.classList.toggle('kids-tier-elem', on && kidsState.tier === 'elem');
 
             const badge = document.getElementById('kids-badge-label');
             if (badge) badge.innerText = kidsState.tier === 'middle' ? ui.kidsBadgeMid : ui.kidsBadgeElem;
@@ -3196,6 +3216,9 @@
             requestAnimationFrame(syncKidsBarOffset);
             enforceKidsMapboxLinkGuard(on);
             renderDockList();
+            if (typeof map !== 'undefined' && map && map.getSource && map.getSource('hotspots-src')) {
+                try { map.getSource('hotspots-src').setData({ type: 'FeatureCollection', features: [] }); } catch (e) {}
+            }
             rebuildMapMarkers();
             updateBuildDeployBadge();
 
@@ -3594,6 +3617,8 @@
                 saveKidsState();
                 closeKidsOverlays();
                 applyKidsModeUI();
+                closeModal();
+                resetGlobeView();
                 showAppToast(kidsState.tier === 'middle' ? kui.toastTierMid : kui.toastTierElem);
             } else {
                 kidsState.active = false;
@@ -4043,7 +4068,7 @@
                 showAppToast(toastText);
             }
         }
-        const WMI_BUILD_VERSION = 'v2026.12.22-r3';
+        const WMI_BUILD_VERSION = 'v2026.12.22-r4';
         window.__WMI_BUILD_INFO = {
             version: WMI_BUILD_VERSION,
             hotspotsUpdatedAt: '',
@@ -5282,6 +5307,32 @@
                 }
                 out = out.replace(/\uE004/g, '애비 초이');
             }
+            // Round 16 (2026-12-22): 세관·카르멜·밀레이·주총리 조사·준설·하 지구·AI 리얼리티·아이슬란드 고유명사
+            out = out.replace(/野(?=[….\s,·\)]|$)/g, '야당').replace(/與(?=[….\s,·\)]|$)/g, '여당');
+            if (/green\s+channel|customs|duty-free|공항|면세|세관/i.test(origLower + ' ' + out)) {
+                out = out.replace(/친환경\s*채널/g, '그린 채널(면세 통로)');
+            }
+            out = out.replace(/가르멜/g, '카르멜');
+            if (String(countryCode || '').toUpperCase() === 'AR' || /\b(milei|anmat|malvinas)\b|마일리|밀레이/i.test(origLower + ' ' + out)) {
+                out = out.replace(/마일리의\s*경영/g, '밀레이 정권')
+                    .replace(/마일리/g, '밀레이')
+                    .replace(/(?<![A-Za-z])Milei(?![A-Za-z])/gi, '밀레이')
+                    .replace(/(?<!\()(?<![A-Za-z])Anmat(?![A-Za-z])(?!\))/gi, '아르헨티나 의약품·식품청(ANMAT)')
+                    .replace(/(?<![A-Za-z])Malvinas(?![A-Za-z])/gi, '말비나스(포클랜드)');
+            }
+            out = out.replace(/주총리은/g, '주총리는').replace(/주총리을/g, '주총리를').replace(/주총리이/g, '주총리가');
+            if (/dredg|silt|river|port|harbour|canal|하천|항만|토사/i.test(origLower + ' ' + out)) {
+                out = out.replace(/미사\s*제거/g, '준설(퇴적물 제거)');
+            }
+            if (String(countryCode || '').toUpperCase() === 'BT' || /\bhaa\b/i.test(origLower)) {
+                out = out.replace(/(?<![가-힣])하아(?=[,\s의에서])/g, '하(Haa) 지구')
+                    .replace(/\bHaa\s*지구/gi, '하(Haa) 지구')
+                    .replace(/교육구/g, '지구');
+            }
+            out = out.replace(/AI가\s*모두를\s*플레이합니다/g, 'AI가 모든 출연진을 연기합니다')
+                .replace(/(?<![A-Za-z])Laufey(?![A-Za-z])/gi, '라우페이')
+                .replace(/(?<!\()Hvalfjörður(?!\))/gi, '흐발피외르뒤르(Hvalfjörður)');
+            out = normalizeEllipsis(out);
             if (/엘리베이터|ascenseur|elevator/i.test(origLower + ' ' + out)) {
                 out = out.replace(/항공기\s*문/g, '엘리베이터 문');
             }
@@ -5545,12 +5596,15 @@
                                 map.setLayoutProperty(layer.id, 'text-allow-overlap', false);
                                 map.setLayoutProperty(layer.id, 'text-ignore-placement', false);
                                 map.setLayoutProperty(layer.id, 'text-optional', true);
-                                map.setLayoutProperty(layer.id, 'text-padding', 22);
+                                map.setLayoutProperty(layer.id, 'text-padding', /country/i.test(layer.id) ? 26 : 22);
                                 map.setLayoutProperty(layer.id, 'text-max-angle', 25);
                                 if (/country|continent/i.test(layer.id)) {
                                     map.setPaintProperty(layer.id, 'text-color', '#f8fafc');
                                     map.setPaintProperty(layer.id, 'text-halo-color', 'rgba(6, 12, 28, 0.94)');
                                     map.setPaintProperty(layer.id, 'text-halo-width', 1.8);
+                                }
+                                if (/continent-label/i.test(layer.id)) {
+                                    map.setLayerZoomRange(layer.id, 2.5, 24);
                                 }
                                 if (/settlement.*label|water-point-label|water-line-label|natural-point-label|marine|state-label/i.test(layer.id)) {
                                     map.setLayerZoomRange(layer.id, /settlement/i.test(layer.id) ? 3.6 : 3.4, 24);
@@ -5563,11 +5617,14 @@
                 if (typeof localNewsData !== 'undefined') {
                     allSmallCountryFeatures = SMALL_COUNTRY_PIN_CODES
                         .filter(cc => localNewsData[cc] && typeof localNewsData[cc].capLat === 'number')
-                        .map(cc => ({
-                            type: 'Feature',
-                            geometry: { type: 'Point', coordinates: [localNewsData[cc].capLng, localNewsData[cc].capLat] },
-                            properties: { code: cc, label: `${countryCodeToFlag(cc)} ${getLocalizedCountryName(cc, localNewsData[cc].enName)}` }
-                        }));
+                        .map(cc => {
+                            const anc = (typeof COUNTRY_MARKER_ANCHORS !== 'undefined' && COUNTRY_MARKER_ANCHORS[cc]) ? COUNTRY_MARKER_ANCHORS[cc] : [localNewsData[cc].capLng, localNewsData[cc].capLat];
+                            return {
+                                type: 'Feature',
+                                geometry: { type: 'Point', coordinates: [anc[0], anc[1]] },
+                                properties: { code: cc, label: `${countryCodeToFlag(cc)} ${getLocalizedCountryName(cc, localNewsData[cc].enName)}` }
+                            };
+                        });
                     if (typeof syncVisibleGlobeFeatures === 'function') syncVisibleGlobeFeatures();
                 }
                 if (!isRetry && !map.isStyleLoaded()) {
@@ -6085,19 +6142,21 @@
             }
 
             if (newsList && newsList.length > 0) {
-                const shownCnt = Math.min(newsList.length, 5);
-                const totalCnt = Number(options.totalNewsCount) || newsList.length;
+                const isExpanded = Boolean(options.expanded);
+                const visibleList = isExpanded ? newsList : newsList.slice(0, 5);
+                const shownCnt = visibleList.length;
+                const totalCnt = Math.max(Number(options.totalNewsCount) || newsList.length, newsList.length);
                 const totalLbl = (totalCnt > shownCnt)
                     ? (currentTargetLang === 'ko' ? ` · 상위 ${shownCnt}건 (전체 ${totalCnt}건)`
                         : (currentTargetLang === 'ja' ? ` · 上位${shownCnt}件 (全${totalCnt}件)` : ` · Top ${shownCnt} of ${totalCnt}`))
-                    : (options.isSnapshotOnly
+                    : (options.isSnapshotOnly && totalCnt <= 5
                         ? (currentTargetLang === 'ko' ? ` · 상위 ${shownCnt}건`
                             : (currentTargetLang === 'ja' ? ` · 上位${shownCnt}件` : ` · Top ${shownCnt}`))
                         : (currentTargetLang === 'ko' ? ` · 총 ${totalCnt}건`
                             : (currentTargetLang === 'ja' ? ` · 計${totalCnt}件` : ` · ${totalCnt} total`)));
                 const sortTag = ui.sortNewestLabel ? ` · ${ui.sortNewestLabel}` : '';
                 html += `<div class="unified-result-group">${escapeHtml(ui.searchNewsGroup + totalLbl + sortTag)}</div>`;
-                newsList.slice(0, 5).forEach(article => {
+                visibleList.forEach(article => {
                     const mappedCc = article._resolvedCode || resolveSearchArticleCountryCode(article, geoList);
                     const localizedTag = mappedCc ? `[${getLocalizedCountryName(mappedCc, mappedCc)}]` : '';
                     const { dateStr, relStr } = formatArticleDateAndRelative(article.pubDate);
@@ -6121,6 +6180,11 @@
                         <div class="ur-desc">${metaHtml}</div>
                     </div>`;
                 });
+                if (!isExpanded && newsList.length > 5) {
+                    const expLabel = currentTargetLang === 'ko' ? `▼ 전체 ${totalCnt}건 보기`
+                        : (currentTargetLang === 'ja' ? `▼ 全${totalCnt}件を表示` : `▼ Show all ${totalCnt} results`);
+                    html += `<button type="button" class="search-expand-btn" id="search-expand-all-btn">${escapeHtml(expLabel)}</button>`;
+                }
             } else if (options.loadingNews) {
                 html += `<div style="padding: 10px 14px; text-align: center; color: var(--text-muted); font-weight: 600; font-size: 12px;">${escapeHtml(ui.searching)}</div>`;
             }
@@ -6130,6 +6194,14 @@
             }
 
             unifiedSearchResults.innerHTML = html;
+            const expBtn = unifiedSearchResults.querySelector('#search-expand-all-btn');
+            if (expBtn && window._lastSearchDropdownState) {
+                expBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const st = window._lastSearchDropdownState;
+                    renderUnifiedDropdown(st.geo, st.allNews, { ...st.options, expanded: true });
+                });
+            }
             unifiedSearchResults.querySelectorAll('.unified-result-item, .search-kw-chip').forEach(el => {
                 el.addEventListener('click', () => {
                     const idx = parseInt(el.getAttribute('data-idx'), 10);
@@ -6356,12 +6428,13 @@
             }
             return '';
         }
-        function searchLocalTranslatedIndex(rawQuery, enTerm = '') {
+        function searchLocalTranslatedIndex(rawQuery, enTerm = '', extraTerms = []) {
             if (isKidsModeActive()) return [];
             const q = String(rawQuery || '').trim().toLowerCase();
             const qCompact = q.replace(/\s+/g, '');
             const en = String(enTerm || resolveTransliteratedSearchTerm(rawQuery) || '').trim().toLowerCase();
-            if (q.length < 2 && en.length < 2) return [];
+            const extras = Array.isArray(extraTerms) ? extraTerms.map(x => String(x || '').trim().toLowerCase()).filter(x => x.length >= 2) : [];
+            if (q.length < 2 && en.length < 2 && extras.length === 0) return [];
 
             const tokens = q.split(/\s+/).filter(w => w.length >= 2);
             const enTokens = en ? en.split(/\s+/).filter(w => w.length >= 2) : [];
@@ -6372,6 +6445,7 @@
                 if (tokens.length >= 2 && tokens.every(tok => low.includes(tok))) return true;
                 if (en.length >= 2 && low.includes(en)) return true;
                 if (enTokens.length >= 2 && enTokens.every(tok => low.includes(tok))) return true;
+                if (extras.some(ex => low.includes(ex))) return true;
                 return false;
             };
 
@@ -6621,7 +6695,7 @@
             };
             const chunks = await Promise.all(specs.map(async (sp) => {
                 try {
-                    const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(sp.url)}`, 4500);
+                    const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(sp.url)}`, 2800);
                     if (!res.ok) return [];
                     const data = await res.json();
                     if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
@@ -6799,6 +6873,11 @@
                     if (Array.isArray(instantLocalNews) && instantLocalNews.length > 0) {
                         newsCandidates.push(...instantLocalNews);
                     }
+                    const primaryExtras = primaryEntry ? [primaryEntry.countryName, primaryEntry.enName, primaryEntry.capitalKo, primaryEntry.capital].filter(Boolean) : [];
+                    if (primaryExtras.length > 0) {
+                        const expandedLocal = searchLocalTranslatedIndex(query, canonicalAlias, primaryExtras);
+                        if (expandedLocal.length > 0) newsCandidates.push(...expandedLocal);
+                    }
                 } else if (primaryEntry && primaryEntry.rssFeeds && primaryEntry.rssFeeds.general) {
                     const rssPromise = fetchRealTimeRssArticles(primaryCode, 'general', primaryEntry).catch(() => []);
                     const [geoData, rssItems] = await Promise.all([geoPromise, rssPromise]);
@@ -6820,12 +6899,15 @@
                     } else if (matchedTopic && matchedTopic.searchTerm) {
                         searchTerm = matchedTopic.searchTerm;
                     } else if (!/^[a-z0-9\s.'-]+$/i.test(query)) {
-                        const enTranslated = await translateText(query, 'en', 'auto').catch(() => query);
+                        const enTranslated = await Promise.race([
+                            translateText(query, 'en', 'auto').catch(() => query),
+                            new Promise(r => setTimeout(() => r(query), 2200))
+                        ]);
                         if (enTranslated && enTranslated.length >= 2) searchTerm = enTranslated;
                     }
                     const rssSearchPromise = fetchKeywordSearchRss(query, searchTerm).catch(() => []);
                     const newsUrl = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&qInTitle=${encodeURIComponent(searchTerm)}&removeduplicate=1`;
-                    const newsPromise = fetch(newsUrl).then(res => res.json()).catch(() => ({ results: [] }));
+                    const newsPromise = fetchWithTimeout(newsUrl, 3000).then(res => res.json()).catch(() => ({ results: [] }));
                     const [geoData, rssSearchItems, newsData] = await Promise.all([geoPromise, rssSearchPromise, newsPromise]);
                     if (seq !== activeSearchSeq || unifiedSearchInput.value.trim() !== query) return;
                     var geoDataFinal = geoData;
@@ -6833,14 +6915,6 @@
                         ? newsData.results.map(a => ({ ...a, _searchTermEn: searchTerm }))
                         : [];
                     newsCandidates = [...instantLocalNews, ...rssSearchItems, ...ndList];
-                    if (newsCandidates.length < 2) {
-                        const broadUrl = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&q=${encodeURIComponent(searchTerm)}&removeduplicate=1`;
-                        const broadData = await fetch(broadUrl).then(r => r.json()).catch(() => ({ results: [] }));
-                        if (seq !== activeSearchSeq || unifiedSearchInput.value.trim() !== query) return;
-                        if (broadData && Array.isArray(broadData.results)) {
-                            newsCandidates.push(...broadData.results.map(a => ({ ...a, _searchTermEn: searchTerm })));
-                        }
-                    }
                 }
 
                 const combinedGeo = [];
@@ -6871,6 +6945,7 @@
                 }
 
                 // 1단계: 무관한 기사(RSS 검색 포함!)·쇼핑/홍보성·중복 기사 제외 + 다국가 후보 확보 후 번역 & 2차 중복 제거!
+                const SEARCH_ACADEMIC_LOCAL_NOISE_REGEX = /(pubmed|ncbi|nih\.gov|sciencedirect|springer|wiley|nature\.com|thelancet|lancet|jama\s+network|bmj\.com|frontiersin|mdpi|arxiv|doi\.org|\bjournal\s+of\b|\bcohort\s+study\b|\bsystematic\s+review\b|\brandomized\s+trial\b|\b(?:CBS|NBC|ABC|FOX|CW)\s*\d+\b|\bLocal\s*\d+\s*News\b|\bAction\s+News\b|\bEyewitness\s+News\b|\b(?:WHP|WGAL|WPVI|KABC|KNBC|WCBS|WABC|KTLA|WDIV|WXYZ)\b|\bcounty\s+commissioner\b|\bstate\s+legislature\b|학술지|논문)/i;
                 const keptNewsTitles = [];
                 const cleanPool = [];
                 for (const a of newsCandidates) {
@@ -6878,7 +6953,8 @@
                     const skipRelForCountryFeed = Boolean(primaryEntry && a._fromRss && !a._fromSearchRss);
                     if (!skipRelForCountryFeed && !isSearchArticleRelevant(a, query, localGeoResults, effectiveEn)) continue;
                     const t = normalizeEllipsis(decodeHtmlEntities(stripHtml(a.title || '')));
-                    if (!t || PROMO_NOISE_REGEX.test(t) || (!a._fromSearchRss && !a._fromLocalTranslatedIndex && isDeniedArticle(a))) continue;
+                    const noiseHay = `${t} ${a.source_name || ''} ${a.link || ''}`;
+                    if (!t || PROMO_NOISE_REGEX.test(t) || (!a._fromLocalTranslatedIndex && SEARCH_ACADEMIC_LOCAL_NOISE_REGEX.test(noiseHay)) || (!a._fromSearchRss && !a._fromLocalTranslatedIndex && isDeniedArticle(a))) continue;
                     const cmpTitle = a._displayTitle || t;
                     if (keptNewsTitles.some(prev => areTitlesNearDuplicate(prev, cmpTitle) || areTitlesNearDuplicate(prev, t))) continue;
                     keptNewsTitles.push(cmpTitle);
@@ -6911,7 +6987,10 @@
                 });
                 if (toTransTexts.length > 0) {
                     try {
-                        const trOut = await translateBatch(toTransTexts, currentTargetLang, 'auto');
+                        const trOut = await Promise.race([
+                            translateBatch(toTransTexts, currentTargetLang, 'auto'),
+                            new Promise(r => setTimeout(() => r(toTransTexts.map(() => '')), 3200))
+                        ]);
                         if (seq !== activeSearchSeq || unifiedSearchInput.value.trim() !== query) return;
                         toTransIdx.forEach((newsIdx, k) => {
                             const orig = preDiversified[newsIdx].title;
@@ -6934,22 +7013,23 @@
                 }
                 // 항목 5a & 7b & 2: 번역 후 2차 동일 사건 중복 제거 + 총 건수 표기 + 다국가 선별 후 최신순 정렬!
                 const dedupedAllNews = preDiversified.filter((it, idx, arr) => !arr.slice(0, idx).some(p => areTitlesNearDuplicate(p._displayTitle || p.title, it._displayTitle || it.title)));
-                const totalMatchedCount = Math.max(dedupedAllNews.length, cleanPool.length);
-                const cleanNews = primaryEntry
-                    ? dedupedAllNews.slice(0, 5)
-                    : diversifySearchNews(dedupedAllNews, 5, 2);
-                cleanNews.sort((a, b) => {
+                dedupedAllNews.sort((a, b) => {
                     const da = parsePubDate(a.pubDate);
                     const db = parsePubDate(b.pubDate);
                     return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
                 });
-
-                renderUnifiedDropdown(combinedGeo, cleanNews, {
+                const orderedNews = primaryEntry
+                    ? dedupedAllNews
+                    : diversifySearchNews(dedupedAllNews, dedupedAllNews.length, 4);
+                const dropOpts = {
                     loadingNews: false,
-                    totalNewsCount: dedupedAllNews.length,
-                    isSnapshotOnly: Boolean(snapForSearch && totalMatchedCount <= 5),
-                    keywordSuggestions: buildKeywordSuggestions(query)
-                });
+                    totalNewsCount: orderedNews.length,
+                    isSnapshotOnly: Boolean(snapForSearch && orderedNews.length <= 5),
+                    keywordSuggestions: buildKeywordSuggestions(query),
+                    expanded: false
+                };
+                window._lastSearchDropdownState = { geo: combinedGeo, allNews: orderedNews, options: dropOpts };
+                renderUnifiedDropdown(combinedGeo, orderedNews, dropOpts);
             } catch (err) {
                 if (seq !== activeSearchSeq) return;
                 if (localGeoResults.length > 0) {
@@ -7054,7 +7134,7 @@
             JP: [137.8500, 36.1500],
             KR: [127.6500, 36.8500],
             FR: [2.2137, 46.2276],
-            IN: [78.9629, 21.1458],
+            IN: [80.2000, 22.8000],
             GB: [-1.8000, 52.6000],
             DE: [10.4515, 51.1657],
             AU: [134.0000, -23.2000],
@@ -7272,6 +7352,31 @@
                     smallSrc.setData({ type: 'FeatureCollection', features: visibleSmall });
                 }
             }
+
+            // Round 16: 저배율 지구본 가장자리(그린란드·소말리아·오만 등) 라벨 잘림 차단
+            try {
+                if (map.getLayer('country-label') && typeof localNewsData !== 'undefined') {
+                    if (zoom < 2.6) {
+                        const frontIsos = Object.keys(localNewsData).filter(cc => {
+                            if (cc.length !== 2 || cc === 'DEFAULT') return false;
+                            const anc = COUNTRY_MARKER_ANCHORS[cc];
+                            const entry = localNewsData[cc];
+                            const lng = anc ? anc[0] : (entry && typeof entry.capLng === 'number' ? entry.capLng : NaN);
+                            const lat = anc ? anc[1] : (entry && typeof entry.capLat === 'number' ? entry.capLat : NaN);
+                            if (isNaN(lng) || isNaN(lat)) return false;
+                            return computeHemisphereDot(center.lng, center.lat, lng, lat) >= 0.44;
+                        });
+                        const fk = frontIsos.join(',');
+                        if (window._lastCountryLabelFilterKey !== fk) {
+                            window._lastCountryLabelFilterKey = fk;
+                            map.setFilter('country-label', ['in', ['get', 'iso_3166_1'], ['literal', frontIsos]]);
+                        }
+                    } else if (window._lastCountryLabelFilterKey !== 'ALL') {
+                        window._lastCountryLabelFilterKey = 'ALL';
+                        map.setFilter('country-label', null);
+                    }
+                }
+            } catch (e) {}
         }
 
         function scheduleGlobeVisibilitySync() {
@@ -7344,8 +7449,8 @@
 
                 // 항목 6: #5 인도 배지는 핀 아래, 한국은 서해(right 정렬), 일본은 태평양(left 정렬)으로 펼쳐 지도 라벨 충돌 회피!
                 let align = 'center';
-                const placement = (cc === 'IN') ? 'below' : 'above';
-                if (cc === 'KR') {
+                const placement = 'above';
+                if (cc === 'KR' || cc === 'IN') {
                     align = 'right';
                 } else if (cc === 'JP') {
                     align = 'left';
@@ -7446,11 +7551,14 @@
             if (typeof localNewsData !== 'undefined') {
                 allSmallCountryFeatures = SMALL_COUNTRY_PIN_CODES
                     .filter(cc => localNewsData[cc] && typeof localNewsData[cc].capLat === 'number')
-                    .map(cc => ({
-                        type: 'Feature',
-                        geometry: { type: 'Point', coordinates: [localNewsData[cc].capLng, localNewsData[cc].capLat] },
-                        properties: { code: cc, label: `${countryCodeToFlag(cc)} ${getLocalizedCountryName(cc, localNewsData[cc].enName)}` }
-                    }));
+                    .map(cc => {
+                        const anc = (typeof COUNTRY_MARKER_ANCHORS !== 'undefined' && COUNTRY_MARKER_ANCHORS[cc]) ? COUNTRY_MARKER_ANCHORS[cc] : [localNewsData[cc].capLng, localNewsData[cc].capLat];
+                        return {
+                            type: 'Feature',
+                            geometry: { type: 'Point', coordinates: [anc[0], anc[1]] },
+                            properties: { code: cc, label: `${countryCodeToFlag(cc)} ${getLocalizedCountryName(cc, localNewsData[cc].enName)}` }
+                        };
+                    });
                 map.addSource('small-countries-src', { type: 'geojson', buffer: 0, tolerance: 0, data: { type: 'FeatureCollection', features: [] } });
                 map.addLayer({
                     id: 'small-countries-pins', type: 'circle', source: 'small-countries-src',
@@ -7570,7 +7678,7 @@
             syncVisibleGlobeFeatures();
 
             // 항목 6: 초기 로드 지연을 없애기 위해 hotspots.json 프리페치 즉시 시작!
-            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                 .then(res => res.json())
                 .catch(() => null);
 
@@ -7578,8 +7686,8 @@
             window.loadStandardHotspots = function loadStandardHotspots(useEarly = false) {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
                 const fetchPromise = useEarly
-                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
-                    : fetch(`hotspots.json?v=20261222c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
+                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
+                    : fetch(`hotspots.json?v=20261222d&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
                 fetchPromise
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -8356,12 +8464,14 @@
         const FOREIGN_CONFLICT_VIDEO_REGEX = /\b(ukraine|ukrainian|zelensky|kyiv|gaza|hamas|israel|idf|sudan|yemen|syria|myanmar)\b/i;
         const DIASPORA_FOREIGN_LOCAL_VIDEO_REGEX = /(\bmedicaid\b|\bmedicare\b|\bsnap\s+benefits\b|\b(?:bhutanese|nepali|indian|korean|chinese|somali|haitian|mexican|vietnamese|filipino|afghan)\s+(?:immigrants?|refugees?|diaspora|community\s+in\s+(?:the\s+)?u\.?s\.?)\b)/i;
         const US_LOCAL_AFFILIATE_CHANNEL_REGEX = /\b(?:CBS|NBC|ABC|FOX|CW)\s*\d+\b|\bLocal\s*\d+\s*News\b|\bAction\s+News\s*\d*\b|\bEyewitness\s+News\b|\b(?:WHP|WGAL|WPVI|KABC|KNBC|WCBS|WABC|KTLA)\b/i;
+        const NON_NEWS_VIDEO_REGEX = /\b(quiz|carol|christmas\s+(?:song|carol|concert|music)|choir|concert|music\s+video|melody|singing|j[óo]l|j[óo]lal[öo]g|t[óo]nleikar|k[óo]r|programme|contest|game\s+show|headlight|comedy|sketch|cooking|recipe|drama|trailer|promo|shorts|vlog)\b|캐럴|퀴즈|노래|공연|음악회|예능|드라마|쇼츠|헤드라이트/i;
 
         function isBadVideoCandidate(title, channelName, countryCode = '') {
             const t = String(title || '');
             if (BAD_VIDEO_TITLE_REGEX.test(t)) return true;
             if (SENSITIVE_VIDEO_REGEX.test(t)) return true;
             if (STALE_YEAR_VIDEO_REGEX.test(t)) return true;
+            if (currentCategory === 'general' && NON_NEWS_VIDEO_REGEX.test(t)) return true;
             if (channelName && BAD_VIDEO_CHANNEL_REGEX.test(String(channelName))) return true;
             const cc = String(countryCode || '').toUpperCase();
             if (cc && cc !== 'US') {
@@ -8387,7 +8497,13 @@
             const vData = await vRes.json();
             if (!vData.items) return null;
 
-            const publicEmbeds = vData.items.filter(v => v.status && v.status.embeddable && v.status.privacyStatus === 'public');
+            const publicEmbeds = vData.items.filter(v => {
+                if (!v.status || !v.status.embeddable || v.status.privacyStatus !== 'public') return false;
+                const vt = decodeHtmlEntities((v.snippet && v.snippet.title) || '');
+                const vc = decodeHtmlEntities((v.snippet && v.snippet.channelTitle) || '');
+                if (BAD_VIDEO_TITLE_REGEX.test(vt) || SENSITIVE_VIDEO_REGEX.test(vt) || NON_NEWS_VIDEO_REGEX.test(vt) || NON_NEWS_VIDEO_REGEX.test(vc)) return false;
+                return true;
+            });
             if (publicEmbeds.length === 0) return null;
 
             const conflictHomeCountries = new Set(['UA', 'RU', 'IL', 'PS', 'SD', 'YE', 'SY', 'MM']);
@@ -8538,7 +8654,10 @@
                 if (OFFICIAL_UPLOADS[countryCode]) {
                     const official = OFFICIAL_UPLOADS[countryCode];
                     if (currentCategory === 'general') {
-                        const uploadHit = await fetchLatestOfficialUpload(official.playlistId, countryCode, entry);
+                        let uploadHit = await fetchLatestOfficialUpload(official.playlistId, countryCode, entry);
+                        if (!uploadHit && countryCode === 'KR') {
+                            uploadHit = await fetchLatestOfficialUpload('UUl13F8f_L_aH2v9k9T_J2oQ', countryCode, entry);
+                        }
                         if (uploadHit) {
                             result.type = 'official';
                             result.videoId = uploadHit.videoId;
@@ -8600,7 +8719,7 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v17';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v18';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
@@ -8647,7 +8766,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261222c`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261222d`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -9081,7 +9200,7 @@
                     if (reqId !== currentRequestId || !isAdultContentAllowed()) return null;
                     const vData = await Promise.race([
                         getNewsVideoData(countryCode, searchKeyword, translatedCountry, enName),
-                        new Promise(resolve => setTimeout(() => resolve(null), 4500))
+                        new Promise(resolve => setTimeout(() => resolve(null), 7500))
                     ]);
                     if (reqId !== currentRequestId || !isAdultContentAllowed()) return null;
                     if (vData && vData.videoTitle) {
@@ -9515,7 +9634,7 @@
             const ui = UI_DICT[currentTargetLang] || UI_DICT['en'];
             const wrapper = document.getElementById('video-wrapper');
             wrapper.innerHTML = '';
-            const cleanTitle = cleanVideoTitle(videoTitle || '');
+            const cleanTitle = normalizeEllipsis(cleanVideoTitle(videoTitle || ''));
             const showOrigTag = Boolean(isUntranslated || textLooksUntranslated(cleanTitle, currentTargetLang));
             const origTagHtml = showOrigTag ? `<span class="yt-orig-badge">${escapeHtml(ui.untranslatedBadge || '🌐 원문')}</span>` : '';
             const facade = document.createElement('div');
@@ -9689,7 +9808,8 @@
             if (freshEl) freshEl.style.display = 'none';
             if (textContainer) {
                 textContainer.classList.add('loading-placeholder');
-                textContainer.innerHTML = `<div class="panel-status-banner" style="margin-bottom:10px;">⏳ ${escapeHtml(ui.loading)}</div><div class="sk-block" style="height:108px;margin-bottom:10px;border-radius:14px;"></div><div class="sk-block" style="height:108px;margin-bottom:10px;border-radius:14px;"></div><div class="sk-block" style="height:108px;border-radius:14px;"></div>`;
+                const skCard = `<div class="sk-article-card"><div class="sk-block" style="width:42%;height:14px;border-radius:999px;"></div><div class="sk-block" style="width:94%;height:18px;border-radius:6px;"></div><div class="sk-block" style="width:68%;height:18px;border-radius:6px;"></div><div class="sk-block" style="width:88%;height:13px;border-radius:6px;"></div></div>`;
+                textContainer.innerHTML = `<div class="panel-status-banner" style="margin-bottom:10px;">⏳ ${escapeHtml(ui.loading)}</div>${skCard}${skCard}${skCard}`;
             }
             resetModalScroll();
         }
@@ -9758,8 +9878,7 @@
             const freshEl = document.getElementById('freshness-disclosure');
             const textContainer = document.getElementById('text-news-container');
             if (Array.isArray(articles) && articles.length > 0) {
-                const hasPinnedHotspot = articles.some(a => Boolean(a.isHotspot));
-                const sortLabelTxt = hasPinnedHotspot ? (ui.sortHotspotFirstLabel || ui.sortNewestLabel) : ui.sortNewestLabel;
+                const sortLabelTxt = ui.sortNewestLabel;
                 const sortBadge = sortLabelTxt ? ` · ${escapeHtml(sortLabelTxt)}` : '';
                 textIndicator.innerHTML = `${escapeHtml(ui.currentText)}<b>${articles.length}${escapeHtml(ui.articlesCountUnit)}</b>${sortBadge}`;
                 textIndicator.style.display = 'inline-flex';
@@ -9870,17 +9989,19 @@
 
                 const freshList = [];
                 const olderList = [];
+                const undatedList = [];
                 articles.forEach((art, idx) => {
                     const hasDt = Boolean(art.pubDate && parsePubDate(art.pubDate));
-                    const { ageHours } = hasDt ? formatArticleDateAndRelative(art.pubDate, countryCode) : { ageHours: 9999 };
-                    const isDateOnly = hasDt && art.isRss && detectTimestampPrecision(art.pubDate) === 'date_only';
-                    const rawDt = hasDt ? parsePubDate(art.pubDate) : null;
+                    if (!hasDt) { undatedList.push({ art, idx, ts: 0 }); return; }
+                    const { ageHours } = formatArticleDateAndRelative(art.pubDate, countryCode);
+                    const isDateOnly = art.isRss && detectTimestampPrecision(art.pubDate) === 'date_only';
+                    const rawDt = parsePubDate(art.pubDate);
                     const normDt = rawDt ? (normalizeArticleDate(rawDt, countryCode) || rawDt) : null;
                     const ts = normDt ? normDt.getTime() : 0;
-                    if (!hasDt || art.isRetrospective || isDateOnly || ageHours > 18) olderList.push({ art, idx, ts });
+                    if (art.isRetrospective || isDateOnly || ageHours > 18) olderList.push({ art, idx, ts });
                     else freshList.push({ art, idx, ts });
                 });
-                freshList.sort((a, b) => (b.art.isHotspot ? 1 : 0) - (a.art.isHotspot ? 1 : 0) || (b.ts - a.ts));
+                freshList.sort((a, b) => b.ts - a.ts);
                 olderList.sort((a, b) => b.ts - a.ts);
 
                 const datedAges = articles
@@ -9891,7 +10012,7 @@
                 let bannerHtml = '';
                 if (datedAges.length > 0 && newestAgeHoursAll >= 6.0) {
                     const showHrs = Math.max(1, Math.floor(newestAgeHoursAll));
-                    const staleMsg = (ui.stalePanelBanner || '⚠️ Stale collection notice (6h+ threshold) — newest article is ~{h}h old.').replace('{h}', String(showHrs));
+                    const staleMsg = (ui.stalePanelBanner || '⚠️ Freshness notice (6h+ threshold) — newest article was published ~{h}h ago.').replace('{h}', String(showHrs));
                     bannerHtml += `<div class="panel-status-banner stale">${escapeHtml(staleMsg)}</div>`;
                 }
                 if (articles.length > 0 && articles.length <= 2) {
@@ -9900,9 +10021,15 @@
                 let listHtml = freshList.map(({ art, idx }) => renderArticleCard(art, idx, false)).join('');
                 if (olderList.length > 0) {
                     if (freshList.length > 0) {
-                        listHtml += `<div class="articles-section-divider">${escapeHtml(ui.olderSectionLabel || '📅 이전·시각 미상(등록일)·회고 보도')}</div>`;
+                        listHtml += `<div class="articles-section-divider">${escapeHtml(ui.olderSectionLabel || '📅 이전·회고 보도')}</div>`;
                     }
                     listHtml += olderList.map(({ art, idx }) => renderArticleCard(art, idx, freshList.length > 0)).join('');
+                }
+                if (undatedList.length > 0) {
+                    const undatedLabel = currentTargetLang === 'ko' ? '🗓️ 발행 시각 미제공 기사'
+                        : (currentTargetLang === 'ja' ? '🗓️ 発行時刻未提供の記事' : '🗓️ Articles without publish time');
+                    listHtml += `<div class="articles-section-divider">${escapeHtml(undatedLabel)}</div>`;
+                    listHtml += undatedList.map(({ art, idx }) => renderArticleCard(art, idx, true)).join('');
                 }
                 textContainer.classList.remove('loading-placeholder');
                 textContainer.innerHTML = `${bannerHtml}<div class="articles-list">${listHtml}</div>`;
@@ -9959,7 +10086,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222c';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222d';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;

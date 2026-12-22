@@ -112,7 +112,7 @@ GLOBAL_RSS_CANDIDATES = [
         ],
     },
     {
-        "code": "IN", "name": "인도", "region": "asia", "lat": 21.1458, "lng": 78.9629, "lang": "en",
+        "code": "IN", "name": "인도", "region": "asia", "lat": 22.8000, "lng": 80.2000, "lang": "en",
         "home_re": r"\b(india|indian|modi|delhi|new\s+delhi|mumbai|parliament|lok\s+sabha|rajya\s+sabha|rbi|supreme\s+court|rupee|isro|bjp|congress)\b",
         "feeds": [
             "https://www.thehindu.com/news/national/feeder/default.rss",
@@ -243,7 +243,11 @@ TRIVIAL_HOTSPOT_REGEX = re.compile(
     r"투쟁동력|보수\s*분열|전직\s*국회의원|당권|공천|"
     r"joanne\s+young|call\s+out\s+abuse|학대를\s*지적|domestic\s+abuse\s+case|"
     r"karnataka|bengaluru|tamil\s+nadu|kerala|chennai|pune|"
-    r"women['’]s\s+quota.*delimitation|여성의\s*보호구역"
+    r"women['’]s\s+quota.*delimitation|여성의\s*보호구역|"
+    r"new\s+caledonia|nouvelle-cal[ée]donie|뉴칼레도니아|overseas\s+territory|outre-mer|"
+    r"\banmat\b|reestructura|administrative\s+reorg|구조\s*조정.*이름을\s*변경|rename\s+agency|"
+    r"\bopinion\b|\bop-ed\b|\beditorial\b|\bcolumn\b|\bcommentary\b|was\s+never\s+ours\s+to\s+keep|"
+    r"사설|칼럼|광화문에서|고양이\s*눈|그\s*영화\s*이\s*대사|글로벌\s*현장을\s*가다"
     r")",
     re.IGNORECASE,
 )
@@ -558,6 +562,10 @@ def post_process_ko(translated, orig, country_code=""):
             ("黨", "당"), ("檢", "검찰"), ("警", "경찰"), ("軍", "군"),
             ("前", "전"), ("現", "현"),
         ):
+            if hj == "野":
+                out = re.sub(r"野(?=[….\s,·\)]|$)", "야당", out)
+            elif hj == "與":
+                out = re.sub(r"與(?=[….\s,·\)]|$)", "여당", out)
             out = out.replace(hj, hg)
     # Round 14 (2026-12-22): 일본어·나이지리아·홍콩 통화 번역 QA
     out = re.sub(r"무수한\s*아자", "수많은 멍(타박상)", out)
@@ -586,6 +594,26 @@ def post_process_ko(translated, orig, country_code=""):
         for _ in range(6):
             out = re.sub(r"\uE004\s*\(\s*\uE004\s*\)", "\uE004", out)
         out = out.replace("\uE004", "애비 초이")
+    # Round 16 (2026-12-22): 세관·카르멜·밀레이·주총리 조사·준설·하 지구·AI 리얼리티·아이슬란드 고유명사
+    if re.search(r"green\s+channel|customs|duty-free|공항|면세|세관", orig_l + " " + out, re.I):
+        out = re.sub(r"친환경\s*채널", "그린 채널(면세 통로)", out)
+    out = out.replace("가르멜", "카르멜")
+    if country_code == "AR" or re.search(r"\b(milei|anmat|malvinas)\b|마일리|밀레이", orig_l + " " + out, re.I):
+        out = re.sub(r"마일리의\s*경영", "밀레이 정권", out)
+        out = re.sub(r"마일리", "밀레이", out)
+        out = re.sub(r"(?<![A-Za-z])Milei(?![A-Za-z])", "밀레이", out, flags=re.I)
+        out = re.sub(r"(?<!\()(?<![A-Za-z])Anmat(?![A-Za-z])(?!\))", "아르헨티나 의약품·식품청(ANMAT)", out, flags=re.I)
+        out = re.sub(r"(?<![A-Za-z])Malvinas(?![A-Za-z])", "말비나스(포클랜드)", out, flags=re.I)
+    out = out.replace("주총리은", "주총리는").replace("주총리을", "주총리를").replace("주총리이", "주총리가")
+    if re.search(r"dredg|silt|river|port|harbour|canal|하천|항만|토사", orig_l + " " + out, re.I):
+        out = re.sub(r"미사\s*제거", "준설(퇴적물 제거)", out)
+    if country_code == "BT" or re.search(r"\bhaa\b", orig_l, re.I):
+        out = re.sub(r"(?<![가-힣])하아(?=[,\s의에서])", "하(Haa) 지구", out)
+        out = re.sub(r"\bHaa\s*지구", "하(Haa) 지구", out, flags=re.I)
+        out = out.replace("교육구", "지구")
+    out = re.sub(r"AI가\s*모두를\s*플레이합니다", "AI가 모든 출연진을 연기합니다", out)
+    out = re.sub(r"(?<![A-Za-z])Laufey(?![A-Za-z])", "라우페이", out, flags=re.I)
+    out = re.sub(r"(?<!\()Hvalfjörður(?!\))", "흐발피외르뒤르(Hvalfjörður)", out, flags=re.I)
     if re.search(r"[가-힣]", out):
         out = re.sub(r"\([\u4E00-\u9FFF\uF900-\uFAFF]+\)", "", out)
     out = re.sub(r"\.{2,}", "…", out)
@@ -839,6 +867,8 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     link = ""
                     if link_el is not None:
                         link = (link_el.text or link_el.attrib.get("href") or "").strip()
+                    if link and re.search(r"/(?:opinion|op-ed|editorial|column|commentary|analysis|outremer)/", link, re.I):
+                        continue
                     if not is_clean_hotspot_title(title, desc):
                         continue
                     pub_dt = parse_rss_pubdate(pub_el.text if pub_el is not None else "")
@@ -1398,6 +1428,8 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
                     continue
                 pub_iso = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""
                 if not title or len(title) < 8 or PROMO_TITLE_REGEX.search(title):
+                    continue
+                if cc == "KR" and re.search(r"광화문에서|고양이\s*눈|그\s*영화\s*이\s*대사|글로벌\s*현장을\s*가다", title):
                     continue
                 if cc == "AR" and AR_SPAIN_NOISE_REGEX.search(f"{title} {desc[:200]}"):
                     continue
