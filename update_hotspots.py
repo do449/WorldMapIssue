@@ -581,9 +581,11 @@ def post_process_ko(translated, orig, country_code=""):
         out = re.sub(r"파란색\s*달러", "블루 달러(비공식 환율)", out)
         if re.search(r"cotiza|banco\s+naci[óo]n|d[óo]lar\s+blue|paralelo|oficial|방코\s*나시온|블루\s*달러|공식\s*통화|환율", orig_l + " " + out, re.I):
             out = re.sub(r"(?<!미화\s)(\d[\d,.]*)\s*달러(?=\s*(?:로|에|에서|까지|선|대|를|을|\s|$))", r"\1페소(ARS)", out)
-    if country_code == "HK" or re.search(r"\babby\s+choi\b|최애비", orig_l + " " + out, re.I):
-        out = out.replace("최애비", "애비 초이(Abby Choi)")
-        out = re.sub(r"(?<![A-Za-z])Abby\s+Choi(?:\s+Tin-?fung)?(?![A-Za-z])", "애비 초이(Abby Choi)", out, flags=re.I)
+    if country_code == "HK" or re.search(r"\babby\s+choi\b|최애비|애비\s*초이", orig_l + " " + out, re.I):
+        out = re.sub(r"(?:애비\s*초이|최애비|Abby\s+Choi(?:\s+Tin-?fung)?)", "\uE004", out, flags=re.I)
+        for _ in range(6):
+            out = re.sub(r"\uE004\s*\(\s*\uE004\s*\)", "\uE004", out)
+        out = out.replace("\uE004", "애비 초이")
     if re.search(r"[가-힣]", out):
         out = re.sub(r"\([\u4E00-\u9FFF\uF900-\uFAFF]+\)", "", out)
     out = re.sub(r"\.{2,}", "…", out)

@@ -52,8 +52,8 @@
         })();
     </script>
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
-    <script src="scripts.js?v=20261222b"></script>
-    <script src="kids_data.js?v=20261222b"></script>
+    <script src="scripts.js?v=20261222c"></script>
+    <script src="kids_data.js?v=20261222c"></script>
     
     <style>
         /* ==========================================================================
@@ -1522,7 +1522,7 @@
                 </div>
                 <span class="brand-subtitle" id="brand-subtitle">지구를 돌려 원하는 나라를 클릭해 보세요</span>
                 <div class="brand-deploy-meta" id="brand-deploy-meta" aria-label="Build version and data timestamp">
-                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r2</span>
+                    <span class="brand-ver-tag" id="desktop-deploy-ver">v2026.12.22-r3</span>
                     <span id="brand-deploy-ts">데이터 확인 중…</span>
                 </div>
             </div>
@@ -4043,7 +4043,7 @@
                 showAppToast(toastText);
             }
         }
-        const WMI_BUILD_VERSION = 'v2026.12.22-r2';
+        const WMI_BUILD_VERSION = 'v2026.12.22-r3';
         window.__WMI_BUILD_INFO = {
             version: WMI_BUILD_VERSION,
             hotspotsUpdatedAt: '',
@@ -4889,8 +4889,9 @@
                 .replace(/\s*[•·—–-]\s*(FRANCE 24|DW News|BBC News|Sky News|Al Jazeera|CNA|tagesschau|BFMTV)\s*$/i, '')
                 .replace(/\s*[\[(]\s*(?:LIVE|HD|4K|FULL|VIDEO|VIDÉO|자막뉴스|풀영상|생방송|속보)?\s*[\])]\s*$/gi, '')
                 .replace(/[\[(【「]\s*[\])】」]/g, '')
-                .replace(/^[\])】」|/\-–—·•:\s]+/, '')
-                .replace(/[\[(【「|/\-–—·•\s]+$/, '')
+                .replace(/_{3,}/g, ' ')
+                .replace(/^[\])】」|/\-–—·•:\s_]+/, '')
+                .replace(/[\[(【「|/\-–—·•\s_]+$/, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
             // 짝이 맞지 않는 끝 여는/닫는 괄호 잔재만 정리 (핵심 명칭 손실 방지!)
@@ -5274,9 +5275,12 @@
                     out = out.replace(/(?<!미화\s)(\d[\d,.]*)\s*달러(?=\s*(?:로|에|에서|까지|선|대|를|을|\s|$))/g, '$1페소(ARS)');
                 }
             }
-            if (String(countryCode || '').toUpperCase() === 'HK' || /\babby\s+choi\b|최애비/i.test(origLower + ' ' + out)) {
-                out = out.replace(/최애비/g, '애비 초이(Abby Choi)')
-                    .replace(/(?<![A-Za-z])Abby\s+Choi(?:\s+Tin-?fung)?(?![A-Za-z])/gi, '애비 초이(Abby Choi)');
+            if (String(countryCode || '').toUpperCase() === 'HK' || /\babby\s+choi\b|최애비|애비\s*초이/i.test(origLower + ' ' + out)) {
+                out = out.replace(/(?:애비\s*초이|최애비|Abby\s+Choi(?:\s+Tin-?fung)?)/gi, '\uE004');
+                for (let g = 0; g < 6; g++) {
+                    out = out.replace(/\uE004\s*\(\s*\uE004\s*\)/g, '\uE004');
+                }
+                out = out.replace(/\uE004/g, '애비 초이');
             }
             if (/엘리베이터|ascenseur|elevator/i.test(origLower + ' ' + out)) {
                 out = out.replace(/항공기\s*문/g, '엘리베이터 문');
@@ -7566,7 +7570,7 @@
             syncVisibleGlobeFeatures();
 
             // 항목 6: 초기 로드 지연을 없애기 위해 hotspots.json 프리페치 즉시 시작!
-            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222b&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+            const earlyHotspotsPromise = fetch(`hotspots.json?v=20261222c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
                 .then(res => res.json())
                 .catch(() => null);
 
@@ -7574,8 +7578,8 @@
             window.loadStandardHotspots = function loadStandardHotspots(useEarly = false) {
                 if (!isAdultContentAllowed()) { renderDockList(); rebuildMapMarkers(); return; }
                 const fetchPromise = useEarly
-                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222b&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
-                    : fetch(`hotspots.json?v=20261222b&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
+                    ? earlyHotspotsPromise.then(d => d || fetch(`hotspots.json?v=20261222c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(r => r.json()))
+                    : fetch(`hotspots.json?v=20261222c&t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then(res => res.json());
                 fetchPromise
                     .then(async raw => {
                         if (!isAdultContentAllowed()) return;
@@ -8596,7 +8600,7 @@
         // ==========================================================================
         // 🌐 다국어 실시간 배치 번역 엔진 (Layer 0 동일출처 사전번역 캐시 + 4단계 독립 폴백 + 캐시 v6!)
         // ==========================================================================
-        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v16';
+        const WMI_TRANS_CACHE_KEY = 'wmi_trans_cache_v17';
         const TRANS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
         const translationCache = {};
         const pretranslatedKoMap = {};
@@ -8643,7 +8647,7 @@
 
         const preTransReadyPromise = (async function loadPretranslatedSnapshot() {
             try {
-                const res = await fetch(`news_translations.json?v=20261222b`, { cache: 'no-store' });
+                const res = await fetch(`news_translations.json?v=20261222c`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -9707,12 +9711,15 @@
                 const vidDateHtml = (vidTime && vidTime.dateStr)
                     ? ` <span style="opacity:0.88;font-weight:700;">· 📅 ${escapeHtml(ui.videoPubPrefix || ui.pubTimeTag)} ${escapeHtml(vidTime.dateStr)}${vidTime.relStr && !isOldVideo ? ` · ${escapeHtml(vidTime.relStr)}` : ''}</span>${isOldVideo ? ` <span class="video-age-badge">${escapeHtml(oldBadgeLabel)}</span>` : ''}`
                     : '';
+                const safeChannelName = currentTargetLang === 'ko'
+                    ? String(videoData.channelName || '').replace(/RTHK\s*香港電台/g, 'RTHK (홍콩공영방송)').replace(/公視新聞/g, '대만공영방송')
+                    : String(videoData.channelName || '');
                 if (videoData.isBlocked) {
                     videoIndicator.className = 'source-indicator blocked-badge';
-                    videoIndicator.innerHTML = `${escapeHtml(ui.blockedVideo)} <b>${escapeHtml(videoData.channelName)}</b>${vidDateHtml}`;
+                    videoIndicator.innerHTML = `${escapeHtml(ui.blockedVideo)} <b>${escapeHtml(safeChannelName)}</b>${vidDateHtml}`;
                 } else {
                     videoIndicator.className = 'source-indicator';
-                    videoIndicator.innerHTML = `${escapeHtml(ui.currentVideo)} <b>${escapeHtml(videoData.channelName)}</b>${vidDateHtml}`;
+                    videoIndicator.innerHTML = `${escapeHtml(ui.currentVideo)} <b>${escapeHtml(safeChannelName)}</b>${vidDateHtml}`;
                 }
                 videoWrapper.style.display = 'block';
                 renderYouTubeFacade(videoData.videoId, videoData.translatedVideoTitle || videoData.videoTitle, Boolean(videoData.videoTitleUntranslated));
@@ -9952,7 +9959,7 @@
         }
     </script>
     <script type="module">
-        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222b';
+        import { initCommunity, openCountryCommunity, unmountCommunity, mountCommunity, submitKidsReport } from './community.js?v=20261222c';
         document.addEventListener('DOMContentLoaded', () => { initCommunity(); });
         window.openCountryCommunity = openCountryCommunity;
         window.unmountCommunity = unmountCommunity;
