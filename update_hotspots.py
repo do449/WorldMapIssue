@@ -103,7 +103,7 @@ GLOBAL_RSS_CANDIDATES = [
         ],
     },
     {
-        "code": "KR", "name": "대한민국", "region": "asia", "lat": 36.8500, "lng": 127.6500, "lang": "ko",
+        "code": "KR", "name": "대한민국", "region": "asia", "lat": 36.5500, "lng": 127.9500, "lang": "ko",
         "home_re": r"(한국|대한민국|서울|국회|정부|대통령|총리|금리|한은|수출|반도체|외교|안보|법안|예산|방산|korea|seoul)",
         "feeds": [
             "https://www.yna.co.kr/rss/economy.xml",
@@ -120,7 +120,7 @@ GLOBAL_RSS_CANDIDATES = [
         ],
     },
     {
-        "code": "FR", "name": "프랑스", "region": "europe", "lat": 46.2276, "lng": 2.2137, "lang": "fr",
+        "code": "FR", "name": "프랑스", "region": "europe", "lat": 47.0800, "lng": 2.4500, "lang": "fr",
         "home_re": r"\b(france|fran[çc]ais|paris|macron|gouvernement|assembl[ée]e|s[ée]nat|ministre|budget|retraite|gr[èe]ve|ue\b|europe)\b",
         "feeds": [
             "https://www.francetvinfo.fr/france.rss",
@@ -152,7 +152,7 @@ GLOBAL_RSS_CANDIDATES = [
         ],
     },
     {
-        "code": "AR", "name": "아르헨티나", "region": "south_america", "lat": -35.0000, "lng": -65.0000, "lang": "es",
+        "code": "AR", "name": "아르헨티나", "region": "south_america", "lat": -32.2000, "lng": -63.5000, "lang": "es",
         "home_re": r"\b(argentin[ao]|buenos\s+aires|milei|congreso|senado|diputados|caputo|peso|bcra|presupuesto|gobierno|rigi|inflaci[óo]n)\b",
         "feeds": [
             "https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/politica/?outputType=xml",
@@ -167,7 +167,7 @@ GLOBAL_RSS_CANDIDATES = [
         ],
     },
     {
-        "code": "NG", "name": "나이지리아", "region": "africa", "lat": 9.0820, "lng": 8.6753, "lang": "en",
+        "code": "NG", "name": "나이지리아", "region": "africa", "lat": 9.8500, "lng": 8.0000, "lang": "en",
         "home_re": r"\b(nigeria|nigerian|abuja|lagos|tinubu|cbn|naira|senate|reps|nnpc|fg\b|federal\s+government|kano|atiku|peter\s+obi)\b",
         "feeds": [
             "https://www.channelstv.com/feed/",
@@ -192,7 +192,9 @@ GLOBAL_RSS_CANDIDATES = [
 ]
 
 FOREIGN_CONFLICT_CHECK_RE = re.compile(
-    r"\b(serbia|serbian|ukraine|ukrainian|russia|russian|gaza|hamas|israel|israeli|syria|syrian|yemen|sudan|myanmar|iran|iranian|north\s+korea)\b",
+    r"(?:\b(?:serbia|serbian|ukraine|ukrainian|russia|russian|gaza|hamas|israel|israeli|syria|syrian|yemen|sudan|myanmar|iran|iranian|north\s+korea|kuwait|iraq)\b|"
+    r"쿠웨이트|이라크|이란|이스라엘|가자|우크라이나|러시아|시리아|예멘|수단|미얀마|"
+    r"\(\s*(?:요하네스버그|카이로|베이징|모스크바|파리|런던|워싱턴|도쿄)\s*=)",
     re.IGNORECASE,
 )
 
@@ -247,7 +249,11 @@ TRIVIAL_HOTSPOT_REGEX = re.compile(
     r"new\s+caledonia|nouvelle-cal[ée]donie|뉴칼레도니아|overseas\s+territory|outre-mer|"
     r"\banmat\b|reestructura|administrative\s+reorg|구조\s*조정.*이름을\s*변경|rename\s+agency|"
     r"\bopinion\b|\bop-ed\b|\beditorial\b|\bcolumn\b|\bcommentary\b|was\s+never\s+ours\s+to\s+keep|"
-    r"사설|칼럼|광화문에서|고양이\s*눈|그\s*영화\s*이\s*대사|글로벌\s*현장을\s*가다"
+    r"사설|칼럼|광화문에서|고양이\s*눈|그\s*영화\s*이\s*대사|글로벌\s*현장을\s*가다|"
+    r"ploemeur|morbihan|grandes\s+mar[ée]es|emport[ée]s?\s+par\s+les\s+vagues|promeneurs?\s+meur|drowning|swept\s+away|익사|파도에\s*휩쓸|"
+    r"mar-a-lago|festivus|secret\s+santa|inside\s+trump|christmas\s+working\s+vacation|most\s+festive\s+home|yule\s+lads|merry\s+christmas|"
+    r"\[book\]|답정너|터너의\s*600억|바질\s*한번|화요일\s*오늘.*몇시|a\s+qu[ée]\s+hora\s+es\s+la\s+cadena|"
+    r"god\s+forbid|pastor|sermon|tunde\s+bakare|—\s*[A-Z][a-z]+\s+[A-Z][a-z]+\s*$|하나님은.*금하셨|설교|목사.*경고"
     r")",
     re.IGNORECASE,
 )
@@ -642,7 +648,37 @@ def post_process_ko(translated, orig, country_code=""):
     out = re.sub(r"\bThe\s+post\s+[\s\S]*?(?:appeared\s+first\s+on[^.]*\.?|$)", " ", out, flags=re.I)
     out = re.sub(r"\s*[<>]+\s*$", "", out)
     out = re.sub(r"([가-힣])(이|가|도|은|는|만)(있|없)(습|었|는|을|어|다|게)", r"\1\2 \3\4", out)
+    # Round 17 (2026-12-26): 부탄·홍콩 통화 가드레일, 고유명사 전사, 신규 오역 패턴
+    if country_code == "BT" or re.search(r"\b(?:nu\.?|ngultrum)\s*[\d,.]|눌투눔", orig_l + " " + out, re.I):
+        out = re.sub(r"눌투눔", "눌트럼(Nu.)", out)
+        out = re.sub(r"(\d[\d,.\s]*(?:조|억|만|천|백)?(?:\s*\d[\d,.]*(?:만|천|백)?)?)\s*(?:건|개|원)(?=\s*(?:의|에|을|를|으로|로|에\s*달하는|규모|업그레이드|투자|예산|지원|지출|공사|사업|금융|재정))", r"\g<1> 눌트럼(Nu.)", out)
+    if country_code == "HK" or re.search(r"hk\$|\bhkd\b", orig_l, re.I):
+        out = re.sub(r"(\d[\d,.]*\s*(?:조|억|만|천|백))\s*홍콩달러\(HK\$\)\s*(\d[\d,.]*\s*(?:억|만|천|백))", r"\1 \2 홍콩달러(HK$)", out)
+        out = re.sub(r"(?<!홍콩달러\()HK\$\s*(\d[\d,.]*(?:\s*(?:조|억|만|천|백))(?:\s*\d[\d,.]*\s*(?:억|만|천|백))*|\d[\d,.]*)", r"\g<1> 홍콩달러(HK$)", out, flags=re.I)
+        out = re.sub(r"(?<!미화\s)(?<!미\s)(?<!미국\s)(?<!홍콩)(\d[\d,.]*(?:\s*(?:조|억|만|천|백))(?:\s*\d[\d,.]*\s*(?:억|만|천|백))*|\d[\d,.]*)\s*달러(?=\s*\(\s*(?:미화|미\s*달러|US\$))", r"\g<1> 홍콩달러(HK$)", out)
+    out = re.sub(r"Ounianga\s+K[ée]bir", "우니앙가 케비르", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Ploemeur(?![A-Za-z])", "플뢰뫼르", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Morbihan(?![A-Za-z])", "모르비앙", out, flags=re.I)
+    out = re.sub(r"Tunde\s+Bakare", "툰데 바카레", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Tunde(?![A-Za-z])", "툰데", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])John\s+Lee(?![A-Za-z])", "존 리", out, flags=re.I)
+    out = re.sub(r"(?<![A-Za-z])Fanling(?![A-Za-z])", "판링", out, flags=re.I)
+    out = re.sub(r"볼라\s*티누부\s*\(\s*Bola\s*티누부\s*\)", "볼라 티누부", out, flags=re.I)
+    if re.search(r"morteros", orig_l, re.I):
+        out = re.sub(r"박격포\s*협동조합", "모르테로스 협동조합", out)
+    if re.search(r"winter\s+monsoon|한파|홍콩|광둥", orig_l + " " + out, re.I):
+        out = re.sub(r"겨울\s*장마", "겨울 계절풍(북동풍)", out)
+    if re.search(r"charging\s+pile|ev\b|전기\s*자동차|충전소", orig_l + " " + out, re.I):
+        out = re.sub(r"충전\s*파일", "전기차 충전기", out)
+    if re.search(r"bandit|zamfara|nigeria|납치|경찰", orig_l + " " + out, re.I):
+        out = re.sub(r"도적", "무장 강도단", out)
+    out = re.sub(r"(?:로켓추진\s*수류탄\s*\(\s*RPG\s*\)|RPG)\s*(\d+)\s*대", r"대전차로켓(RPG) \g<1>정", out, flags=re.I)
+    out = re.sub(r"대전차로켓\(RPG\)\s*(\d+)정와", r"대전차로켓(RPG) \g<1>정과", out)
+    out = re.sub(r"女약사", "여성 약사", out)
+    out = out.replace("&apos;", "'").replace("&quot;", '"')
+    out = re.sub(r"(?:韓|한)리더", "한국 리더", out)
     out = re.sub(r"\s{2,}", " ", out).strip()
+    out = re.sub(r"\.{2,}", "…", out)
     return out
 
 
@@ -867,7 +903,7 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     link = ""
                     if link_el is not None:
                         link = (link_el.text or link_el.attrib.get("href") or "").strip()
-                    if link and re.search(r"/(?:opinion|op-ed|editorial|column|commentary|analysis|outremer)/", link, re.I):
+                    if link and re.search(r"/(?:opinion|op-ed|editorial|column|commentary|analysis|outremer|regional|lifestyle|culture|books)/", link, re.I):
                         continue
                     if not is_clean_hotspot_title(title, desc):
                         continue
@@ -880,7 +916,11 @@ def fetch_best_rss_item(country_cfg, now_utc):
                     combined_hc = f"{title} {desc[:220]}"
                     home_re = country_cfg.get("home_re", "")
                     is_home_topic = bool(home_re and re.search(home_re, combined_hc, re.I))
-                    if FOREIGN_CONFLICT_CHECK_RE.search(combined_hc) and not is_home_topic:
+                    if home_re and not is_home_topic:
+                        continue
+                    if FOREIGN_CONFLICT_CHECK_RE.search(combined_hc) and country_cfg.get("code") not in ("US", "GB", "FR", "DE"):
+                        continue
+                    if country_cfg.get("code") == "KR" and re.search(r"\(\s*(?:요하네스버그|카이로|베이징|모스크바|두바이|쿠웨이트|리야드)\s*=|쿠웨이트|이라크\s*무장", combined_hc):
                         continue
                     raw_ts = pub_dt.timestamp() if pub_dt else (now_utc - timedelta(hours=12)).timestamp()
                     age_hours = max(0.0, (now_utc.timestamp() - raw_ts) / 3600.0)
@@ -1429,7 +1469,7 @@ def build_news_translations_cache(now_utc, hotspots_items=None):
                 pub_iso = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if pub_dt else ""
                 if not title or len(title) < 8 or PROMO_TITLE_REGEX.search(title):
                     continue
-                if cc == "KR" and re.search(r"광화문에서|고양이\s*눈|그\s*영화\s*이\s*대사|글로벌\s*현장을\s*가다", title):
+                if cc == "KR" and re.search(r"광화문에서|고양이\s*눈|그\s*영화\s*이\s*대사|글로벌\s*현장을\s*가다|\[Book\]|답정너|터너의\s*600억", title, re.I):
                     continue
                 if cc == "AR" and AR_SPAIN_NOISE_REGEX.search(f"{title} {desc[:200]}"):
                     continue
@@ -1772,7 +1812,7 @@ def main():
         payload = {
             "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "scheduleHours": 6,
-            "criteria": "5개 권역(아시아·유럽·북미·중남미·아프리카) 주요 보도 각 1건 (2~6시간 주기 · 국내·지역·생활성 및 비현지 기사 제외)",
+            "criteria": "정렬: 권역 고정순(아시아→유럽→북미→중남미→아프리카) · 각 권역 주요 보도 1건 (2~6시간 주기 · 지방·오피니언·타국 소재 제외)",
             "items": picked[:5],
         }
 
