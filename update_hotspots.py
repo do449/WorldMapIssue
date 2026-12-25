@@ -654,8 +654,10 @@ def post_process_ko(translated, orig, country_code=""):
         out = re.sub(r"(\d[\d,.\s]*(?:조|억|만|천|백)?(?:\s*\d[\d,.]*(?:만|천|백)?)?)\s*(?:건|개|원)(?=\s*(?:의|에|을|를|으로|로|에\s*달하는|규모|업그레이드|투자|예산|지원|지출|공사|사업|금융|재정))", r"\g<1> 눌트럼(Nu.)", out)
     if country_code == "HK" or re.search(r"hk\$|\bhkd\b", orig_l, re.I):
         out = re.sub(r"(\d[\d,.]*\s*(?:조|억|만|천|백))\s*홍콩달러\(HK\$\)\s*(\d[\d,.]*\s*(?:억|만|천|백))", r"\1 \2 홍콩달러(HK$)", out)
-        out = re.sub(r"(?<!홍콩달러\()HK\$\s*(\d[\d,.]*(?:\s*(?:조|억|만|천|백))(?:\s*\d[\d,.]*\s*(?:억|만|천|백))*|\d[\d,.]*)", r"\g<1> 홍콩달러(HK$)", out, flags=re.I)
-        out = re.sub(r"(?<!미화\s)(?<!미\s)(?<!미국\s)(?<!홍콩)(\d[\d,.]*(?:\s*(?:조|억|만|천|백))(?:\s*\d[\d,.]*\s*(?:억|만|천|백))*|\d[\d,.]*)\s*달러(?=\s*\(\s*(?:미화|미\s*달러|US\$))", r"\g<1> 홍콩달러(HK$)", out)
+        out = re.sub(r"(\d[\d,.]*\s*(?:조|억|천|백))\s*홍콩달러\(HK\$\)\s*(만|억|조)", r"\1\2 홍콩달러(HK$)", out)
+        out = re.sub(r"(?<!홍콩달러\()HK\$\s*(\d[\d,.]*(?:\s*(?:조|억|만|천|백)+)+|\d[\d,.]*)", r"\g<1> 홍콩달러(HK$)", out, flags=re.I)
+        out = re.sub(r"(?<!미화\s)(?<!미\s)(?<!미국\s)(?<!홍콩)(\d[\d,.]*(?:\s*(?:조|억|만|천|백)+)+|\d[\d,.]*)\s*달러(?=\s*\(\s*(?:미화|미\s*달러|US\$))", r"\g<1> 홍콩달러(HK$)", out)
+        out = out.replace("홍콩달러(HK$)(미화", "홍콩달러(HK$, 미화")
     out = re.sub(r"Ounianga\s+K[ée]bir", "우니앙가 케비르", out, flags=re.I)
     out = re.sub(r"(?<![A-Za-z])Ploemeur(?![A-Za-z])", "플뢰뫼르", out, flags=re.I)
     out = re.sub(r"(?<![A-Za-z])Morbihan(?![A-Za-z])", "모르비앙", out, flags=re.I)
